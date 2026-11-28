@@ -6,9 +6,9 @@
  * the file and the runtime CSS can't drift.
  *
  * A theme's colours sit under `[data-levain-theme="<slug>"]` (light) and `.dark` with it (dark), no `!important`.
- * Neither depends on load order against shared.css, which sets neutral `--elevation-*` on `:root` (0,1,0) and a glow on
- * `.dark` (0,1,0): light adds `html[data-levain-theme]` (0,1,1) and dark is `.dark[data-levain-theme]` (0,2,0). The
- * bare `[data-levain-theme]` stays for a theme set on an element below <html>.
+ * Neither depends on load order against shared.css, which sets neutral `--elevation-*` on `:root` (0,1,0) and dark
+ * ones on `.dark` (0,1,0): light adds `html[data-levain-theme]` (0,1,1) and dark is `.dark[data-levain-theme]` (0,2,0).
+ * The bare `[data-levain-theme]` stays for a theme set on an element below <html>.
  */
 import type { GeneratedThemeMode } from '../generator/types';
 import type { ThemesV2Collection, ThemeV2Entry } from './themeTypes';

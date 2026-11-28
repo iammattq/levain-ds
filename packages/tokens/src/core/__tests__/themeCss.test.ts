@@ -63,7 +63,7 @@ describe('themeCss helpers', () => {
     expect(themeSelector('a"b', 'light')).toBe('html[data-levain-theme="a\\"b"], [data-levain-theme="a\\"b"]');
   });
 
-  // shared.css sets neutral --elevation-* on :root (0,1,0) and a glow on .dark (0,1,0). An app may load themes.css
+  // shared.css sets neutral --elevation-* on :root (0,1,0) and dark ones on .dark (0,1,0). An app may load themes.css
   // before it (the README's @import does), so each theme's selector must outrank those, not tie and lose on order.
   it('outranks shared.css :root and .dark whatever the load order', () => {
     const specificity = (sel: string) => {
@@ -125,7 +125,7 @@ describe('scheme scope', () => {
   });
 
   // The scoped element matches the rule itself, so it beats what it would inherit from .dark on <html>; it also
-  // outranks shared.css's .dark glow (0,1,0) set on any element carrying .dark.
+  // outranks shared.css's .dark elevation (0,1,0) set on any element carrying .dark.
   it('matches the scoped element itself and outranks .dark', () => {
     const sel = schemeSelector('sage', 'light');
     const attrs = (sel.match(/\[[^\]]+\]/g) ?? []).length;

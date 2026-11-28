@@ -1,6 +1,7 @@
 import type {
   ElevationColors,
   ElevationStyles,
+  GeneratedElevationStyles,
   SemanticToken,
   TokenMappingValue,
   TypographySemanticStyles,
@@ -206,6 +207,24 @@ export const DEFAULT_ELEVATION_STYLES: ElevationStyles = {
   level1: { offsetX: 0, offsetY: 2, blur: 8, intensity: 'low' },
   level2: { offsetX: 0, offsetY: 6, blur: 16, intensity: 'default' },
   level3: { offsetX: 0, offsetY: 10, blur: 30, intensity: 'high' },
+};
+
+/**
+ * Dark mode elevation (T76, candidate C from the T75 study).
+ *
+ * A near-black canvas doesn't show a cast shadow on its own, and a coloured glow reads as light, not depth. Dark
+ * elevation is three layers instead: a 1 px light line along the top edge (inset), a tight black contact shadow and a
+ * wide soft black one. Pure black and white, the same in every theme: the theme's elevation colour config
+ * (source/chroma/darkOpacity) doesn't reach these. shared.css's `.dark` fallbacks hold the same strings; a test keeps
+ * them equal.
+ */
+export const DARK_ELEVATION_STYLES: GeneratedElevationStyles = {
+  level1:
+    'inset 0 1px 0 0 rgba(255,255,255,0.05), 0 1px 2px 0 rgba(0,0,0,0.5), 0 4px 12px 0 rgba(0,0,0,0.3)',
+  level2:
+    'inset 0 1px 0 0 rgba(255,255,255,0.06), 0 1px 3px 0 rgba(0,0,0,0.6), 0 8px 24px 0 rgba(0,0,0,0.4)',
+  level3:
+    'inset 0 1px 0 0 rgba(255,255,255,0.08), 0 2px 4px 0 rgba(0,0,0,0.6), 0 16px 48px 0 rgba(0,0,0,0.5)',
 };
 
 // =============================================================================

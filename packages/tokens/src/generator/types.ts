@@ -85,7 +85,11 @@ export interface ElevationColors {
   chroma: number;
   /** Overall shadow visibility in light mode (5-30%) */
   lightOpacity: number;
-  /** Overall shadow visibility in dark mode (10-40%) */
+  /**
+   * Overall shadow visibility in dark mode (10-40%). Sets the dark `--color-elevation-*` (and Kotlin's darkElevation)
+   * only: since T76 dark `--elevation-1..3` are fixed (DARK_ELEVATION_STYLES), so this, `source` and `chroma` no longer
+   * shape any dark web shadow.
+   */
   darkOpacity: number;
 }
 
