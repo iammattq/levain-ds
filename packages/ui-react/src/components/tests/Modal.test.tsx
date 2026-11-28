@@ -125,7 +125,7 @@ describe('Modal Component', () => {
   });
 
   // Test different size props
-  const sizeOptions = ['sm', 'md', 'lg', 'xl', '2xl', '3xl', 'full'];
+  const sizeOptions = ['sm', 'md', 'lg', 'xl', '2xl', '3xl', '6xl', 'full'];
 
   test.each(sizeOptions)('applies %s size class correctly', (size) => {
     const { container } = renderModal({ size });

@@ -24,7 +24,8 @@ interface ModalProps {
   menuOptions?: ModalMenuOption[];
   children: (handleClose: () => void) => React.ReactNode;
   motionProps?: MotionProps;
-  size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full';
+  /** The card's max width: Tailwind's max-w scale; '6xl' (72rem, 1152 px) is for wide content such as a terminal screen. */
+  size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '6xl' | 'full';
   /**
    * The layer behind the dialog. 'blur' (default): a light gradient with a backdrop blur. 'dark' (T61): a dark scrim at
    * 90 % with no backdrop-filter, `--color-surface-0` (the surface ramp's darkest step, near black in both modes); the
@@ -83,6 +84,7 @@ export function Modal({
     xl: 'max-w-xl',
     '2xl': 'max-w-2xl',
     '3xl': 'max-w-3xl',
+    '6xl': 'max-w-6xl',
     full: 'max-w-full',
   };
 

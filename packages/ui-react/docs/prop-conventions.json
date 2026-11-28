@@ -240,7 +240,7 @@
         "extensions": {
           "Button": "'xs' | 'sm' | 'md' | 'lg' | 'icon'",
           "Avatar": "'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'custom'",
-          "Modal": "'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full'"
+          "Modal": "'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '6xl' | 'full'"
         }
       },
       "controlHeights": {
