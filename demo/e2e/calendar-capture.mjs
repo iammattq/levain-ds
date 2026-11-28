@@ -6,7 +6,7 @@
 // Cobalt Mono), mode (light, dark) and width (390, 1280), three frames, each an element shot:
 //   forms     ?only=forms, the bare Calendar in its w-fit box ([data-demo=forms-3]), the pointer on the 3rd
 //   colours   ?only=colours, the Calendar piece ([data-piece=calendar])
-//   dateinput ?only=forms, the "Published" DateInput's calendar opened from the keyboard (its portal; the 14th focused)
+//   dateinput ?only=forms, the "Published" DateInput's calendar opened from the keyboard (its portal; the arrow key moves focus to the 15th)
 // and per frame the selected and today buttons' boxes and radius, with their cell's box (<phase>/numbers.json).
 // With `compare`: composite-<theme>-<mode>-<width>.png, each frame a row, before then after.
 import { createRequire } from 'node:module';
@@ -58,9 +58,11 @@ try {
         if (frame === 'forms') target = page.locator('[data-demo="forms-3"] [role="grid"]').locator('xpath=ancestor::div[@role="group"][1]/..');
         else if (frame === 'colours') target = page.locator('[data-piece="calendar"]');
         else {
-          // Opened from the keyboard, so the day it focuses shows its focus ring
+          // Opened and moved in from the keyboard, so the focused day shows its focus ring
           await page.getByRole('button', { name: 'Choose Published date' }).focus({ timeout: 5000 });
           await page.keyboard.press('Enter');
+          await pause(500);
+          await page.keyboard.press('ArrowRight');
           await pause(500);
           target = page.locator('[role="grid"]').last().locator('xpath=ancestor::div[@role="group"][1]');
         }
