@@ -29,6 +29,10 @@ Removed
 - The `--shadow-2xl` CSS variable (shared.css's override of Tailwind's `shadow-2xl`). Use `var(--elevation-3)`
   instead, e.g. `shadow-[var(--elevation-3)]`. Tailwind's own `shadow-2xl` utility still works, untouched by themes.
 
+Fixed
+- Calendar (and DateInput's calendar): the selected day is a circle, not a narrow pill. Each day is a 32 px circle
+  centred in its column, so the selected fill, today's ring, hover and the focus ring are all round.
+
 ## v0.12.0 (2026-11-25)
 
 Added

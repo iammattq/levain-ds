@@ -529,7 +529,7 @@ const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calendar(
       )}
 
       {/* Calendar Grid: a WAI-ARIA date grid. The weekday header is its first row (columnheaders); each row is its
-          own 7-column CSS grid and each gridcell a one-cell grid around its day button, so the layout is the one the
+          own 7-column CSS grid and each gridcell a flex box centring its day button, so the layout is the one the
           separate header and single 7-column grid had, with no display:contents (Safari drops those elements' roles) */}
       <div
         ref={gridRef}
@@ -551,7 +551,7 @@ const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calendar(
         {weeks.map((week, w) => (
           <div key={w} role="row" className="grid grid-cols-7 gap-1">
             {week.map((date) => (
-              <div key={dayKey(date)} role="gridcell" className="grid" aria-selected={isSelected(date) || undefined}>
+              <div key={dayKey(date)} role="gridcell" className="flex justify-center" aria-selected={isSelected(date) || undefined}>
                 <Button
                   variant={isSelected(date) ? 'primary' : 'ghost'}
                   size="sm"
@@ -563,8 +563,10 @@ const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calendar(
                     e.stopPropagation();
                     handleDateSelect(date);
                   }}
+                  // A fixed circle, centred by its flex cell: a grid cell neither stretched nor centred the button
+                  // (Chromium kept it at its digits' width, then at the cell's start), so the day was a pill (T78)
                   className={cn(
-                    'h-8 min-w-0 p-0',
+                    'size-8 min-w-0 rounded-full p-0',
                     !isSelected(date) &&
                       (isCurrentMonth(date)
                         ? 'text-[var(--color-text-default)]'
