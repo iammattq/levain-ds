@@ -6,7 +6,8 @@
 // Pairs: pairs/<theme>-<w>-<frame>-<mode>-before.png / -after.png. ContentNavigation's round buttons show at lg and up
 // only, so its frame is 1280 only. Composites: composite-<theme>-<w>.png, a row per frame, columns light before/after
 // and dark before/after. results.json: each shot's clip, its piece's computed box-shadow and the --elevation-* values.
-// Exits 1 on a page error, a frame that didn't open, or a pair whose two clips differ.
+// Exits 1 on a page error, a frame that didn't open, or a piece that moved between before and after (the after
+// takes the before's clip).
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -39,7 +40,7 @@ const FRAMES = [
 fs.mkdirSync(`${out}/pairs`, { recursive: true });
 const results = {}, problems = [], errors = [];
 
-async function shot(url, device, theme, mode, f, file) {
+async function shot(url, device, theme, mode, f, file, fixedClip) {
   const ctx = await browser.newContext(device);
   const page = await ctx.newPage();
   page.on('pageerror', e => errors.push(`${file}: ${e.message}`));
@@ -63,9 +64,10 @@ async function shot(url, device, theme, mode, f, file) {
     const vw = device.viewport.width, vh = device.viewport.height, pad = 72;
     const bs = [info.panel, info.near].filter(Boolean);
     const u = { x0: Math.min(...bs.map(b => b.x)), y0: Math.min(...bs.map(b => b.y)), x1: Math.max(...bs.map(b => b.x + b.w)), y1: Math.max(...bs.map(b => b.y + b.h)) };
-    const clip = { x: Math.max(0, Math.floor(u.x0 - pad)), y: Math.max(0, Math.floor(u.y0 - pad)) };
+    let clip = { x: Math.max(0, Math.floor(u.x0 - pad)), y: Math.max(0, Math.floor(u.y0 - pad)) };
     clip.width = Math.min(vw, Math.ceil(u.x1 + pad)) - clip.x;
     clip.height = Math.min(vh, Math.ceil(u.y1 + pad)) - clip.y;
+    if (fixedClip) clip = fixedClip; // the after takes the before's clip, so a pair is pixel for pixel the same frame
     await page.screenshot({ path: `${out}/pairs/${file}.png`, clip });
     return { ...info, clip };
   } finally {
@@ -81,11 +83,13 @@ for (const [tname, theme] of THEMES) {
         const pair = {};
         for (const [side, url] of SIDES) {
           const file = `${tname}-${w}-${f.id}-${mode}-${side}`;
-          const r = await shot(url, device, theme, mode, f, file);
+          const r = await shot(url, device, theme, mode, f, file, pair.before?.clip);
           if (r) results[file] = pair[side] = r;
         }
-        if (pair.before && pair.after && JSON.stringify(pair.before.clip) !== JSON.stringify(pair.after.clip))
-          problems.push(`${tname}-${w}-${f.id}-${mode}: before and after clips differ ${JSON.stringify(pair.before.clip)} ${JSON.stringify(pair.after.clip)}`);
+        // the piece itself must sit in the same place (sub-pixel rounding aside), or the pair isn't the same frame
+        const [a, b] = [pair.before?.panel, pair.after?.panel];
+        if (a && b && ['x', 'y', 'w', 'h'].some(k => Math.abs(a[k] - b[k]) > 2))
+          problems.push(`${tname}-${w}-${f.id}-${mode}: the piece moved between before and after ${JSON.stringify(a)} ${JSON.stringify(b)}`);
       }
     }
   }
@@ -108,7 +112,7 @@ for (const [tname, , tlabel] of THEMES) {
       return `<div class="row"><b>${f.label}</b>${cells}</div>`;
     }).join('');
     const note = +w === 390 ? ' ContentNavigation: its round buttons show at lg (1024 px) and up, so it has no frame here.' : '';
-    await sheet.setContent(`<style>body{margin:0;padding:16px;background:#888;font:13px system-ui;width:max-content}.row{display:flex;gap:14px;align-items:flex-start;margin-bottom:22px}.row>b{width:110px;flex:none}figure{margin:0}figcaption{height:20px;font-weight:600}img{display:block}</style><p><b>T76 · ${tlabel} · ${w} px.</b> Dark elevation: today's glow (before) → C, black contact + wide soft shadow with a 1 px light top line (after). Light --elevation-* unchanged; Modal and ContentNavigation move from Tailwind's shadow-xl / shadow-2xl onto --elevation-3 in both modes.${note}</p>${rows}`);
+    await sheet.setContent(`<style>body{margin:0;padding:16px;background:#888;font:13px system-ui;width:max-content}.row{display:flex;gap:14px;align-items:flex-start;margin-bottom:22px}.row>b{width:150px;flex:none}figure{margin:0}figcaption{height:20px;font-weight:600}img{display:block}</style><p><b>T76 · ${tlabel} · ${w} px.</b> Dark elevation: today's glow (before) → C, black contact + wide soft shadow with a 1 px light top line (after). Light --elevation-* unchanged; Modal and ContentNavigation move from Tailwind's shadow-xl / shadow-2xl onto --elevation-3 in both modes.${note}</p>${rows}`);
     await sheet.screenshot({ path: `${out}/composite-${tname}-${w}.png`, fullPage: true });
   }
 }

@@ -34,4 +34,4 @@ for p in $p1 $p2; do
     i=$((i + 1)); [ $i -lt 90 ] || { cat /tmp/levain-t76-vite-*.log; exit 1; }; sleep 0.5
   done
 done
-PW_DIR="$pw" node demo/e2e/elevation-capture.mjs "http://localhost:$p1/e2e/elevation.html" "http://localhost:$p2/e2e/elevation.html" "$out" "$before" "$(git rev-parse --short HEAD)" ${3:-}
+PW_DIR="$pw" node demo/e2e/elevation-capture.mjs "http://localhost:$p1/e2e/elevation.html" "http://localhost:$p2/e2e/elevation.html" "$out" "$(git rev-parse --short "$before")" "$(git rev-parse --short HEAD)" ${3:-}

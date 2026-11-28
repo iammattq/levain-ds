@@ -46,7 +46,7 @@ function Rows({ n = 6, from = 0 }: { n?: number; from?: number }) {
 }
 
 const Box = ({ children, style }: { children: ReactNode; style?: CSSProperties }) => (
-  <div style={{ position: 'relative', padding: 24, ...style }}>{children}</div>
+  <div style={{ position: 'relative', padding: 'min(96px, 10vw)', ...style }}>{children}</div>
 );
 
 function Frame() {
@@ -97,7 +97,7 @@ function Frame() {
     case 'cards':
       return (
         <Box>
-          <div style={{ position: 'absolute', inset: '0 24px', overflow: 'hidden' }}><Rows n={4} /></div>
+          <div style={{ position: 'absolute', inset: '0 min(96px, 10vw)', overflow: 'hidden' }}><Rows n={4} /></div>
           <div data-capture="panel" style={{ position: 'relative', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 24, paddingTop: 24 }}>
             <Card className="p-sm"><span className="type-body-sm" style={{ fontWeight: 600 }}>Card</span><div className="type-caption" style={text('faint')}>--elevation-2</div></Card>
             {[1, 2, 3].map(l => (
