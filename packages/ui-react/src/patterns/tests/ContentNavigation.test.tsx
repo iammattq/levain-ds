@@ -73,6 +73,15 @@ describe('ContentNavigation Pattern', () => {
     jest.useRealTimers();
   });
 
+  // T76: the round buttons and their labels float on --elevation-3 (C in dark), not Tailwind's shadow-2xl
+  test('its four floating pieces take --elevation-3', () => {
+    const { container } = render(
+      <ContentNavigation previous={mockPrevious} next={mockNext} basePath={mockBasePath} />
+    );
+    expect(container.querySelectorAll('.shadow-\\[var\\(--elevation-3\\)\\]')).toHaveLength(4);
+    expect(container.innerHTML).not.toMatch(/shadow-(2xl|xl)\b/);
+  });
+
   // D5: the links are in the first render (so a server-rendered page carries them); the fade-in stays on top
   test('renders its links at once, faded until the delay', () => {
     render(

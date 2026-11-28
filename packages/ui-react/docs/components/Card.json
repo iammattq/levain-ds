@@ -19,7 +19,7 @@
     "Background: `var(--color-surface-card)` base.",
     "Hover state (Linking Card Only): Transitions to `var(--color-surface-section)` background and shadow reduces.",
     "Text color: Uses standard text tokens.",
-    "Shadows: `shadow-2xl` base for both variants.",
+    "Shadows: `var(--elevation-2)` for both variants.",
     "Height: Hugs content by default.",
     "Override shadow or background via `className` if needed."
   ],

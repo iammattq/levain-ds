@@ -418,7 +418,7 @@
     "deprecated": {
       "--elevation-card": "Removed. Use --elevation-2 (card inside a section) or --elevation-3 (floating).",
       "--elevation-button": "Removed. Use --elevation-1.",
-      "--shadow-2xl": "Still live as a Tailwind utility override. Pending migration to --elevation-3; do not use in new code."
+      "--shadow-2xl": "Removed. Use --elevation-3."
     }
   },
   "spacingTokens": {

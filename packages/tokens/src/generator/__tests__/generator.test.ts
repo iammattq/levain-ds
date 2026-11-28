@@ -1,6 +1,6 @@
 import { ThemeGeneratorV2, themeGeneratorV2 } from '../generator';
 import type { ThemeInputV2 } from '../types';
-import { DEFAULT_STATE_PARAMS, DEFAULT_ELEVATION_STYLES } from '../defaults';
+import { DEFAULT_STATE_PARAMS, DEFAULT_ELEVATION_STYLES, DARK_ELEVATION_STYLES } from '../defaults';
 
 describe('ThemeGeneratorV2', () => {
   let generator: ThemeGeneratorV2;
@@ -1029,18 +1029,10 @@ describe('ThemeGeneratorV2', () => {
       expect(new Set(shadows).size).toBe(levels.length);
     });
 
-    it('renders dark mode as a centred glow rather than a cast shadow', () => {
+    it('dark mode takes the fixed DARK_ELEVATION_STYLES, not the light geometry (T76)', () => {
       const result = generator.generate(input);
 
-      for (const level of levels) {
-        const style = DEFAULT_ELEVATION_STYLES[level];
-        const shadow = result.dark.elevationStyles[level];
-
-        // Offset collapses to 0 and blur widens by 6px — a drop shadow is
-        // invisible against a near-black canvas.
-        expect(shadow.startsWith('0px 0px ')).toBe(true);
-        expect(shadow).toContain(`${style.blur + 6}px`);
-      }
+      expect(result.dark.elevationStyles).toEqual(DARK_ELEVATION_STYLES);
     });
   });
 
@@ -1112,8 +1104,9 @@ describe('ThemeGeneratorV2', () => {
         /^-?\d+px\s+-?\d+px\s+\d+px\s+rgba\(\d+,\s*\d+,\s*\d+,\s*[\d.]+\)$/;
       for (const level of ['level1', 'level2', 'level3'] as const) {
         expect(result.light.elevationStyles[level]).toMatch(boxShadowPattern);
-        expect(result.dark.elevationStyles[level]).toMatch(boxShadowPattern);
       }
+      // dark is C (T76): fixed, see elevationDark.test.ts
+      expect(result.dark.elevationStyles).toEqual(DARK_ELEVATION_STYLES);
     });
   });
 });

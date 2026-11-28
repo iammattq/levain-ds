@@ -241,26 +241,17 @@
   --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
-
-  /* Overrides Tailwind's shadow-2xl utility so it participates in theming.
-   * TODO: migrate `shadow-2xl` call sites to --elevation-3 and drop this. */
-  --shadow-2xl: 0 10px 30px 0 rgba(0, 0, 0, 0.1);
 }
 
 /*
- * Dark mode renders elevation as a centred glow rather than a cast shadow —
- * a drop shadow on a near-black canvas is invisible. Offset goes to 0 and the
- * blur widens by 6px, matching generateElevationStyles().
+ * Dark mode elevation (T76, C from the T75 study): a 1 px light line along the top edge, a tight black contact shadow
+ * and a wide soft black one; no glow. The same in every theme. These mirror DARK_ELEVATION_STYLES in
+ * generator/defaults.ts, which every theme's dark CSS emits; a test keeps the two equal.
  */
 .dark {
-  --elevation-1: 0px 0px 14px 0px
-    var(--color-elevation-low, rgba(255, 255, 255, 0.05));
-  --elevation-2: 0px 0px 22px 0px
-    var(--color-elevation-default, rgba(255, 255, 255, 0.08));
-  --elevation-3: 0px 0px 36px 0px
-    var(--color-elevation-high, rgba(255, 255, 255, 0.12));
-  --shadow-2xl: 0 0 36px 0
-    var(--color-elevation-high, rgba(255, 255, 255, 0.12));
+  --elevation-1: inset 0 1px 0 0 rgba(255,255,255,0.05), 0 1px 2px 0 rgba(0,0,0,0.5), 0 4px 12px 0 rgba(0,0,0,0.3);
+  --elevation-2: inset 0 1px 0 0 rgba(255,255,255,0.06), 0 1px 3px 0 rgba(0,0,0,0.6), 0 8px 24px 0 rgba(0,0,0,0.4);
+  --elevation-3: inset 0 1px 0 0 rgba(255,255,255,0.08), 0 2px 4px 0 rgba(0,0,0,0.6), 0 16px 48px 0 rgba(0,0,0,0.5);
 }
 
 /* =========================================================================

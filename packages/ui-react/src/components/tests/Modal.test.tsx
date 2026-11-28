@@ -297,7 +297,7 @@ describe('Modal scrim and bare', () => {
     expect(scrim().className).toBe(
       'fixed inset-0 bg-linear-to-b from-[var(--color-surface-inverted)]/10 to-[var(--color-accent)]/10 backdrop-blur-sm'
     );
-    expect(panel()).toHaveClass('rounded-lg', 'border', 'bg-[var(--color-surface-card)]', 'shadow-xl', 'max-w-md');
+    expect(panel()).toHaveClass('rounded-lg', 'border', 'bg-[var(--color-surface-card)]', 'shadow-[var(--elevation-3)]', 'max-w-md');
     expect(panel()).not.toHaveAttribute('data-bare');
     expect(panel().parentElement).toHaveClass('p-4', 'md:p-6', 'items-center', 'justify-center');
     expect(screen.getByAltText('Shot').parentElement).toHaveClass('p-4', 'md:p-6');

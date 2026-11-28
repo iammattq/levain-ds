@@ -23,6 +23,7 @@ import {
   DEFAULT_BRAND_RAMP_PARAMS,
   DEFAULT_STATE_PARAMS,
   DEFAULT_ACTION_PARAMS,
+  DARK_ELEVATION_STYLES,
   DEFAULT_SPECTRUM_PARAMS,
   DEFAULT_ELEVATION_COLORS,
   DEFAULT_ELEVATION_STYLES,
@@ -493,22 +494,11 @@ export class ThemeGeneratorV2 {
       return `${offsetX}px ${offsetY}px ${blur}px ${color}`;
     };
 
-    // Dark surfaces don't take drop shadows — a cast shadow on a near-black
-    // canvas is invisible. Dark mode renders elevation as a centred glow
-    // instead: offset drops to 0 and the blur widens to compensate.
-    const resolve = (style: ElevationStyle): string => {
-      const geometry =
-        mode === 'dark'
-          ? { ...style, offsetY: 0, blur: style.blur + 6 }
-          : style;
+    // Dark mode is C from the T75 study (T76): fixed black shadows with a light top line, the same in every theme.
+    if (mode === 'dark') return { ...DARK_ELEVATION_STYLES };
 
-      return formatBoxShadow(
-        geometry.offsetX,
-        geometry.offsetY,
-        geometry.blur,
-        elevationColors[geometry.intensity]
-      );
-    };
+    const resolve = (style: ElevationStyle): string =>
+      formatBoxShadow(style.offsetX, style.offsetY, style.blur, elevationColors[style.intensity]);
 
     return {
       level1: resolve(DEFAULT_ELEVATION_STYLES.level1),
