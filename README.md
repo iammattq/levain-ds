@@ -10,7 +10,17 @@ A *levain* is a baker's starter: the living culture every loaf is grown from, fe
 
 ![The theme builder: themes generated from levain's tokens](docs/images/theme-builder.png)
 
-![The component catalogue on mattquinn.ca](docs/images/components.png)
+![The component catalogue in the Sage theme, light mode, at desktop width](docs/images/catalogue-sage-light.png)
+
+*The component catalogue: Sage theme, light mode.*
+
+![The component catalogue in the Cobalt Mono theme, dark mode, at desktop width](docs/images/catalogue-cobalt-dark.png)
+
+*The component catalogue: Cobalt Mono theme, dark mode.*
+
+<img src="docs/images/catalogue-phone-sage-dark.png" alt="The component catalogue in the Sage theme, dark mode, at phone width" width="320">
+
+*The component catalogue on a phone: Sage theme, dark mode.*
 
 ## The ideas behind it
 
