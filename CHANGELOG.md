@@ -19,10 +19,15 @@ Changed
   errors stay.
 - The docs' code examples import from `@levain/ui-react`, so they work when copied.
 - Dark-mode elevation (`--elevation-1..3`) is a black shadow with a 1 px light line along the top edge, not a
-  coloured glow; the same in every theme. Light mode is unchanged. A theme's `elevation` settings no longer affect
-  dark shadows (they still set `--color-elevation-*`).
+  coloured glow; the same in every theme. Light mode is unchanged.
+- A theme's dark elevation fields (`elevation.source`, `elevation.chroma`, `elevation.darkOpacity`) now only set the
+  dark `--color-elevation-*` colours, not the dark shadow.
 - Modal's panel and ContentNavigation's round buttons use `--elevation-3`, so they follow the theme and dark mode. In
-  light mode their shadow is a little smaller and softer than before. The `--shadow-2xl` variable is gone.
+  light mode their shadow is a little smaller and softer than before.
+
+Removed
+- The `--shadow-2xl` CSS variable (shared.css's override of Tailwind's `shadow-2xl`). Use `var(--elevation-3)`
+  instead, e.g. `shadow-[var(--elevation-3)]`. Tailwind's own `shadow-2xl` utility still works, untouched by themes.
 
 ## v0.12.0 (2026-11-25)
 
