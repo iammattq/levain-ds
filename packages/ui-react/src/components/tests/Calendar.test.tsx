@@ -348,7 +348,8 @@ describe('Calendar: the day is a circle', () => {
   ])('%s is a fixed, centred, round square', (_, key) => {
     const { container } = render(<Calendar selectedDate={new Date(2026, 2, 14)} onDateSelect={jest.fn()} />);
     const day = container.querySelector(`[data-day="${key}"]`)!;
-    expect(day).toHaveClass('size-8', 'rounded-full', 'justify-self-center');
+    expect(day).toHaveClass('size-8', 'rounded-full');
+    expect(day.closest('[role="gridcell"]')).toHaveClass('flex', 'justify-center');
     // Button's own radius and height give way, so nothing else shapes it
     expect(day).not.toHaveClass('rounded-lg');
     expect(day).not.toHaveClass('h-8');

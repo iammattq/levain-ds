@@ -34,7 +34,8 @@ const measure = root => {
     if (!btn) return null;
     const cs = getComputedStyle(btn), cell = btn.closest('[role="gridcell"]');
     const b = box(btn), c = box(cell);
-    return { button: b, cell: c, radius: cs.borderTopLeftRadius, offsetX: +((b.x - c.x) + b.w / 2 - c.w / 2).toFixed(1) };
+    const ccs = getComputedStyle(cell);
+    return { button: b, cell: c, radius: cs.borderTopLeftRadius, justifySelf: cs.justifySelf, display: cs.display, cellCols: ccs.gridTemplateColumns, cellJustify: ccs.justifyItems + '/' + ccs.justifyContent, offsetX: +((b.x - c.x) + b.w / 2 - c.w / 2).toFixed(1) };
   };
   const sel = root.querySelector('[role="gridcell"][aria-selected="true"] button');
   const today = root.querySelector('[data-day="2026-03-20"]');
