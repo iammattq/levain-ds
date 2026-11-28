@@ -331,3 +331,32 @@ describe('Calendar: form-input convention', () => {
     expect(root).not.toHaveClass('w-[320px]');
   });
 });
+
+// T78: each day is a fixed circle centred in its cell, so the selected fill, today's ring, hover and focus ring are round
+// at every width (it was as wide as its digits, a pill)
+describe('Calendar: the day is a circle', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date(2026, 2, 20, 12));
+  });
+  afterEach(() => jest.useRealTimers());
+
+  it.each([
+    ['the selected day', '2026-03-14'],
+    ['today', '2026-03-20'],
+    ['a plain day', '2026-03-03'],
+  ])('%s is a fixed, centred, round square', (_, key) => {
+    const { container } = render(<Calendar selectedDate={new Date(2026, 2, 14)} onDateSelect={jest.fn()} />);
+    const day = container.querySelector(`[data-day="${key}"]`)!;
+    expect(day).toHaveClass('size-8', 'rounded-full', 'justify-self-center');
+    // Button's own radius and height give way, so nothing else shapes it
+    expect(day).not.toHaveClass('rounded-lg');
+    expect(day).not.toHaveClass('h-8');
+  });
+
+  it("keeps today's ring on today and the fill on the selected day", () => {
+    const { container } = render(<Calendar selectedDate={new Date(2026, 2, 14)} onDateSelect={jest.fn()} />);
+    expect(container.querySelector('[data-day="2026-03-20"]')).toHaveClass('border');
+    expect(container.querySelector('[data-day="2026-03-14"]')!.closest('[role="gridcell"]')).toHaveAttribute('aria-selected', 'true');
+  });
+});

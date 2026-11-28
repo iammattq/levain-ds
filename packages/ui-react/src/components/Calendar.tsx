@@ -563,8 +563,10 @@ const Calendar = forwardRef<HTMLDivElement, CalendarProps>(function Calendar(
                     e.stopPropagation();
                     handleDateSelect(date);
                   }}
+                  // A fixed circle centred in its cell: the cell's grid doesn't stretch a button, so without its own
+                  // width the day was as wide as its digits, a pill (T78)
                   className={cn(
-                    'h-8 min-w-0 p-0',
+                    'size-8 min-w-0 justify-self-center rounded-full p-0',
                     !isSelected(date) &&
                       (isCurrentMonth(date)
                         ? 'text-[var(--color-text-default)]'
