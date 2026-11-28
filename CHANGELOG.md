@@ -8,6 +8,8 @@ carry the same version. Newest first.
 Added
 - Cobalt Warm, the ninth built-in theme: Cobalt Mono's warm sibling. White with a touch of warmth and a slightly warm
   black in light; a warm near-black with cream text in dark; links and focus a warmer blue.
+- Modal `size="6xl"` (72rem, 1152 px): between `3xl` (768 px) and `full`, for wide content such as a terminal
+  screen, with a gutter kept on a 1280 px window.
 
 Changed
 - `SimpleAnimatedName`'s `name` is required. It had a default name; an app now passes its own.

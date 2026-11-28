@@ -8,7 +8,7 @@
     "Use the `title` prop for a standard header (string or ReactNode).",
     "Use `menuOptions` to add a contextual dropdown menu.",
     "Provide modal content via the `children` render prop, which receives a `handleClose` function.",
-    "Customize the modal's width using the `size` prop.",
+    "Customize the modal's width using the `size` prop: `sm` to `3xl` (48rem) for forms and text, `6xl` (72rem, 1152 px) for wide content such as a terminal screen, `full` for the whole window less its gutter.",
     "Override default animations using the `motionProps` prop (Framer Motion).",
     "Modal closes on Escape key press (only the top dialog, when one is over another) or by clicking the backdrop.",
     "Uses React Portal to render at the document body level.",
@@ -88,7 +88,7 @@
     },
     {
       "name": "size",
-      "type": "'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | 'full'",
+      "type": "'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl' | '6xl' | 'full'",
       "optional": true,
       "defaultValue": "'md'",
       "description": "Controls the maximum width of the modal."
