@@ -163,7 +163,7 @@ export function Modal({
               className={
                 bare
                   ? 'relative h-full w-full outline-none'
-                  : `w-full outline-none rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface-card)] shadow-xl ${sizeClasses[size]} overflow-hidden`
+                  : `w-full outline-none rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-surface-card)] shadow-[var(--elevation-3)] ${sizeClasses[size]} overflow-hidden`
               }
               {...finalMotionProps}
             >

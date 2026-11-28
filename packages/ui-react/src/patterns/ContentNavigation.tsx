@@ -64,10 +64,10 @@ export default function ContentNavigation({
               className={`group fixed top-1/2 left-8 z-40 flex -translate-y-1/2 items-center ${hasAnimated ? 'opacity-100' : 'opacity-0'} transition-opacity duration-300`}
               aria-label={`Previous: ${previous.title}`}
             >
-              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--color-surface-card)] shadow-2xl transition-colors group-hover:bg-[var(--color-accent)] group-hover:text-[var(--color-text-on-accent)]">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--color-surface-card)] shadow-[var(--elevation-3)] transition-colors group-hover:bg-[var(--color-accent)] group-hover:text-[var(--color-text-on-accent)]">
                 <ChevronLeft className="h-5 w-5" />
               </div>
-              <span className="type-label ml-3 flex h-11 -translate-x-2 items-center rounded-full bg-[var(--color-accent)] px-4 font-bold text-[var(--color-text-on-accent)] opacity-0 shadow-2xl transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100">
+              <span className="type-label ml-3 flex h-11 -translate-x-2 items-center rounded-full bg-[var(--color-accent)] px-4 font-bold text-[var(--color-text-on-accent)] opacity-0 shadow-[var(--elevation-3)] transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100">
                 {truncateText(previous.title, truncateLength)}
               </span>
             </Link>
@@ -81,10 +81,10 @@ export default function ContentNavigation({
               className={`group fixed top-1/2 right-8 z-40 flex -translate-y-1/2 items-center ${hasAnimated ? 'opacity-100' : 'opacity-0'} transition-opacity duration-300`}
               aria-label={`Next: ${next.title}`}
             >
-              <span className="type-label mr-3 flex h-11 translate-x-2 items-center rounded-full bg-[var(--color-accent)] px-4 font-bold text-[var(--color-text-on-accent)] opacity-0 shadow-2xl transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100">
+              <span className="type-label mr-3 flex h-11 translate-x-2 items-center rounded-full bg-[var(--color-accent)] px-4 font-bold text-[var(--color-text-on-accent)] opacity-0 shadow-[var(--elevation-3)] transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100">
                 {truncateText(next.title, truncateLength)}
               </span>
-              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--color-surface-card)] shadow-2xl transition-colors group-hover:bg-[var(--color-accent)] group-hover:text-[var(--color-text-on-accent)]">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--color-surface-card)] shadow-[var(--elevation-3)] transition-colors group-hover:bg-[var(--color-accent)] group-hover:text-[var(--color-text-on-accent)]">
                 <ChevronRight className="h-5 w-5" />
               </div>
             </Link>
