@@ -18,6 +18,11 @@ Changed
 - The theme toggles, ImageUploader and the theme manager no longer print to the console in normal use. Warnings and
   errors stay.
 - The docs' code examples import from `@levain/ui-react`, so they work when copied.
+- Dark-mode elevation (`--elevation-1..3`) is a black shadow with a 1 px light line along the top edge, not a
+  coloured glow; the same in every theme. Light mode is unchanged. A theme's `elevation` settings no longer affect
+  dark shadows (they still set `--color-elevation-*`).
+- Modal's panel and ContentNavigation's round buttons use `--elevation-3`, so they follow the theme and dark mode. In
+  light mode their shadow is a little smaller and softer than before. The `--shadow-2xl` variable is gone.
 
 ## v0.12.0 (2026-11-25)
 
