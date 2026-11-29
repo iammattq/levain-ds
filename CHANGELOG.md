@@ -5,19 +5,19 @@ carry the same version. Newest first.
 
 ## Unreleased
 
+## v0.16.1 (2026-11-28)
+
+Fixed
+- Calendar (and DateInput's calendar): the selected day is a circle, not a narrow pill. Each day is a 32 px circle
+  centred in its column, so the selected fill, today's ring, hover and the focus ring are all round.
+
+## v0.16.0 (2026-11-28)
+
 Added
-- Cobalt Warm, the ninth built-in theme: Cobalt Mono's warm sibling. White with a touch of warmth and a slightly warm
-  black in light; a warm near-black with cream text in dark; links and focus a warmer blue.
 - Modal `size="6xl"` (72rem, 1152 px): between `3xl` (768 px) and `full`, for wide content such as a terminal
   screen, with a gutter kept on a 1280 px window.
 
 Changed
-- `SimpleAnimatedName`'s `name` is required. It had a default name; an app now passes its own.
-- `AsciiHeader`'s `text`, and `asciiTitle` on `PageTemplate` and `AdminPageTemplate`, take any text (letters, digits
-  and spaces are drawn). They used to accept only a fixed list of titles, which all still draw as before.
-- The theme toggles, ImageUploader and the theme manager no longer print to the console in normal use. Warnings and
-  errors stay.
-- The docs' code examples import from `@levain/ui-react`, so they work when copied.
 - Dark-mode elevation (`--elevation-1..3`) is a black shadow with a 1 px light line along the top edge, not a
   coloured glow; the same in every theme. Light mode is unchanged.
 - A theme's dark elevation fields (`elevation.source`, `elevation.chroma`, `elevation.darkOpacity`) now only set the
@@ -29,9 +29,36 @@ Removed
 - The `--shadow-2xl` CSS variable (shared.css's override of Tailwind's `shadow-2xl`). Use `var(--elevation-3)`
   instead, e.g. `shadow-[var(--elevation-3)]`. Tailwind's own `shadow-2xl` utility still works, untouched by themes.
 
+## v0.15.0 (2026-11-27)
+
 Fixed
-- Calendar (and DateInput's calendar): the selected day is a circle, not a narrow pill. Each day is a 32 px circle
-  centred in its column, so the selected fill, today's ring, hover and the focus ring are all round.
+- The type styles (`.type-*`) follow `data-levain-scheme`, so caption and other styled text inside a scheme scope
+  (such as FabMenu's open fill) take that scope's colours and stay readable.
+
+## v0.14.0 (2026-11-27)
+
+Added
+- FabMenu `openFill` (`true` reuses `fill`/`fillText`, or a colour or `{ light, dark }` pair, with `openFillText`) and
+  `openScheme`, so the open panel can keep the closed button's fill with readable contents.
+- `data-levain-scheme="light"|"dark"`: any element can carry it to use that mode's colours of the current theme.
+
+Fixed
+- FabMenu reopens on its list, with any draft kept.
+
+## v0.13.0 (2026-11-27)
+
+Added
+- `FabMenu`: a floating button that opens into a menu.
+- Cobalt Warm, the ninth built-in theme: Cobalt Mono's warm sibling. White with a touch of warmth and a slightly warm
+  black in light; a warm near-black with cream text in dark; links and focus a warmer blue.
+
+Changed
+- `SimpleAnimatedName`'s `name` is required. It had a default name; an app now passes its own.
+- `AsciiHeader`'s `text`, and `asciiTitle` on `PageTemplate` and `AdminPageTemplate`, take any text (letters, digits
+  and spaces are drawn). They used to accept only a fixed list of titles, which all still draw as before.
+- The theme toggles, ImageUploader and the theme manager no longer print to the console in normal use. Warnings and
+  errors stay.
+- The docs' code examples import from `@levain/ui-react`, so they work when copied.
 
 ## v0.12.0 (2026-11-25)
 
