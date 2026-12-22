@@ -40,6 +40,8 @@ The first consumer outside the portfolio was a web board for running a team of c
 - **Nothing for a selection on a touch screen.** The phone puts its own Copy menu beside selected text, so the study shows Note and Side thread as a local bar in the reply box's place (T850).
 - **No colour for highlighted text.** The study tints kept lines with the theme's primary at 16% through the browser's own highlights (T850).
 - **No side panel for a thread in the page.** A side conversation in the right column, full screen on a phone; local (T850).
+- **No quiet bordered Button.** `outline` has a coloured edge and a shadow, too loud for three in a row (Refine, Park, Drop beside a filled Proceed). The study uses `ghost` with a thin border (T850).
+- **StatusCard actions can't share the row's width on a phone.** Four buttons in the actions slot keep their own widths. The study wraps each button (T850).
 
 ### Foundations
 - **The neutral ramp's tint can't differ between light and dark.** Its chroma is a function of lightness alone (`calculateChroma`), and dark text and light surfaces share the ramp's top stops, so a theme can't have near-white light surfaces (chroma about 0.005) and cream dark text (about 0.02) at once. Cobalt Warm makes the cream its accent colour and maps dark text to the accent ramp. Wants a per-mode text tint, or a token mapping value that takes an OKLCH literal (found in Ringmaster T201).
