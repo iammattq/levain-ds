@@ -27,6 +27,20 @@ The first consumer outside the portfolio was a web board for running a team of c
 - **CardStack's head inset is fixed.** Its head uses `px-3xs`, which the board overrides so the head lines up with the cards (found in Ringmaster T135).
 - **Column's container surface and padding aren't exported.** A container that should match a column (the board's Your work) has to copy them; the board keeps its own COLUMN_BOX and COLUMN_PAD constants (found in Ringmaster T135).
 
+- **StatusCard can't grow into a view in the page.** `StatusCardDialog` opens as a floating dialog (a bottom sheet on a phone); an idea card that should grow into its own panel beside the list has no Levain path. The study built a local view that moves its sides out from the card's edges and back. Scaling with the dialog's method stretched the card's words over that distance (found in Ringmaster T850, a study).
+- **StatusCard leaves an empty slot while its dialog is open.** The card's place in a list goes blank. The study puts a copy of the card's face in the slot (T850).
+- **StatusCardDialog barely separates from the page in light mode.** Its surface and shadow are close to the page behind; no backdrop (T850).
+- **No line under a StatusCard's title.** `children` render after the markers, so a one-line "where it stands" under the title can't go there. The study puts it inside `title` (T850).
+- **Column is spaced for tall cards.** With small cards its title starts 12 px right of the cards' words and cards sit 24 px apart. The study's CSS lines the title up and sets 8 px (T850).
+- **No quiet text navigation.** `Tabs` is always a filled bar, and two filled bars side by side compete (the board's Product · Knowledge · Metrics beside Ideas · Build and Deploy). The study uses local text buttons (T850).
+- **`type-caption` can't be made bold or recoloured.** Small coloured headings ("Still open", "Ruled out") use plain 12 px semibold text instead (T850).
+- **No chat transcript or markdown block.** A long conversation in plain text with speaker and time lines; the study uses a local transcript on the board's own Markdown (T850).
+- **No outline that marks where you are.** A list of jumps (topics) with the current one marked and cards nested under each. Local buttons with StatusCards under them (T850).
+- **Menu and Popover open only from an element.** A menu on selected text (Note, Side thread) has no anchor. The study gives Menu an unseen element at the selection's end, which keeps Levain's look, keys and motion; an "open at this point" option would close the gap (T850).
+- **Nothing for a selection on a touch screen.** The phone puts its own Copy menu beside selected text, so the study shows Note and Side thread as a local bar in the reply box's place (T850).
+- **No colour for highlighted text.** The study tints kept lines with the theme's primary at 16% through the browser's own highlights (T850).
+- **No side panel for a thread in the page.** A side conversation in the right column, full screen on a phone; local (T850).
+
 ### Foundations
 - **The neutral ramp's tint can't differ between light and dark.** Its chroma is a function of lightness alone (`calculateChroma`), and dark text and light surfaces share the ramp's top stops, so a theme can't have near-white light surfaces (chroma about 0.005) and cream dark text (about 0.02) at once. Cobalt Warm makes the cream its accent colour and maps dark text to the accent ramp. Wants a per-mode text tint, or a token mapping value that takes an OKLCH literal (found in Ringmaster T201).
 - **Portals render unstyled without the theme on `<body>`.** Dialogs portal to `<body>`, so the theme's look classes have to be on `<body>` too, or they render unstyled. The consumer adds them by hand.
