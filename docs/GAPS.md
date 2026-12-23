@@ -31,6 +31,9 @@ The first consumer outside the portfolio was a web board for running a team of c
 - **An anchored Popover or Menu reopened while it is closing** jumps to the new anchor before it opens (found in Ringmaster T860).
 - **Prose has no task-list style.** A list of checkboxes also shows its discs; `list-none` on the `ul` removes them (found in Ringmaster T875).
 - **A Prose inside a `not-prose` part doesn't style its elements,** so a card that renders its own Markdown can't sit in a Transcript message, only between messages (found in Ringmaster T875).
+- **StatusCard has no current state.** A list whose picked card stays marked (the board's Ideas list beside its chat) has no prop for it, for the look or for `aria-current`. The board puts `aria-current` on the `<li>` around the card and draws the outline in its own CSS (found in Ringmaster T866).
+- **TextInput has no search kind.** Its `type` leaves out `search`, and there is no clear button. The board passes `role="searchbox"` and `enterKeyHint="search"`, and clears the box on Escape itself (found in Ringmaster T866).
+- **SidePanel's `className` reaches only its column form.** Below 1024 px the panel is a dialog and drops the class, so a consumer can't style or find it by its own name. The board selects Levain's `data-side-panel` instead (found in Ringmaster T866).
 
 ### Foundations
 - **The neutral ramp's tint can't differ between light and dark.** Its chroma is a function of lightness alone (`calculateChroma`), and dark text and light surfaces share the ramp's top stops, so a theme can't have near-white light surfaces (chroma about 0.005) and cream dark text (about 0.02) at once. Cobalt Warm makes the cream its accent colour and maps dark text to the accent ramp. Wants a per-mode text tint, or a token mapping value that takes an OKLCH literal (found in Ringmaster T201).
