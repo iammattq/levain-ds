@@ -210,6 +210,11 @@
     "description": "Two images compared: side by side, or before and after in one frame with a drag handle"
   },
   {
+    "category": "Patterns",
+    "name": "Transcript",
+    "description": "A conversation as plain text: each message set in Prose under who said it and when, announced once as it arrives"
+  },
+  {
     "category": "Templates",
     "name": "PageTemplate",
     "description": "Standard page template for front-end pages"
