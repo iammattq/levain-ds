@@ -21,6 +21,7 @@
     "```tsx\n// Accent Button - solid accent background\n<Button variant=\"accent\">Learn More</Button>\n```",
     "```tsx\n// Active Navigation Button\n<Button href=\"/dashboard\" active={true}>Dashboard</Button>\n```",
     "```tsx\n// Ghost Button - transparent with hover background\nimport { ArrowRight } from 'lucide-react';\n<Button variant=\"ghost\" Icon={ArrowRight} iconPosition=\"right\">Next Step</Button>\n```",
+    "```tsx\n// Subtle Button - a thin neutral edge, no shadow\n<Button variant=\"subtle\">Later</Button>\n```",
     "```tsx\n// Button with Icon in Loading State - spinner replaces icon, text updates\nimport { Trash2 } from 'lucide-react';\n<Button variant=\"danger\" Icon={Trash2} loading={isDeleting}>\n  {isDeleting ? 'Deleting...' : 'Delete'}\n</Button>\n```",
     "```tsx\n// Icon Only Button (requires aria-label or accessible text child)\nimport { Search } from 'lucide-react';\n<Button variant=\"primary\" iconOnly={true} Icon={Search} aria-label=\"Search\" />\n```",
     "```tsx\n// Link Button Opening Externally\n<Button variant=\"link\" href=\"https://example.com\" external>Visit External Site</Button>\n```"
@@ -30,6 +31,7 @@
     "Use 'accent' for complementary actions that pair with primary buttons.",
     "Use 'outline' (default) for navigation buttons or less prominent actions with the gradient border style.",
     "Use 'ghost' for actions within toolbars, tables, or inline where a filled button would be too heavy.",
+    "Use 'subtle' for a quiet choice that still needs an edge: several in a row, or beside a filled button. Its edge is --color-border-default, with no shadow and no press on hover.",
     "Use 'link' variant sparingly, primarily for navigation or actions that mimic standard hyperlinks.",
     "Use the 'danger' variant exclusively for actions that have destructive consequences (e.g., delete, remove).",
     "Maintain consistent sizing within sections where multiple buttons appear together.",
@@ -38,17 +40,17 @@
     "Typography uses `.type-label` (14px medium) for md/lg sizes and `.type-label-sm` (12px medium) for xs/sm sizes."
   ],
   "accessibility": [
-    "Focus states are handled with `focus-visible` styles.",
+    "Keyboard focus shows a 2 px ring in --color-border-focus, 2 px off the button, in every variant, at rest and hovered (over the shadow, where there is one).",
     "Disabled states use `disabled:opacity-50` and `disabled:pointer-events-none`.",
     "When using `iconOnly={true}`, ensure meaningful text is provided either as `children` or via the `aria-label` prop for screen reader users."
   ],
   "props": [
     {
       "name": "variant",
-      "type": "'primary' | 'accent' | 'outline' | 'ghost' | 'link' | 'danger' | 'secondary'",
+      "type": "'primary' | 'accent' | 'outline' | 'ghost' | 'subtle' | 'link' | 'danger' | 'secondary'",
       "optional": true,
       "defaultValue": "'outline'",
-      "description": "The visual style variant of the button. Primary and accent have solid backgrounds with auto-calculated contrasting text. Outline (default) has gradient border with shadow. Ghost is transparent with state overlays. 'secondary' is deprecated (alias for 'accent')."
+      "description": "The visual style variant of the button. Primary and accent have solid backgrounds with auto-calculated contrasting text. Outline (default) has gradient border with shadow. Ghost is transparent with state overlays. Subtle is transparent with a thin neutral edge and no shadow. 'secondary' is deprecated (alias for 'accent')."
     },
     {
       "name": "active",
