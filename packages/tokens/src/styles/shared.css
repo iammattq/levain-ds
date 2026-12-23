@@ -680,3 +680,233 @@ html[data-density='condensed'],
       )
       border-box;
 }
+
+/* =========================================================================
+ * Section 6: Prose (T49, ui-react's Prose)
+ * Type styles for the plain HTML inside `.type-prose`: text an app renders
+ * from Markdown or an editor. `.type-prose` is for reading; adding
+ * `.type-prose-sm` makes it a chat message. (`type-` as the rest, and so it
+ * can't clash with Tailwind Typography's `.prose`.)
+ *
+ * Every rule weighs one class, the root's: what it matches sits in :where(),
+ * and the section is in the components layer, so a utility class on an
+ * element wins. A new rule needs both, and the `not-prose` exclusion at its
+ * end, which leaves alone an element marked `not-prose` and all inside it.
+ *
+ * Tints and hairlines are mixed from the text's own colour: a surface colour
+ * would vanish on that surface, and a message can sit on any of them.
+ * ========================================================================= */
+
+@layer components {
+  .type-prose {
+    --prose-gap: var(--space-sm); /* between blocks */
+    --prose-item-gap: var(--space-2xs); /* between list items */
+    --prose-indent: 1.5rem; /* a list's, room for its marks */
+    --prose-above: var(--space-lg); /* above a heading, and round a rule */
+    --prose-below: var(--space-2xs); /* below a heading */
+    --prose-code-size: var(--type-code-size); /* a code block's */
+    --prose-code-pad: var(--space-xs) var(--space-sm);
+    --prose-tint: color-mix(in srgb, currentColor 7%, transparent);
+    --prose-line: color-mix(in srgb, currentColor 18%, transparent);
+    --prose-mono: var(--type-family-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace);
+    min-width: 0;
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-leading);
+    font-weight: var(--type-body-weight);
+    overflow-wrap: anywhere;
+  }
+
+  .type-prose-sm {
+    --prose-gap: var(--space-xs);
+    --prose-item-gap: var(--space-3xs);
+    --prose-indent: 1.25rem;
+    --prose-above: var(--space-sm);
+    --prose-below: var(--space-3xs);
+    --prose-code-size: var(--type-size-2xs);
+    --prose-code-pad: var(--space-2xs) var(--space-xs);
+    font-size: var(--type-body-sm-size);
+    line-height: var(--type-body-sm-leading);
+    font-weight: var(--type-body-sm-weight);
+  }
+
+  /* Blocks. A table in its scrolling wrapper gives its space to the wrapper. */
+  .type-prose :where(p, ul, ol, pre, blockquote, table, img, div:has(> table)):not(:where(.not-prose, .not-prose *)) {
+    margin-block: var(--prose-gap);
+  }
+  .type-prose :where(div:not(.type-prose) > table, :is(p, a) > img):not(:where(.not-prose, .not-prose *)) {
+    margin-block: 0;
+  }
+
+  /* Headings: the theme's, a step down, so an h1 in the text stays under the page's own title. */
+  .type-prose :where(h1, h2, h3, h4, h5, h6):not(:where(.not-prose, .not-prose *)) {
+    margin-block: var(--prose-above) var(--prose-below);
+    font-family: var(--type-family-heading);
+    font-size: var(--type-body-size);
+    line-height: var(--type-heading-4-leading);
+    font-weight: var(--type-heading-4-weight);
+    letter-spacing: var(--type-heading-4-tracking);
+  }
+  .type-prose :where(h1):not(:where(.not-prose, .not-prose *)) {
+    font-size: var(--type-heading-2-size);
+    line-height: var(--type-heading-2-leading);
+    font-weight: var(--type-heading-2-weight);
+    letter-spacing: var(--type-heading-2-tracking);
+  }
+  .type-prose :where(h2):not(:where(.not-prose, .not-prose *)) {
+    font-size: var(--type-heading-3-size);
+    line-height: var(--type-heading-3-leading);
+    font-weight: var(--type-heading-3-weight);
+    letter-spacing: var(--type-heading-3-tracking);
+  }
+  .type-prose :where(h3):not(:where(.not-prose, .not-prose *)) {
+    font-size: var(--type-heading-4-size);
+  }
+
+  /* In a chat message a heading stands out by weight, in the text's own font. */
+  .type-prose-sm :where(h1, h2, h3, h4, h5, h6):not(:where(.not-prose, .not-prose *)) {
+    font-family: inherit;
+    font-size: inherit;
+    line-height: var(--type-leading-snug);
+    font-weight: 600;
+    letter-spacing: normal;
+  }
+  .type-prose-sm :where(h1, h2):not(:where(.not-prose, .not-prose *)) {
+    font-size: var(--type-body-size);
+  }
+
+  /* Lists. One inside an item is spaced as another item. */
+  .type-prose :where(ul, ol):not(:where(.not-prose, .not-prose *)) {
+    padding-inline-start: var(--prose-indent);
+  }
+  .type-prose :where(ul):not(:where(.not-prose, .not-prose *)) {
+    list-style-type: disc;
+  }
+  .type-prose :where(ul ul, ol ul):not(:where(.not-prose, .not-prose *)) {
+    list-style-type: circle;
+  }
+  .type-prose :where(ol):not(:where(.not-prose, .not-prose *)) {
+    list-style-type: decimal;
+  }
+  .type-prose :where(li + li):not(:where(.not-prose, .not-prose *)) {
+    margin-block-start: var(--prose-item-gap);
+  }
+
+  /* Inline. A set weight for strong: `bolder` inside a 600 heading would be 900. */
+  .type-prose :where(strong, b):not(:where(.not-prose, .not-prose *)) {
+    font-weight: 600;
+  }
+  .type-prose :where(em, i):not(:where(.not-prose, .not-prose *)) {
+    font-style: italic;
+  }
+  /* --color-text-link misses 4.5:1 in most themes, so a link keeps the text's colour and its underline marks it. */
+  .type-prose :where(a):not(:where(.not-prose, .not-prose *)) {
+    border-radius: var(--radius-xs); /* the focus ring's corner */
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-color: var(--color-border-emphasis);
+    text-underline-offset: 0.2em;
+  }
+  .type-prose :where(a:hover):not(:where(.not-prose, .not-prose *)) {
+    text-decoration-color: currentColor;
+  }
+  /* The ring in the text's colour, as in the floating menu's panel: --color-border-focus is faint in light themes. */
+  .type-prose :where(a, pre, div:has(> table)):where(:focus-visible):not(:where(.not-prose, .not-prose *)) {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  /* Code. A long line scrolls in the block's own box. */
+  .type-prose :where(code:not(pre *)):not(:where(.not-prose, .not-prose *)) {
+    padding: 0.05em 0.3em;
+    border-radius: var(--radius-sm);
+    background-color: var(--prose-tint);
+    font-family: var(--prose-mono);
+    font-size: 0.875em;
+  }
+  .type-prose :where(pre):not(:where(.not-prose, .not-prose *)) {
+    overflow-x: auto;
+    padding: var(--prose-code-pad);
+    border-radius: var(--radius-md);
+    background-color: var(--prose-tint);
+    font-family: var(--prose-mono);
+    font-size: var(--prose-code-size);
+    line-height: var(--type-code-leading);
+  }
+  .type-prose :where(pre code):not(:where(.not-prose, .not-prose *)) {
+    font: inherit;
+  }
+
+  .type-prose :where(blockquote):not(:where(.not-prose, .not-prose *)) {
+    padding-inline-start: var(--space-xs);
+    border-inline-start: 2px solid var(--prose-line);
+    color: var(--color-text-muted);
+  }
+
+  /* Tables: hairlines under the rows, none under the last. The cells keep their words whole, so a table wider than the
+     text scrolls in its wrapper. Never `display: block` on the table: a screen reader can stop seeing a table. */
+  .type-prose :where(table):not(:where(.not-prose, .not-prose *)) {
+    min-width: 100%;
+    border-collapse: collapse;
+    font-size: var(--type-body-sm-size);
+  }
+  .type-prose :where(th, td):not(:where(.not-prose, .not-prose *)) {
+    min-width: 8rem;
+    padding-block: 0.375rem;
+    padding-inline: 0 var(--space-xs);
+    border-block-end: 1px solid var(--prose-line);
+    vertical-align: top;
+    overflow-wrap: normal;
+  }
+  .type-prose :where(th):not(:where(.not-prose, .not-prose *)) {
+    color: var(--color-text-muted);
+    font-weight: 600;
+  }
+  .type-prose :where(th:not([align])):not(:where(.not-prose, .not-prose *)) {
+    text-align: start;
+  }
+  .type-prose :where(table > :last-child > tr:last-child > *):not(:where(.not-prose, .not-prose *)) {
+    border-block-end-width: 0;
+  }
+
+  .type-prose :where(hr):not(:where(.not-prose, .not-prose *)) {
+    margin-block: var(--prose-above);
+    border: 0;
+    border-block-start: 1px solid var(--prose-line);
+  }
+  .type-prose :where(img):not(:where(.not-prose, .not-prose *)) {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius-lg);
+  }
+
+  /* The ends. What follows a heading sits at the heading's distance; the first and last block of the text, and of a
+     quote, an item or a cell, sit flush. These come last: they undo the margins above. */
+  .type-prose :where(:is(h1, h2, h3, h4, h5, h6) + *):not(:where(.not-prose, .not-prose *)) {
+    margin-block-start: 0;
+  }
+  .type-prose :where(:is(.type-prose, blockquote, li, th, td) > :first-child):not(:where(.not-prose, .not-prose *)) {
+    margin-block-start: 0;
+  }
+  .type-prose :where(:is(.type-prose, blockquote, li, th, td) > :last-child):not(:where(.not-prose, .not-prose *)) {
+    margin-block-end: 0;
+  }
+  .type-prose :where(li > :is(ul, ol)):not(:where(.not-prose, .not-prose *)) {
+    margin-block: var(--prose-item-gap) 0;
+  }
+
+  /* A `not-prose` element still inherits the text's size, line height and wrapping, and a quote's or a table head's
+     colour. Give it the page's defaults (Tailwind's), so a component in it looks as it does outside. */
+  .type-prose :where(.not-prose):not(:where(.not-prose *)) {
+    font-size: 1rem;
+    line-height: 1.5;
+    font-weight: 400;
+    overflow-wrap: normal;
+  }
+  .type-prose :where(:is(blockquote, th) .not-prose):not(:where(.not-prose *)) {
+    color: var(--color-text-default);
+  }
+  .type-prose :where(:is(h1, h2, h3, h4, h5, h6) .not-prose):not(:where(.not-prose *)) {
+    font-family: var(--type-family-sans);
+    letter-spacing: normal;
+  }
+}
