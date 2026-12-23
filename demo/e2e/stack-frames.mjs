@@ -7,6 +7,8 @@
 // frame with its time since the action.
 // Cases (FRAME_CASES, comma-separated): <card|nocard|single>-<light|dark>; card is the stack with its cardId, nocard
 // without (?stackCard=0), single today's StatusCardDialog for reference. FRAME_THEME: 7 Cobalt Mono (default), 0 Sage.
+// FRAME_CLOSING=1 also writes closing-<case>.png for the single case: the first 480 ms of its close at the video's own
+// size, cropped to the card and its dialog.
 // Run on the PC: sh demo/e2e/stack.sh <out> stack-frames.mjs
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -72,6 +74,20 @@ async function strip(name, webm, rows) {
     label += contentIn !== undefined ? ` (front's words fully in at ${contentIn ?? 'never'} ms, from the probes)` : '';
     return `<h2>${label}</h2><div class="row">${imgs.join('')}</div>`;
   }).join('');
+  const last = rows.at(-1);
+  if (process.env.FRAME_CLOSING && last.label.startsWith('close')) {
+    // everything the dialog passes over on its way back to the card, and a little of the page around it
+    const boxes = last.frames.flatMap(f => f.els), pad = 24, even = n => n - (n % 2);
+    const x = Math.max(0, even(Math.min(...boxes.map(b => b.left)) - pad)), y = Math.max(0, even(Math.min(...boxes.map(b => b.top)) - pad));
+    const w = even(Math.min(1000, Math.max(...boxes.map(b => b.left + b.w)) + pad) - x), h = even(Math.min(760, Math.max(...boxes.map(b => b.bottom)) + pad) - y);
+    execFileSync('ffmpeg', ['-loglevel', 'error', '-i', webm, '-vf', `fps=25,select=gte(n\\,${flips.at(-1)}),crop=${w}:${h}:${x}:${y}`, '-frames:v', '13', '-vsync', 'vfr', `${tmp}/closing-%02d.png`]);
+    const imgs = fs.readdirSync(tmp).filter(f => f.startsWith('closing-')).sort()
+      .map((f, k) => `<figure><img src="data:image/png;base64,${fs.readFileSync(`${tmp}/${f}`).toString('base64')}"><figcaption>${k * 40} ms after Escape</figcaption></figure>`).join('');
+    const page = await browser.newPage({ viewport: { width: 2 * w + 40, height: 300 } });
+    await page.setContent(`<style>body{margin:0;padding:12px;background:#fff;color:#222;font:14px system-ui;display:grid;grid-template-columns:${w}px ${w}px;gap:12px}figure{margin:0}img{display:block;outline:1px solid #ccc}</style>${imgs}`);
+    await page.screenshot({ path: `${out}/closing-${name}.png`, fullPage: true });
+    await page.close();
+  }
   fs.rmSync(tmp, { recursive: true, force: true });
   const sheet = await browser.newPage({ viewport: { width: 1780, height: 300 } });
   await sheet.setContent(`<style>body{margin:0;padding:10px;font:13px system-ui;background:#fff;color:#222}h1{font-size:16px;margin:0}h2{font-size:14px;margin:12px 0 4px}

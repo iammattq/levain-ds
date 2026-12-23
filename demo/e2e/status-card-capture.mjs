@@ -4,7 +4,8 @@
 //   ringmaster heavy t861 --kind capture --on pc --out <out> sh demo/e2e/stack.sh <out> status-card-capture.mjs
 // Writes hashes.json (a SHA-256 of every frame's pixels as Chromium encoded them, so "looks the same" is a comparison,
 // not an opinion), facts.json (what fills the open card's slot, the dialog's edge, the buttons' widths) and, in Sage
-// only, the pictures PICTURES names (a name ending in :7 is taken in Cobalt Mono). TRACES=only takes just the traces. A tree without ?only=card-options skips the frames of the new options.
+// only, the pictures PICTURES names (a name ending in :7 is taken in Cobalt Mono). TRACES=only takes just the traces.
+// A tree without ?only=card-options skips the frames of the new options.
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -156,6 +157,13 @@ try {
         await page.mouse.move(1, 1);
         await pause(1200);
         keep(`${view}-${id}-open`, mode, theme, await page.screenshot({ animations: 'disabled' }));
+        // the tall ones again, scrolled to the end: the last lines, the room below them, and the pile's edge
+        if (view === 'desktop' && (id === 'opt-tall' || id === 'opt-pair')) {
+          const end = await page.getByRole('dialog').first().evaluate(d => { let o = d; while (!o.matches('.overflow-y-auto')) o = o.parentElement; o.scrollTop = 1e6; return o.scrollTop; });
+          if (!end) errors.push(`${view} ${mode} ${theme}: ${id} has nothing to scroll`);
+          await pause(200);
+          keep(`${view}-${id}-end`, mode, theme, await page.screenshot({ animations: 'disabled' }));
+        }
       }
     }
     await page.close();
