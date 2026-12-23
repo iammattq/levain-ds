@@ -36,13 +36,13 @@ const open = async (width, theme, mode, more = {}) => {
 const upload = async (demo, name) => { await demo.getByRole('button', { name }).evaluate(b => b.click()); await pause(300); };
 const state = box => box.evaluate(el => ({ focused: el === document.activeElement, at: [el.selectionStart, el.selectionEnd], value: el.value }));
 const middle = async loc => { const r = await loc.boundingBox(); return [r.x + r.width / 2, r.y + r.height / 2]; };
-// the arrow and the 6 px around it that its shadow can reach, measured from the corner of `within`
+// the arrow and what its shadow reaches (--elevation-1 in dark: 4 px down, 12 px blur), from the corner of `within`
 const around = async (arrow, within) => {
   const w = await within.boundingBox(), r = await arrow.boundingBox();
-  return { x: r.x - w.x - 6, y: r.y - w.y - 6, width: r.width + 12, height: r.height + 12 };
+  return { x: r.x - w.x - 12, y: r.y - w.y - 12, width: r.width + 24, height: r.height + 12 + 16 };
 };
 
-// how many pixels differ between two PNGs, inside and outside a rect (CSS px)
+// how many pixels differ between two PNGs, inside and outside a rect (CSS px), and the bounds of them all
 const cmp = await browser.newPage();
 const compare = (a, b, rect) => cmp.evaluate(async ([a, b, rect, scale]) => {
   const load = async src => {
@@ -56,13 +56,15 @@ const compare = (a, b, rect) => cmp.evaluate(async ([a, b, rect, scale]) => {
   const [p, q] = [await load(a), await load(b)];
   if (p.width !== q.width || p.height !== q.height) return { size: [[p.width, p.height], [q.width, q.height]] };
   let inside = 0, outside = 0;
+  const bounds = [Infinity, Infinity, -Infinity, -Infinity];
   for (let i = 0; i < p.data.length; i += 4) {
     if (p.data[i] === q.data[i] && p.data[i + 1] === q.data[i + 1] && p.data[i + 2] === q.data[i + 2]) continue;
     const x = (i / 4) % p.width / scale, y = Math.floor(i / 4 / p.width) / scale;
+    bounds.splice(0, 4, Math.min(bounds[0], x), Math.min(bounds[1], y), Math.max(bounds[2], x), Math.max(bounds[3], y));
     if (x >= rect.x && x < rect.x + rect.width && y >= rect.y && y < rect.y + rect.height) inside++;
     else outside++;
   }
-  return { size: [p.width, p.height], inside, outside };
+  return { size: [p.width, p.height], inside, outside, bounds, rect };
 }, [a.toString('base64'), b.toString('base64'), rect, SCALE]);
 
 // the four theme and mode pairs side by side, each in its own contexts

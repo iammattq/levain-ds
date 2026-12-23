@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { act, render, screen, fireEvent } from '@testing-library/react';
 import ChatInput from '../ChatInput';
 
 // Mock lucide-react icons - ArrowUp is used for submit button
@@ -740,7 +740,7 @@ describe('ChatInput: submitDisabled', () => {
     const onSubmit = jest.fn();
     const { rerender } = render(<ChatInput defaultValue="Hello" onSubmit={onSubmit} submitDisabled />);
     const box = screen.getByRole('textbox');
-    box.focus();
+    act(() => box.focus());
     fireEvent.keyDown(box, { key: 'Enter' });
     expect(box).toHaveValue('Hello');
 
