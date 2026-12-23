@@ -439,6 +439,11 @@ describe('Tabs', () => {
       screen.getAllByRole('tab').forEach(tab => expect(tab).toHaveClass('border-y-2', 'border-transparent'));
     });
 
+    test('the gap inside the focus ring is the canvas colour', () => {
+      render(<Tabs {...defaultProps} variant="text" />);
+      screen.getAllByRole('tab').forEach(tab => expect(tab).toHaveClass('focus-visible:ring-offset-1', 'focus-visible:ring-offset-[var(--color-surface-canvas)]'));
+    });
+
     test('surface does nothing', () => {
       const { container } = render(<Tabs {...defaultProps} id="t" variant="text" />);
       const plain = container.querySelector('[role="tablist"]')!.className;

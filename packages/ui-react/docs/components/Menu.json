@@ -10,7 +10,9 @@
     "end holds status at the row's end (a ring, marks); it is part of the row, so a press on it selects. Not for controls of its own",
     "Not for a form or a few controls (use Popover), a list that filters as you type, or nested submenus (not supported)",
     "For a right-click or the selected text, pass anchor in place of trigger, with open and onOpenChange: a Range is followed as the page scrolls, a bare { x, y } closes on scroll",
-    "A Range's box spans every line it touches: for a selection over several lines, pass the last of range.getClientRects() (as { getBoundingClientRect: () => rects[rects.length - 1] }, read afresh each time) to open under the end of the text"
+    "A Range's box spans every line it touches: for a selection over several lines, pass the last of range.getClientRects() (as { getBoundingClientRect: () => rects[rects.length - 1] }, read afresh each time) to open under the end of the text",
+    "Any scroll closes a menu at a bare point: the page's, another list's, or one a phone keyboard causes. An element or a Range is followed instead",
+    "For a button that opens and closes it, use trigger, not anchor: a press on the anchor closes the menu, and the button's click then opens it again"
   ],
   "examples": [
     "<Menu label=\"Project\" items={projects.map(p => ({ value: p.name, label: p.name, end: <Ring working={p.working} /> }))}\n  value={current} onSelect={pickProject} portal={false} alignOffset={6} className=\"min-w-[13rem]\"\n  trigger={p => <button {...p}>{current} <ChevronDown size={14} /></button>} />",
@@ -36,7 +38,7 @@
     "With anchor there is no trigger to go back to: focus returns to returnFocus, else to what had it. Pass returnFocus for selected text, where focus was usually on the page's body"
   ],
   "props": [
-    { "name": "trigger", "type": "(props: MenuTriggerProps) => ReactNode", "optional": false, "description": "Renders the trigger; spread the given ref, onClick, onKeyDown and aria props onto a button.. Or pass anchor" },
+    { "name": "trigger", "type": "(props: MenuTriggerProps) => ReactNode", "optional": false, "description": "Renders the trigger; spread the given ref, onClick, onKeyDown and aria props onto a button. Or pass anchor" },
     { "name": "anchor", "type": "PopoverAnchor | null", "optional": true, "defaultValue": "undefined", "description": "In place of trigger: a point ({ x, y }, window coordinates) or anything with getBoundingClientRect() (an element, a DOM Range). With it, open and onOpenChange are required and there is no trigger, defaultOpen or portal (PopoverAnchorProps)", "configurable": true },
     { "name": "label", "type": "string", "optional": false, "description": "The menu's accessible name." },
     { "name": "items", "type": "MenuOption[]", "optional": false, "description": "The rows: { value: string; label: ReactNode; end?: ReactNode; disabled?: boolean }." },

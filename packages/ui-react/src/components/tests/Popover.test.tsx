@@ -265,10 +265,11 @@ describe('Popover with an anchor', () => {
     expect(at()).toEqual({ left: 8, top: 8 });
   });
 
-  it('a bare point closes on a page scroll, not on a scroll inside the panel', () => {
+  it('a bare point closes on a page scroll, not on a scroll of the panel or the surface that clips it', () => {
     const onOpenChange = jest.fn();
     render(<Note anchor={{ x: 300, y: 200 }} onOpenChange={onOpenChange} />);
     fireEvent.scroll(panel()!);
+    fireEvent.scroll(surface()!);
     expect(onOpenChange).not.toHaveBeenCalled();
     fireEvent.scroll(document);
     expect(onOpenChange).toHaveBeenCalledWith(false);
@@ -285,10 +286,22 @@ describe('Popover with an anchor', () => {
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
-  it('a DOMRect is a box, though it has x and y', () => {
-    const box = rect(120, 300, 80, 20);
-    render(<Note anchor={{ ...box, getBoundingClientRect: () => box } as never} />);
+  it('an element with x and y of its own (an SVG rect) is a box, not a point', () => {
+    const svg = Object.assign(document.createElementNS('http://www.w3.org/2000/svg', 'rect'), { x: 5, y: 5 });
+    svg.getBoundingClientRect = () => rect(120, 300, 80, 20);
+    render(<Note anchor={svg} />);
     expect(at()).toEqual({ left: 120, top: 326 });
+  });
+
+  it('the last line of a selection, wrapped as the docs say: under its end, and followed on scroll', () => {
+    const onOpenChange = jest.fn();
+    let rects = [rect(300, 280, 200, 20), rect(120, 300, 80, 20)];
+    render(<Note anchor={{ getBoundingClientRect: () => rects[rects.length - 1] }} onOpenChange={onOpenChange} />);
+    expect(at()).toEqual({ left: 120, top: 326 });
+    rects = [rect(300, 230, 200, 20), rect(120, 250, 80, 20)];
+    fireEvent.scroll(document);
+    expect(at()).toEqual({ left: 120, top: 276 });
+    expect(onOpenChange).not.toHaveBeenCalled();
   });
 
   it('follows an anchor that changes while it is open', () => {

@@ -10,7 +10,9 @@
     "Menu (T41) is a Popover with role=\"menu\"; for a list of actions wait for Menu rather than building rows in a Popover",
     "Not for a modal task (use Modal) or a hover hint (Tooltip, T42)",
     "To open beside the selected text or a point, pass anchor in place of trigger, with open and onOpenChange: a Range is followed as the page scrolls, a bare { x, y } closes on scroll",
-    "A Range's box spans every line it touches: for a selection over several lines, pass the last of range.getClientRects() (as { getBoundingClientRect: () => rects[rects.length - 1] }, read afresh each time) to open under the end of the text"
+    "A Range's box spans every line it touches: for a selection over several lines, pass the last of range.getClientRects() (as { getBoundingClientRect: () => rects[rects.length - 1] }, read afresh each time) to open under the end of the text",
+    "Any scroll closes a panel at a bare point: the page's, another list's, or one a phone keyboard causes as a field inside takes focus. With a field in it, anchor to an element or a Range",
+    "For a button that opens and closes it, use trigger, not anchor: a press on the anchor closes the panel, and the button's click then opens it again"
   ],
   "examples": [
     "<Popover label=\"Workers\" align=\"end\" alignOffset={4} className=\"w-60\"\n  trigger={p => <Button {...p} variant=\"ghost\" aria-label=\"Workers\"><Users size={16} /></Button>}>\n  <Slider label=\"Pool size\" min={1} max={8} value={n} onChange={setN} />\n</Popover>",
@@ -39,7 +41,7 @@
       "name": "trigger",
       "type": "(props: PopoverTriggerProps) => ReactNode",
       "optional": false,
-      "description": "Renders the trigger; spread the given ref, onClick and aria props onto a button.. Or pass anchor"
+      "description": "Renders the trigger; spread the given ref, onClick and aria props onto a button. Or pass anchor"
     },
     {
       "name": "anchor",

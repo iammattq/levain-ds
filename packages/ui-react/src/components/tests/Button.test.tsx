@@ -326,6 +326,12 @@ describe('Button Component', () => {
     expect(button.style.boxShadow).toBe(`${RING}, var(--elevation-1)`);
   });
 
+  // with no offset colour Tailwind draws the gap in white, a bright band in dark mode
+  test.each(['primary', 'accent', 'secondary', 'outline', 'danger', 'ghost', 'subtle', 'link'] as const)('%s: the gap inside the focus ring is the canvas colour', variant => {
+    render(<Button variant={variant}>Go</Button>);
+    expect(screen.getByRole('button')).toHaveClass('focus-visible:ring-offset-2', 'focus-visible:ring-offset-[var(--color-surface-canvas)]');
+  });
+
   test.each(['ghost', 'subtle', 'link'] as const)('%s, active or not: no inline shadow, so the ring class shows', variant => {
     render(<><Button variant={variant}>Off</Button><Button variant={variant} active>On</Button></>);
     screen.getAllByRole('button').forEach(b => {

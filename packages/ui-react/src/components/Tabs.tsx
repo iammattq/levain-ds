@@ -61,7 +61,7 @@ const textContainerVariants = cva('inline-flex items-center', {
 });
 
 const textTabVariants = cva(
-  'inline-flex items-center justify-center cursor-pointer border-y-2 border-transparent transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-border-focus)] focus-visible:ring-offset-1',
+  'inline-flex items-center justify-center cursor-pointer border-y-2 border-transparent transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-border-focus)] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--color-surface-canvas)]',
   {
     variants: {
       size: {

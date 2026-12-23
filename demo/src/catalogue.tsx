@@ -58,6 +58,10 @@ export const GROUPS: { name: string; sections: Entry[] }[] = [
   ] },
 ];
 
+/** What the page lists: every section, or the ones ?show= names by id (?show=buttons,tabs), for a look at a few parts. */
+const show = new URLSearchParams(location.search).get('show')?.split(',');
+const SHOWN = show ? GROUPS.map(g => ({ ...g, sections: g.sections.filter(s => show.includes(s.id)) })).filter(g => g.sections.length) : GROUPS;
+
 const ENTRIES = new Map(GROUPS.flatMap(g => g.sections.map(s => [s.id, s] as const)));
 
 /** A catalogue section: its anchor, the catalogue's own title and note (the section's bench title and note are for the
@@ -160,7 +164,7 @@ function Contents() {
   return (
     <nav aria-label="Sections" data-catalogue-toc className="rounded-[var(--radius-xl)] bg-[var(--color-surface-section)] p-sm">
       <div className="grid grid-cols-2 gap-x-md gap-y-sm sm:grid-cols-3 lg:grid-cols-5">
-        {GROUPS.map(g => (
+        {SHOWN.map(g => (
           <div key={g.name} className="space-y-3xs">
             <p className="type-label text-[var(--color-text-muted)]">{g.name}</p>
             <ul className="space-y-3xs">
@@ -184,7 +188,7 @@ export function Catalogue({ demos, theme0, themesReady, density0 }: {
     <div data-density={density === 'condensed' ? 'condensed' : undefined} className="mx-auto max-w-5xl space-y-xl px-lg py-lg">
       <Header theme0={theme0} themesReady={themesReady} density={density} setDensity={setDensity} />
       <Contents />
-      {GROUPS.map(g => (
+      {SHOWN.map(g => (
         <div key={g.name} className="space-y-xl">
           <h2 className="type-heading-2 border-b border-[var(--color-border-subtle)] pb-2xs">{g.name}</h2>
           {g.sections.map(s => <div key={s.id}>{demos[s.id]?.(sectionFor(s.id))}</div>)}

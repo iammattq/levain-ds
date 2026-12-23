@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 // T860: the small options on existing parts. Run on the PC through demo/e2e/options.sh:
 //   node options-capture.mjs <before-url> <after-url> <out> <before-label> <after-label> [set,…]
-// CHECK=1 runs every step and writes results.json only (no pictures).
+// CHECK=1 runs every step and writes results-check.json only (no pictures). PICS=a,b saves only the pictures it names.
 // Pictures, Sage unless named, light and dark, DPR 2:
 //   captions-<w>-<mode>-before/-after   every caption-sized error (these change) and every other caption (these don't)
 //   existing-1280-<mode>-before/-after  Button, Tabs, Column, Popover and Menu with today's props (nothing changes)
 //   focus-<mode>-before/-after          shadowed buttons focused from the keyboard, at rest and hovered (Harbor)
+//   focus-secondary-dark-before/-after  the same for a secondary Button
 //   new-<w>-<mode>-after                the demo's Column density, Tabs, Button subtle and highlight (no before)
 //   open-<w>-<mode>-after               the demo's Popover on selected text, Menu at a point, an icon-only tab's tooltip
 // Checks, in results.json:
@@ -31,7 +32,8 @@ const SIDES = [['before', beforeUrl], ['after', afterUrl]];
 const THEMES = [['sage', 0], ['cobalt-mono', 7]];
 fs.mkdirSync(out, { recursive: true });
 const errors = [], problems = [], captions = {}, same = {}, saved = [];
-const save = (file, png) => { if (CHECK) return; fs.writeFileSync(`${out}/${file}.png`, png); saved.push(file); };
+const PICS = process.env.PICS?.split(',');
+const save = (file, png) => { if (CHECK || (PICS && !PICS.includes(file))) return; fs.writeFileSync(`${out}/${file}.png`, png); saved.push(file); };
 
 const open = async (url, w, what) => {
   const ctx = await browser.newContext({ viewport: SIZES[w], deviceScaleFactor: 2, reducedMotion: 'reduce' });
@@ -179,21 +181,22 @@ if (want('existing')) for (const [tname, theme] of THEMES) for (const w of ['128
 
 if (want('focus')) for (const mode of MODES) for (const [side, base] of SIDES) job(`focus ${mode} ${side}`, async () => {
   const { ctx, page } = await open(frameUrl(base, 'focus', 1, mode), '1280', `focus ${mode} ${side}`);
-  const shots = [];
-  for (const hovered of [false, true]) for (const v of ['primary', 'accent', 'outline', 'danger']) {
+  const shots = [], buttons = ['primary', 'accent', 'outline', 'danger', 'secondary'];
+  for (const hovered of [false, true]) for (const v of buttons) {
     await page.mouse.move(1200, 700);
     await page.evaluate(() => document.activeElement?.blur());
     await page.locator('body').click({ position: { x: 1200, y: 700 } });
-    const at = ['primary', 'accent', 'outline', 'danger'].indexOf(v);
+    const at = buttons.indexOf(v);
     for (let i = 0; i <= at; i++) await page.keyboard.press('Tab');
     const button = page.locator(`[data-focus="${v}"] button`);
     if (!(await button.evaluate(el => el === document.activeElement && el.matches(':focus-visible')))) problems.push(`focus ${mode} ${side} ${v}: not focused from the keyboard`);
     if (hovered) await button.hover();
     await pause(350);
     const box = await page.locator(`[data-focus="${v}"]`).boundingBox();
-    shots.push({ label: `${v}, ${hovered ? 'hovered' : 'at rest'}`, width: 170, png: await page.screenshot({ clip: { x: box.x - 8, y: box.y - 8, width: 170, height: box.height + 16 } }) });
+    shots.push({ v, label: `${v}, ${hovered ? 'hovered' : 'at rest'}`, width: 170, png: await page.screenshot({ clip: { x: box.x - 8, y: box.y - 8, width: 170, height: box.height + 16 } }) });
   }
-  await sheet(`focus-${mode}-${side}`, mode, 4 * 186 + 40, shots);
+  await sheet(`focus-${mode}-${side}`, mode, 4 * 186 + 40, shots.filter(s => s.v !== 'secondary'));
+  if (mode === 'dark') await sheet(`focus-secondary-dark-${side}`, mode, 2 * 186 + 40, shots.filter(s => s.v === 'secondary'));
   await ctx.close();
 });
 

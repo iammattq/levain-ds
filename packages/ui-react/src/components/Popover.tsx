@@ -136,8 +136,10 @@ export interface PopoverProps extends AnchorOptions {
 /** Popover opened beside `anchor`, with no trigger of its own: controlled, and always portalled. */
 export interface PopoverAnchorProps extends Omit<PopoverProps, 'trigger' | 'open' | 'defaultOpen' | 'onOpenChange' | 'portal'> {
   /**
-   * Where it opens. A Range's box spans every line it touches: for a selection over several lines, pass the last of its
-   * `getClientRects()` to open under the end of the text. Null while there's nothing to open beside.
+   * Where it opens. A Range's box spans every line it touches: for a selection over several lines, pass
+   * `{ getBoundingClientRect: () => rects[rects.length - 1] }`, its `getClientRects()` read afresh each time, to open
+   * under the end of the text. Not the rect itself: a DOMRect has an x and y and no such function, so it's taken for a
+   * point. Null while there's nothing to open beside.
    */
   anchor: PopoverAnchor | null;
   open: boolean;
@@ -156,7 +158,7 @@ const boxOf = (el: { getBoundingClientRect(): DOMRect } | null): Box => {
   return r ? { left: r.left, top: r.top, width: r.width, height: r.height } : { left: 0, top: 0, width: 0, height: 0 };
 };
 
-// a DOMRect has x and y too, so a box is known by its function, not by lacking a point's fields
+// some elements have x and y too (an SVG rect), so a box is known by its function, not by lacking a point's fields
 const isPoint = (a: PopoverAnchor): a is { x: number; y: number } => !('getBoundingClientRect' in a);
 
 /** The anchor as something to measure: null when there's none, or when its box is empty (a Range whose text has gone). */
@@ -240,7 +242,8 @@ export function Popover(props: PopoverProps | PopoverAnchorProps) {
     const scroll = (e: Event) => {
       const a = anchorRef.current;
       if (!a || !isPoint(a)) place();
-      else if (!panelRef.current?.contains(e.target as Node)) close();
+      // the surface that clips the panel can scroll as well, to show a focused field while it's still opening
+      else if (!panelRef.current?.parentElement?.contains(e.target as Node)) close();
     };
     window.addEventListener('resize', place);
     window.addEventListener('scroll', scroll, true);

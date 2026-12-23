@@ -40,7 +40,7 @@
     "Typography uses `.type-label` (14px medium) for md/lg sizes and `.type-label-sm` (12px medium) for xs/sm sizes."
   ],
   "accessibility": [
-    "Keyboard focus shows a 2 px ring in --color-border-focus, 2 px off the button, in every variant, at rest and hovered (over the shadow, where there is one).",
+    "Keyboard focus shows a 2 px ring in --color-border-focus, 2 px off the button with --color-surface-canvas between, in every variant, at rest and hovered (over the shadow, where there is one).",
     "Disabled states use `disabled:opacity-50` and `disabled:pointer-events-none`.",
     "When using `iconOnly={true}`, ensure meaningful text is provided either as `children` or via the `aria-label` prop for screen reader users."
   ],

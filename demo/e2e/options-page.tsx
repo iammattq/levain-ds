@@ -104,7 +104,7 @@ function Existing() {
 
 const Focus = () => (
   <section data-part="focus" style={{ padding: 32, display: 'flex', flexWrap: 'wrap', gap: 32 }}>
-    {(['primary', 'accent', 'outline', 'danger'] as const).map(v => <span key={v} data-focus={v} style={{ padding: 12 }}><Button variant={v}>{v}</Button></span>)}
+    {(['primary', 'accent', 'outline', 'danger', 'secondary'] as const).map(v => <span key={v} data-focus={v} style={{ padding: 12 }}><Button variant={v}>{v}</Button></span>)}
   </section>
 );
 

@@ -18,7 +18,7 @@ const RING = 'var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0
 const buttonVariants = cva(
   // Base styles applied to all buttons
   // Uses type-label for consistent typography (14px medium weight)
-  'type-label inline-flex items-center cursor-pointer justify-center rounded-lg transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none',
+  'type-label inline-flex items-center cursor-pointer justify-center rounded-lg transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-surface-canvas)] disabled:opacity-50 disabled:pointer-events-none',
   {
     variants: {
       variant: {
