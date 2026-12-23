@@ -7,6 +7,7 @@ import { Settings2 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { BOARD_POPOVER_CSS, HeadPopover } from './compare/BoardHeadPopover';
 import { BENCH } from './bench';
+import { SelectionPopover } from './options';
 
 function Fields() {
   const [n, setN] = useState(3);
@@ -58,6 +59,7 @@ export function PopoverDemo({ Section }: { Section: (p: { title: string; note: s
         {levain('levain')}
         {only && <div className="fixed inset-x-[1rem] bottom-[1rem]">{levain('flip')}</div>}
       </div>
+      {!BENCH && <SelectionPopover />}
     </Section>
   );
 }

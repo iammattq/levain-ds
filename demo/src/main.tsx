@@ -22,6 +22,7 @@ import { RelativeTimeDemo } from './relativeTime';
 import { BottomSheetDemo } from './bottomSheet';
 import { DrawerDemo } from './drawer';
 import { FabMenuDemo } from './fabMenu';
+import { ButtonsDemo, TabsOptionsDemo } from './options';
 import { PopoverDemo } from './popover';
 import { TooltipDemo } from './tooltip';
 import { MenuDemo as LevainMenuDemo } from './menu';
@@ -329,6 +330,8 @@ const DEMOS: Record<string, (S: SectionComponent) => ReactNode> = {
   forms: S => <FormsDemo Section={S} />,
   pickers: S => <PickerDemo Section={S} />,
   controls: S => <ColoursDemo Section={S} />,
+  buttons: S => <ButtonsDemo Section={S} />,
+  tabs: S => <TabsOptionsDemo Section={S} />,
   popover: S => <PopoverDemo Section={S} />,
   tooltip: S => <TooltipDemo Section={S} />,
   menu: S => <LevainMenuDemo Section={S} />,

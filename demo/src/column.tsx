@@ -71,6 +71,13 @@ export function ColumnDemo({ Section }: { Section: (p: { title: string; note: st
         <div data-demo="column-scroll" className="rm-glyphs h-[22rem] max-w-sm">
           <Column scroll title="Everything" icon={<StatusIcon status="queued" />} count={MORE.length}>{cards(MORE, 's-')}</Column>
         </div>
+        {!BENCH && <>
+          <p className="type-caption pt-md text-[var(--color-text-muted)]">density compact beside the default: the cards 8 px apart, the title in line with their words</p>
+          <div data-demo="column-density" className={'rm-glyphs ' + grid} style={{ gridTemplateColumns: '1fr 1fr' }}>
+            <Column title="Compact" density="compact" count={3}>{cards(COLS[0].items, 'c-')}</Column>
+            <Column title="Default" count={3}>{cards(COLS[0].items, 'd-')}</Column>
+          </div>
+        </>}
         <p className="type-caption pt-md text-[var(--color-text-muted)]">Stack (gap sm) of Clusters (gap 2xs, wrapping)</p>
         <Stack gap="sm" data-demo="stack" className="max-w-md">
           <Cluster gap="2xs">{['design', 'tokens', 'motion', 'layout', 'density', 'phone', 'desktop'].map(t => <Tag key={t}>{t}</Tag>)}</Cluster>
