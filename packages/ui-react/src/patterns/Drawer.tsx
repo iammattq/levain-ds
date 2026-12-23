@@ -46,7 +46,7 @@ export const closesDrawer = (offsetX: number, velocityX: number, width: number) 
  */
 let locks = 0;
 let saved = { overflow: '', paddingRight: '' };
-function useScrollLock(on: boolean) {
+export function useScrollLock(on: boolean) {
   useLayoutEffect(() => {
     if (!on) return;
     const body = document.body;

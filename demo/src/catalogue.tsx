@@ -15,6 +15,7 @@ export const GROUPS: { name: string; sections: Entry[] }[] = [
   { name: 'Foundations', sections: [
     { id: 'colour', title: 'Colour', note: 'The roles every theme defines: surfaces, text, borders, the accent and four tones. Switch the theme or mode above and they all change.' },
     { id: 'type', title: 'Type', note: 'The type scale as classes, from display to caption, and code.' },
+    { id: 'prose', title: 'Formatted text', note: 'Prose styles the headings, lists, quotes, tables and code an app renders: one size for reading, one for a chat message.' },
     { id: 'motion', title: 'Motion', note: 'Every timing comes from @levain/tokens; under Reduce Motion each one becomes a plain change.' },
   ] },
   { name: 'Inputs', sections: [
@@ -31,6 +32,8 @@ export const GROUPS: { name: string; sections: Entry[] }[] = [
     { id: 'tooltip', title: 'Tooltip', note: 'A short hint for one control, after a 300 ms hover or at once on keyboard focus. The strip\'s is a toggle: a tap or Enter shows it.' },
     { id: 'menu', title: 'Menu', note: 'A list of choices from a button, the chosen one checked. Arrows move, Enter or Space picks, Escape closes. It can also open at a point, for a right-click.' },
     { id: 'drawer', title: 'Drawer', note: 'A full-height panel from the left over a scrim; focus moves in and back, the page stays still under it, a swipe left closes it.' },
+    { id: 'side-panel', title: 'Side panel', note: 'A second conversation beside the page, which makes room for it. In a narrower window it opens over the page as a dialog, and on a phone it fills the screen.' },
+    { id: 'selection', title: 'Selection bar', note: 'Select some of the text: the actions take the reply box\'s place, and a press on one keeps the selection.' },
     { id: 'fab', title: 'Floating menu', note: 'A round button in the corner that grows into a menu; choose a row to slide to its level, and a draft there survives closing.' },
     { id: 'bottom-sheet', title: 'Bottom sheet', note: 'A sheet from the bottom with a handle: swipe down or flick to close, or the ✕, a tap outside, Escape.' },
     { id: 'phone-dialogs', title: 'Dialogs on a phone', note: 'Below md a dialog opens as a bottom sheet: it rises from the bottom, scrolls inside and closes by its handle.' },
@@ -52,7 +55,9 @@ export const GROUPS: { name: string; sections: Entry[] }[] = [
     { id: 'card-stack', title: 'Card stack', note: 'A row that piles at the right, and a pile on phones: scroll or swipe and the cards peel off and settle.' },
     { id: 'columns', wide: true, title: 'Columns, Stack and Cluster', note: 'Column: a glyph, the title, the count, marks and an action over its cards; with scroll, the header stays; compact sets the cards closer.' },
     { id: 'strip', title: 'Column strip', note: 'Columns on a phone: swipe between them or tap a pill; rest a dragged card at an edge and the strip pages.' },
+    { id: 'outline', title: 'Outline', note: 'Jumps through a long page with your place marked; cards can sit under an item.' },
     { id: 'timeline', title: 'Timeline', note: 'Dated entries in an ordered list, the current one\'s dot filled: a career and a release history.' },
+    { id: 'transcript', title: 'Chat transcript', note: 'A conversation as plain text, with who said it and when. Ask when to bake and a long reply streams in.' },
     { id: 'command', title: 'Command block', note: 'Commands to copy, one at a time or all at once; the icon turns to a check for a moment.' },
     { id: 'compare', title: 'Image compare', note: 'A build beside its target at equal width, stacked on a phone; tap one to open it full size.' },
     { id: 'compare-slider', title: 'Image compare, slider', note: 'Before and after in one frame: drag the handle, or focus it and use the arrow keys.' },
