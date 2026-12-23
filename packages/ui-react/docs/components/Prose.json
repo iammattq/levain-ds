@@ -6,7 +6,7 @@
     "size=\"md\" (default) for reading: a document, an article, a journal entry. size=\"sm\" for a chat message or a note: 14px, tighter, its headings near the text's size",
     "The app renders the elements (its Markdown parser, MDX or editor output) and passes them as children. Clean untrusted HTML before it gets here: Prose doesn't",
     "Wrap each table so a wide one scrolls in its own box: <div role=\"region\" aria-label=\"...\" tabIndex={0} className=\"overflow-x-auto\"><table>...</table></div>. A long line in a pre scrolls by itself; give the pre tabIndex={0} if it can overflow",
-    "Put a levain component in the text inside an element marked not-prose: Prose leaves that element and everything in it alone, and sets it to 16px, line height 1.5 and weight 400, whatever the page around uses. A Prose anywhere under a not-prose element keeps its base text size but loses its element styles (headings, lists, links, tables), so don't nest one there",
+    "Put a levain component in the text inside an element marked not-prose: Prose leaves that element and everything in it alone, and sets it to 1rem (16px by default), line height 1.5 and weight 400, whatever the page around uses. A Prose anywhere under a not-prose element keeps its base text size but loses its element styles (headings, lists, links, tables), so don't nest one there",
     "A utility class on an element inside wins over Prose (<h2 className=\"mt-0\">), so one-off changes need no !important",
     "Width is the container's: add max-w-prose for a readable line. In a flex row (a chat bubble) give the flex item min-w-0, or a long code line widens it",
     "An app with its own .prose or .md rules should drop them where it adopts Prose: the element rules (headings, lists, links, code, pre, blockquote, table, hr), the first and last margin resets, and any type-body class on the wrapper, which would fight the size. Keep the app's parser and its table wrapper, and see that the wrapper still has overflow-x-auto once its own rules are gone. Such rules sit outside a cascade layer and win over Prose while they are there",
@@ -24,6 +24,7 @@
     "The first and last block sit flush, so the container's padding is the only space at the ends",
     "A link keeps the text's colour with an underline at 70% of that colour, full on hover: --color-text-link misses 4.5:1 in most themes",
     "Code tint and hairlines are mixed from the text's colour (7% and 18%), so they show on every surface",
+    "Bold is weight 600; in a heading it is 600 or the heading's weight, whichever is heavier",
     "Quotes and table heads in --color-text-muted; hairlines under a table's rows, none under the last"
   ],
   "accessibility": [
@@ -32,7 +33,7 @@
     "Text, links, quotes and table heads reach 4.5:1 in all nine themes, light and dark, on the canvas, card, section and elevated surfaces, and over the code tint",
     "Links are underlined, so colour isn't what marks them; the line reaches 3:1 in all nine themes, light and dark, on the four surfaces, in body text, quotes and table heads",
     "The table keeps display: table, so it stays a table to a screen reader; its wrapper needs the role, name and tabIndex above to be scrolled by keyboard",
-    "A focused link, code block or table wrapper gets a 2px ring in the text's colour, drawn inside a link in a table cell so the scrolling wrapper doesn't cut it off"
+    "A focused link, code block or table wrapper gets a 2px ring in the text's colour, 2px off it. A table's wrapper starts 4px before the text, so it doesn't cut off the ring of a link in the first column; the table stays in line with the text"
   ],
   "props": [
     {
