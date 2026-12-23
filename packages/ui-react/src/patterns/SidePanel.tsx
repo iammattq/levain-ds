@@ -75,10 +75,11 @@ export function SidePanel({ open, onClose, title, label, children, footer, class
     within.current = false;
   }, [open]);
   // opened from a Menu's row, which goes as the panel opens: by now the Menu has given focus to its trigger, so that is
-  // the opener. Ahead of useDialogFocus, which moves focus in
+  // the opener. Ahead of useDialogFocus, which moves focus in. Not when focus is already within: a field with autoFocus,
+  // or a Popover that was open as the panel opened, whose box is outside the panel
   useEffect(() => {
     const at = document.activeElement as HTMLElement | null;
-    if (open && at !== document.body && ![aside.current, panel.current].some(el => el?.contains(at))) opener.current = at;
+    if (open && !within.current && at !== document.body && ![aside.current, panel.current].some(el => el?.contains(at))) opener.current = at;
   }, [open]);
   useDialogFocus(open && dialog, panel, onClose, () => opener.current);
   useScrollLock(open && dialog);

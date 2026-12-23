@@ -293,6 +293,20 @@ describe.each([
     expect(screen.getByRole('button', { name: 'More' })).toHaveFocus();
   });
 
+  it('opened with a Popover already open inside it: focus still goes to the opener, not to what the Popover held', async () => {
+    render(<Host>{() => (
+      <Popover label="Tip" defaultOpen trigger={p => <button type="button" {...p}>Help</button>}>
+        {close => <button type="button" onClick={close}>Got it</button>}
+      </Popover>
+    )}</Host>);
+    await userEvent.click(opener());
+    await userEvent.click(screen.getByRole('button', { name: 'Got it' }));
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Got it' })).toBeNull());
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+    await gone();
+    expect(opener()).toHaveFocus();
+  });
+
   it('a field with autoFocus gets focus as it opens, and is not taken for the opener', async () => {
     render(<Host footer={<textarea aria-label="Draft" autoFocus />} />);
     await userEvent.click(opener());
