@@ -31,29 +31,32 @@ const REPLY: [tag: 'p' | 'h3' | 'li' | 'pre', text: string][] = [
   ['p', 'Leave it an hour before you cut it. The crumb is still setting, and it sounds hollow when it is done.'],
 ];
 const WORDS = REPLY.map(([, text]) => text.split(/(?<=\s)/));
+/** The reply arrives with its first sentence: those are the words a screen reader says. */
+const ARRIVES = WORDS[0].findIndex(w => /\.\s$/.test(w)) + 1;
 const TOTAL = WORDS.reduce((n, w) => n + w.length, 0);
 
 /** The first `count` words of the reply. */
 function Streamed({ count }: { count: number }) {
   const blocks: ReactNode[] = [];
-  let left = count, items: ReactNode[] = [];
-  const endList = (key: number) => { if (items.length) blocks.push(<ol key={'list' + key}>{items}</ol>); items = []; };
+  let left = count, items: ReactNode[] = [], first = 0;
+  // keyed by its first item, so the list stays the same element as it grows and as the next block comes
+  const endList = () => { if (items.length) blocks.push(<ol key={'list' + first}>{items}</ol>); items = []; };
   REPLY.forEach(([tag], i) => {
     if (left <= 0) return;
     const text = WORDS[i].slice(0, left).join('');
     left -= WORDS[i].length;
-    if (tag === 'li') { items.push(<li key={i}>{text}</li>); return; }
-    endList(i);
+    if (tag === 'li') { if (!items.length) first = i; items.push(<li key={i}>{text}</li>); return; }
+    endList();
     blocks.push(tag === 'pre' ? <pre key={i} tabIndex={0}><code>{text}</code></pre> : tag === 'h3' ? <h3 key={i}>{text}</h3> : <p key={i}>{text}</p>);
   });
-  endList(REPLY.length);
+  endList();
   return <>{blocks}</>;
 }
 
 export function TranscriptDemo({ Section }: { Section: SectionComponent }) {
   const [older, setOlder] = useState(false);
   const [asked, setAsked] = useState(() => new URLSearchParams(location.search).get('stream') === '1');
-  const [count, setCount] = useState(1);
+  const [count, setCount] = useState(ARRIVES);
   const scroller = useRef<HTMLDivElement>(null);
   const atEnd = useRef(false);
   const top = useRef(0);
@@ -65,12 +68,12 @@ export function TranscriptDemo({ Section }: { Section: SectionComponent }) {
   }, [asked]);
   // follow the reply while the reader is at the end; scrolling up stops it
   useLayoutEffect(() => { if (atEnd.current) scroller.current!.scrollTop = scroller.current!.scrollHeight; }, [asked, count]);
-  const ask = () => { atEnd.current = true; setCount(1); setAsked(true); };
+  const ask = () => { atEnd.current = true; setCount(ARRIVES); setAsked(true); };
 
   return (
     <Section title="A chat transcript" note="Transcript: a conversation as plain text, each message set in Prose under who said it and when. A screen reader says a new message once, and not again as a reply streams in. The page owns the scrolling.">
       <div data-demo="transcript" className="space-y-md">
-        <div className="space-y-sm rounded-[var(--radius-xl)] bg-[var(--color-surface-card)] py-md">
+        <div className="space-y-sm rounded-[var(--radius-xl)] border border-[var(--color-border-subtle)] py-md">
           <div
             ref={scroller} tabIndex={0} role="region" aria-label="The chat, scrolls" data-demo="transcript-scroller"
             onScroll={e => {
@@ -105,7 +108,7 @@ export function TranscriptDemo({ Section }: { Section: SectionComponent }) {
                   <p>The times depend on your kitchen:</p>
                   <div role="region" aria-label="Feeding times" tabIndex={0} className="overflow-x-auto">
                     <table>
-                      <thead><tr><th>Kitchen</th><th>Feed</th><th>Ready in</th><th>Then use it within</th></tr></thead>
+                      <thead><tr><th>Kitchen</th><th>Feed</th><th>Ready in</th><th>Use within</th></tr></thead>
                       <tbody>
                         <tr><td>Cool, 18 °C</td><td>1:2:2</td><td>10 to 12 hours</td><td>4 hours</td></tr>
                         <tr><td>Mild, 22 °C</td><td>1:3:3</td><td>8 hours</td><td>3 hours</td></tr>
@@ -136,7 +139,7 @@ export function TranscriptDemo({ Section }: { Section: SectionComponent }) {
         </div>
         <div className="space-y-2xs">
           <p className="type-caption text-[var(--color-text-muted)]">The card and the button on their own</p>
-          <div className="rounded-[var(--radius-xl)] bg-[var(--color-surface-card)] p-md"><div className="max-w-prose"><Pieces side="out" /></div></div>
+          <div className="rounded-[var(--radius-xl)] border border-[var(--color-border-subtle)] p-md"><div className="max-w-prose"><Pieces side="out" /></div></div>
         </div>
       </div>
     </Section>

@@ -141,15 +141,17 @@ describe('Transcript', () => {
     });
 
     it('the next message, after a reply has gone quiet', async () => {
-      const { rerender } = render(reply('Feed it.'));
+      // the same fragment both times, so the reply stays the element it was
+      const after = (next: boolean) => chat(<>
+        <TranscriptMessage id="m3" speaker="Baker" time="now"><p>Feed it.</p></TranscriptMessage>
+        {next && <TranscriptMessage id="m4" speaker="You" own><p>Done.</p></TranscriptMessage>}
+      </>);
+      const { rerender } = render(after(false));
       const heard = listen(screen.getByRole('log'));
       await pass(1000);
-      rerender(chat(<>
-        <TranscriptMessage id="m3" speaker="Baker" time="now"><p>Feed it.</p></TranscriptMessage>
-        <TranscriptMessage id="m4" speaker="You" own><p>Done.</p></TranscriptMessage>
-      </>));
+      rerender(after(true));
       await pass();
-      expect(heard()).toContain('You Done.');
+      expect(heard()).toEqual(['You Done.']);
     });
   });
 

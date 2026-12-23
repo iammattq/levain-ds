@@ -9,9 +9,9 @@
     "`speaker` and `time` take any node: time={<><RelativeTime at={at} /> ago</>}. Without a time there is no dot",
     "The app owns the scrolling. Put the transcript in your own scroller, give that tabIndex={0}, a role and a name, and follow a growing reply only while the reader is at the end",
     "To jump to a message: const m = document.getElementById(id); m.scrollIntoView({ block: 'start' }); m.focus({ preventScroll: true }). Ids are the page's, so keep them unique",
-    "Add a streaming reply with its first words in it: what it holds as it arrives is what is said, and an empty one says only the speaker. Keep its key and id while it grows, or it counts as new. A caret goes inside the last block; beside it, it adds a gap",
+    "Add a streaming reply once it has its first sentence: what it holds as it arrives is what is said, one word if that is all there is, and an empty one says only the speaker. Keep its key and id while it grows, or it counts as new. A caret goes inside the last block; beside it, it adds a gap",
     "A task list shows a disc beside its checkbox: list-none on the ul removes the disc",
-    "Give the transcript a key per conversation (key={chatId}), so switching chats isn't read out as a run of new messages. Put older messages that load or unfold inside <div aria-live=\"off\">, in the page before they do, for the same reason"
+    "Give the transcript a key per conversation (key={chatId}), and render it once the chat's history has loaded: messages added to an empty transcript are all read out. Put older messages that load or unfold inside <div aria-live=\"off\">, in the page before they do, for the same reason"
   ],
   "examples": [
     "// a chat, its last reply still streaming in\n<div ref={scroller} tabIndex={0} role=\"region\" aria-label=\"Chat, scrolls\" className=\"min-h-0 overflow-y-auto\">\n  <Transcript key={chat.id} label=\"Chat about the levain\">\n    {chat.messages.map(m => (\n      <TranscriptMessage key={m.id} id={m.id} speaker={m.mine ? 'You' : 'Baker'} own={m.mine} time={<><RelativeTime at={m.at} /> ago</>}>\n        {renderMarkdown(m.text)}\n      </TranscriptMessage>\n    ))}\n  </Transcript>\n</div>",
@@ -27,10 +27,10 @@
   "accessibility": [
     "A role=\"log\" named by `label`; each message an article named by its speaker, so a screen reader can move from message to message",
     "The messages there at first aren't announced. A new one is, once, politely",
-    "aria-relevant=\"additions\": words added to a paragraph and a ticking time aren't announced. A second after a message arrives it takes aria-live=\"off\", so the paragraphs a reply gains later aren't either. A paragraph that comes within that second is announced by itself",
+    "aria-relevant=\"additions\": words added to a paragraph and a ticking time aren't announced. A second after a message arrives it takes aria-live=\"off\", so the paragraphs a reply gains later aren't either. An element added within that second (a paragraph, a list item, a link) is announced by itself",
     "So a streaming reply is announced with the words it arrived with, not its whole text: the reader goes to the message for the rest. To have all of it announced, add the message once it is complete",
     "A part of a message with a live role of its own, such as Notice, is still announced when it changes",
-    "Each message has tabIndex={-1}: it isn't a Tab stop, but a jump can move focus to it, and it then shows a 2px ring in the text's colour"
+    "Each message has tabIndex={-1}: it isn't a Tab stop, but a jump can move focus to it. After a jump by keyboard it shows a 2px ring in the text's colour; after a click the browser shows none"
   ],
   "props": [
     {
