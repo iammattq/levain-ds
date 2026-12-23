@@ -791,19 +791,24 @@ html[data-density='condensed'],
     margin-block-start: var(--prose-item-gap);
   }
 
-  /* Inline. A set weight for strong: `bolder` inside a 600 heading would be 900. */
+  /* Inline. A set weight for strong: `bolder` inside a 600 heading would be 900. In a heading it takes the heading's own,
+     or it would be lighter than a 700 one. */
   .type-prose :where(strong, b):not(:where(.not-prose, .not-prose *)) {
     font-weight: 600;
+  }
+  .type-prose :where(:is(h1, h2, h3, h4, h5, h6) :is(strong, b)):not(:where(.not-prose, .not-prose *)) {
+    font-weight: inherit;
   }
   .type-prose :where(em, i):not(:where(.not-prose, .not-prose *)) {
     font-style: italic;
   }
-  /* --color-text-link misses 4.5:1 in most themes, so a link keeps the text's colour and its underline marks it. */
+  /* --color-text-link misses 4.5:1 in most themes, so a link keeps the text's colour and its underline marks it.
+     70% is what keeps that line at 3:1 in every theme, in a quote's muted text too. */
   .type-prose :where(a):not(:where(.not-prose, .not-prose *)) {
     border-radius: var(--radius-xs); /* the focus ring's corner */
     color: inherit;
     text-decoration-line: underline;
-    text-decoration-color: var(--color-border-emphasis);
+    text-decoration-color: color-mix(in srgb, currentColor 70%, transparent);
     text-underline-offset: 0.2em;
   }
   .type-prose :where(a:hover):not(:where(.not-prose, .not-prose *)) {
@@ -813,6 +818,10 @@ html[data-density='condensed'],
   .type-prose :where(a, pre, div:has(> table)):where(:focus-visible):not(:where(.not-prose, .not-prose *)) {
     outline: 2px solid currentColor;
     outline-offset: 2px;
+  }
+  /* In a cell the ring is drawn inside the link: a table's scrolling wrapper cuts off what sticks out past its edge. */
+  .type-prose :where(:is(th, td) a:focus-visible):not(:where(.not-prose, .not-prose *)) {
+    outline-offset: -2px;
   }
 
   /* Code. A long line scrolls in the block's own box. */

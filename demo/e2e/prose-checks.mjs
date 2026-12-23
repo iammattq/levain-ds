@@ -5,7 +5,9 @@
 //    and in a quote, an item, a cell, a table head and a heading. 2. A utility class on a p, an h2 and an a wins.
 // A block beside bare words in an item keeps its space; the ends stay flush; a link answers hover and focus.
 // 3. At 390 a long pre, a 200-character address and a wide table don't widen the page. 4. Text, link, quote and table
-// head reach 4.5:1 in every theme and mode on every surface, plain and over the code tint; the lines are only measured.
+// head reach 4.5:1 in every theme and mode on every surface, plain and over the code tint, and the line under a link 3:1;
+// the hairlines, and that line over the tint, are only measured.
+// 5. Bold in a heading is as heavy as the heading. A focused link's ring in a table's first column isn't cut off.
 // Writes <out>/checks.json; exits 1 if a check fails.
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -125,6 +127,42 @@ const spacing = async () => {
   await page.context().close();
 };
 
+// 5. a type preset's heading weights are set by hand: the demo's own are 400. The ring's box is the link's, grown by the
+// outline's offset and width; what leaves the wrapper's box is cut off
+const headingsAndCells = async () => {
+  const page = await open(0, 'light', 1280);
+  await page.evaluate(() => {
+    const host = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'cases' }));
+    host.innerHTML = ['type-prose', 'type-prose type-prose-sm'].map(cls => `<div class="${cls}"><p><b>x</b> <strong>x</strong></p>${[1, 2, 3, 4, 5, 6].map(n => `<h${n}>x <b>x</b> <a href="#x"><strong>x</strong></a></h${n}>`).join('')}
+      <div tabindex="0" style="overflow-x: auto"><table><thead><tr><th><a href="#x">Head</a></th><th>x</th></tr></thead><tbody><tr><td><a href="#x">First</a></td><td>x</td></tr><tr><td><a href="#x">Last</a></td><td>x</td></tr></tbody></table></div><p><a href="#x">After</a></p></div>`).join('');
+  });
+  for (const weight of [400, 700]) {
+    const got = await page.evaluate(weight => {
+      const host = document.getElementById('cases'), w = e => getComputedStyle(e).fontWeight;
+      for (const n of [1, 2, 3, 4]) host.style.setProperty(`--type-heading-${n}-weight`, weight);
+      return [...host.children].map(p => ({ text: [...p.querySelectorAll('p > b, p > strong')].map(w), headings: [...p.querySelectorAll('h1, h2, h3, h4, h5, h6')].map(h => [w(h), ...[...h.querySelectorAll('b, strong')].map(w)]) }));
+    }, weight);
+    check(`bold in a heading is as heavy as the heading, in both sizes, with the theme's headings at ${weight}; in the text it is 600`, got.every((g, i) => g.text.join() === '600,600' && g.headings.length === 6 && g.headings.every(h => h.length === 3 && h.every(v => v === (i ? '600' : String(weight))))), got);
+  }
+  // Tab through every link there, the way the ring shows
+  await page.evaluate(() => { const b = document.createElement('button'); document.getElementById('cases').before(b); b.focus(); });
+  const rings = [];
+  for (let i = 0; i < 40; i++) {
+    await page.keyboard.press('Tab');
+    const at = await page.evaluate(() => {
+      const a = document.activeElement;
+      if (!a.closest('#cases')) return null;
+      if (a.tagName !== 'A' || a.closest('h1, h2, h3, h4, h5, h6')) return {};
+      const s = getComputedStyle(a), grow = parseFloat(s.outlineOffset) + parseFloat(s.outlineWidth), r = a.getBoundingClientRect(), box = a.closest('div[tabindex]')?.getBoundingClientRect();
+      return { link: a.textContent, ring: `${s.outlineStyle} ${s.outlineWidth} ${s.outlineOffset}`, cut: box ? Math.max(0, box.left - (r.left - grow), box.top - (r.top - grow), r.right + grow - box.right, r.bottom + grow - box.bottom) : null };
+    });
+    if (!at) break;
+    if (at.link) rings.push(at);
+  }
+  check("a focused link's ring in a table's first column stays inside the scrolling wrapper, in both sizes; elsewhere it stands 2px off", rings.length === 8 && rings.every(r => r.link === 'After' ? r.ring === 'solid 2px 2px' : r.ring === 'solid 2px -2px' && r.cut === 0), rings);
+  await page.context().close();
+};
+
 // 3. the hard cases dropped into the demo's own sm bubble, and into both sizes in a card
 const narrow = async () => {
   const page = await open(0, 'light', 390);
@@ -150,7 +188,7 @@ const contrast = async (theme, mode) => {
   const rows = await page.evaluate(() => {
     const host = document.body.appendChild(document.createElement('div'));
     host.className = 'type-prose';
-    host.innerHTML = '<p>t <a href="#x">l</a> <code>c</code></p><blockquote><p>q <code>c</code></p></blockquote><table><thead><tr><th>h <code>c</code></th></tr></thead><tbody><tr><td>d</td></tr></tbody></table><hr>';
+    host.innerHTML = '<p>t <a href="#x">l</a> <code>c</code></p><blockquote><p>q <a href="#x">l</a> <code>c</code></p></blockquote><table><thead><tr><th>h <a href="#x">l</a> <code>c</code></th></tr></thead><tbody><tr><td>d</td></tr></tbody></table><hr>';
     const x = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
     const paint = (...colours) => { x.clearRect(0, 0, 1, 1); for (const c of colours) { x.fillStyle = c; x.fillRect(0, 0, 1, 1); } return [...x.getImageData(0, 0, 1, 1).data].slice(0, 3); };
     const lum = rgb => rgb.map(v => v / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
@@ -166,7 +204,10 @@ const contrast = async (theme, mode) => {
         add(what, of(sel, 'color'), []);
         add(`${what} over the tint`, of(sel, 'color'), [tint(code)]);
       }
-      add('link underline', of('a', 'text-decoration-color'), [], true);
+      for (const [what, sel, code] of [['link underline', 'p > a', 'p > code'], ['link underline in a quote', 'blockquote a', 'blockquote code'], ['link underline in a table head', 'th a', 'th code']]) {
+        add(what, of(sel, 'text-decoration-color'), [], true);
+        add(`${what}, over the tint`, of(sel, 'text-decoration-color'), [tint(code)], true);
+      }
       add('hairline', of('hr', 'border-top-color'), [], true);
     }
     host.remove();
@@ -177,19 +218,21 @@ const contrast = async (theme, mode) => {
   const low = rows.filter(r => !r.line && !(r.ratio >= 4.5));
   const words = rows.filter(r => !r.line);
   check(`contrast, theme ${theme} ${mode}: ${words.length} pairs at 4.5:1 or more`, words.length === 32 && !low.length, { theme: name, least: words.reduce((a, b) => a.ratio < b.ratio ? a : b), low });
+  const under = rows.filter(r => /^link underline/.test(r.what) && !/tint/.test(r.what));
+  check(`the line under a link, theme ${theme} ${mode}: 3:1 or more on every surface, in body text, a quote and a table head`, under.length === 12 && under.every(r => r.ratio >= 3), under.reduce((a, b) => a.ratio < b.ratio ? a : b));
   lines.push(...rows.filter(r => r.line).map(r => ({ theme, mode, ...r })));
   await page.context().close();
 };
 
-const jobs = [utilities, spacing, narrow, ...[0, 7].flatMap(t => ['light', 'dark'].map(m => () => components(t, m))), ...Array.from({ length: 9 }, (_, t) => ['light', 'dark'].map(m => () => contrast(t, m))).flat()];
+const jobs = [utilities, spacing, headingsAndCells, narrow, ...[0, 7].flatMap(t => ['light', 'dark'].map(m => () => components(t, m))), ...Array.from({ length: 9 }, (_, t) => ['light', 'dark'].map(m => () => contrast(t, m))).flat()];
 await Promise.all(Array.from({ length: 6 }, async () => { for (let job; (job = jobs.shift());) await job(); }));
 await browser.close();
 const seen = results.filter(r => r.what.startsWith('contrast')).map(r => r.got.theme);
 check('the contrast runs saw nine themes, light and dark: 18 sets of colours', new Set(seen).size === 18, seen);
 check('no page errors', !errors.length, errors);
-const span = what => { const r = lines.filter(l => l.what === what).map(l => l.ratio); return [Math.min(...r), Math.max(...r)]; };
+const span = (what, over = false) => { const r = lines.filter(l => l.what.startsWith(what) && /tint/.test(l.what) === over).map(l => l.ratio); return [Math.min(...r), Math.max(...r)]; };
 const failed = results.filter(r => !r.ok);
-fs.writeFileSync(`${out}/checks.json`, JSON.stringify({ passed: results.length - failed.length, failed, measured: { underline: span('link underline'), hairline: span('hairline') }, results, lines }, null, 2));
-console.log(`checks: ${results.length - failed.length} pass, ${failed.length} fail; underline ${span('link underline').join(' to ')}, hairline ${span('hairline').join(' to ')}`);
+fs.writeFileSync(`${out}/checks.json`, JSON.stringify({ passed: results.length - failed.length, failed, measured: { underline: span('link underline'), underlineOverTint: span('link underline', true), hairline: span('hairline') }, results, lines }, null, 2));
+console.log(`checks: ${results.length - failed.length} pass, ${failed.length} fail; underline ${span('link underline').join(' to ')} (over the code tint ${span('link underline', true).join(' to ')}), hairline ${span('hairline').join(' to ')}`);
 for (const f of failed) console.log('FAIL', f.what, JSON.stringify(f.got).slice(0, 300));
 process.exit(failed.length ? 1 : 0);
