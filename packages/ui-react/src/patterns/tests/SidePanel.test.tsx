@@ -214,18 +214,20 @@ describe.each([['', React.Fragment], [' (StrictMode)', StrictMode]])('SidePanel 
   });
 });
 
-describe.each([['an aside', 1280], ['a dialog', 768]])('SidePanel closed from what opened inside it, or with a field that takes focus: %s', (_, at) => {
+describe.each([
+  ['an aside', 1280, React.Fragment], ['a dialog', 768, React.Fragment], ['an aside (StrictMode)', 1280, StrictMode], ['a dialog (StrictMode)', 768, StrictMode],
+])('SidePanel closed from what opened inside it, or with a field that takes focus: %s', (_, at, Wrap) => {
   beforeEach(() => { width = at; });
   /** The panel's contents get `close`, as an app's own buttons do. */
   function Host({ children, footer }: { children?: (close: () => void) => React.ReactNode; footer?: React.ReactNode }) {
     const [open, setOpen] = useState(false);
     const close = () => setOpen(false);
     return (
-      <>
+      <Wrap>
         <button type="button" onClick={() => setOpen(true)}>Side thread</button>
         <textarea aria-label="Chat" />
         <SidePanel open={open} title="Thread" onClose={close} footer={footer}>{children?.(close)}</SidePanel>
-      </>
+      </Wrap>
     );
   }
   function Confirm({ onYes, keepOpen }: { onYes: () => void; keepOpen?: boolean }) {
@@ -270,6 +272,25 @@ describe.each([['an aside', 1280], ['a dialog', 768]])('SidePanel closed from wh
     await userEvent.click(screen.getByRole('button', { name: 'Yes, drop it' }));
     await gone();
     await waitFor(() => expect(opener()).toHaveFocus());
+  });
+
+  it('opened from a row of a Menu on the page: focus goes to the Menu\'s trigger, as the row has gone', async () => {
+    function Page() {
+      const [open, setOpen] = useState(false);
+      return (
+        <Wrap>
+          {menu(() => setOpen(true))}
+          <SidePanel open={open} title="Thread" onClose={() => setOpen(false)}>Words</SidePanel>
+        </Wrap>
+      );
+    }
+    render(<Page />);
+    await userEvent.click(screen.getByRole('button', { name: 'More' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Park' }));
+    await waitFor(() => expect(screen.queryByRole('menuitem')).toBeNull());
+    await userEvent.click(screen.getByRole('button', { name: 'Close' }));
+    await gone();
+    expect(screen.getByRole('button', { name: 'More' })).toHaveFocus();
   });
 
   it('a field with autoFocus gets focus as it opens, and is not taken for the opener', async () => {

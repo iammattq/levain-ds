@@ -74,6 +74,12 @@ export function SidePanel({ open, onClose, title, label, children, footer, class
     opener.current = document.activeElement as HTMLElement | null;
     within.current = false;
   }, [open]);
+  // opened from a Menu's row, which goes as the panel opens: by now the Menu has given focus to its trigger, so that is
+  // the opener. Ahead of useDialogFocus, which moves focus in
+  useEffect(() => {
+    const at = document.activeElement as HTMLElement | null;
+    if (open && at !== document.body && ![aside.current, panel.current].some(el => el?.contains(at))) opener.current = at;
+  }, [open]);
   useDialogFocus(open && dialog, panel, onClose, () => opener.current);
   useScrollLock(open && dialog);
 

@@ -25,7 +25,7 @@
   "accessibility": [
     "From lg: an aside (complementary), named by the title or `label`. Not modal: no focus trap, and the page stays usable. Escape closes it only when focus is inside, and not when a widget inside claimed it",
     "Below lg: role=\"dialog\", aria-modal=\"true\", focus moved in and kept in, Escape, and the page's scroll locked (useDialogFocus and Drawer's lock)",
-    "Closing gives focus back to what had it at opening, also when a Menu or Modal inside the panel closed it. From lg, only if focus was in the panel or in one of those. A field with autoFocus inside keeps focus as the panel opens",
+    "Closing gives focus back to what had it at opening, also when a Menu or Modal inside the panel closed it. From lg, only if focus was in the panel or in one of those. Opened from a Menu's row, it goes to the Menu's trigger. A field with autoFocus inside keeps focus as the panel opens, except from a Menu's row: the Menu takes focus back to its trigger first",
     "Crossing lg while open: focus in the panel stays in it, both ways. Focus on the page moves in as the aside becomes a dialog, and is still in the panel when that dialog becomes an aside again",
     "Narrowed past lg with focus on the page, then closed: focus goes back to where it was on the page, not to what opened the panel",
     "Narrowed past lg with a Modal open: the panel, now a dialog, covers the Modal and takes the keys; closing it gives both back to the Modal"
