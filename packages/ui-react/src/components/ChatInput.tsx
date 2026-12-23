@@ -47,6 +47,8 @@ export interface ChatInputProps extends Omit<
   loading?: boolean;
   /** Whether the input is disabled */
   disabled?: boolean;
+  /** Greys only the submit button and stops Enter submitting; the field stays editable (an upload in progress) */
+  submitDisabled?: boolean;
   /** Additional class name for the root */
   className?: string;
   /** Accessible label for the submit button */
@@ -69,6 +71,7 @@ const ChatInput = forwardRef<HTMLTextAreaElement, ChatInputProps>(
       maxLength,
       loading = false,
       disabled = false,
+      submitDisabled = false,
       className,
       submitLabel = 'Submit',
       onKeyDown,
@@ -114,7 +117,11 @@ const ChatInput = forwardRef<HTMLTextAreaElement, ChatInputProps>(
 
     const isOverLimit = maxLength !== undefined && value.length > maxLength;
     const canSubmit =
-      value.trim().length > 0 && !isOverLimit && !disabled && !loading;
+      value.trim().length > 0 &&
+      !isOverLimit &&
+      !disabled &&
+      !loading &&
+      !submitDisabled;
 
     // An error shows when set, unless touched is false; while disabled the helper shows instead
     const showError = !!error && touched !== false && !disabled;
@@ -214,7 +221,11 @@ const ChatInput = forwardRef<HTMLTextAreaElement, ChatInputProps>(
         />
 
         {/* Bottom row: char count + submit button */}
-        <div className="flex items-center justify-between pl-2">
+        <div
+          className="flex items-center justify-between pl-2"
+          // a disabled Button lets the press through to this row, which would take focus from the textarea
+          onMouseDown={submitDisabled ? (e) => e.preventDefault() : undefined}
+        >
           {maxLength !== undefined ? (
             <span
               className={`type-label-compact ${

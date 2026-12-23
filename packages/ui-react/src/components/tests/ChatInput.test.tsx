@@ -703,3 +703,67 @@ describe('ChatInput: form-input convention', () => {
     expect(onSubmit).toHaveBeenCalledTimes(1);
   });
 });
+
+// T80: only the send arrow greys (an upload in progress); the field stays editable, unlike `disabled` and `loading`
+describe('ChatInput: submitDisabled', () => {
+  test('the arrow is disabled with no spinner; the textarea is not disabled and typing calls onChange', () => {
+    const onChange = jest.fn();
+    render(<ChatInput value="Hello" onChange={onChange} onSubmit={jest.fn()} submitDisabled />);
+    expect(screen.getByRole('button')).toBeDisabled();
+    expect(screen.getByTestId('arrow-up-icon')).toBeInTheDocument();
+    expect(screen.queryByTestId('loader2-icon')).not.toBeInTheDocument();
+    const box = screen.getByRole('textbox');
+    expect(box).toBeEnabled();
+    fireEvent.change(box, { target: { value: 'Hello you' } });
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  test("a click and Enter don't submit; Enter's default is prevented, Shift+Enter's is not", () => {
+    const onSubmit = jest.fn();
+    render(<ChatInput value="Hello" onSubmit={onSubmit} submitDisabled />);
+    const box = screen.getByRole('textbox');
+    fireEvent.click(screen.getByRole('button'));
+    // fireEvent returns false when the default was prevented
+    expect(fireEvent.keyDown(box, { key: 'Enter' })).toBe(false);
+    expect(fireEvent.keyDown(box, { key: 'Enter', shiftKey: true })).toBe(true);
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  test("the app's onKeyDown runs first", () => {
+    const prevented: boolean[] = [];
+    render(<ChatInput value="Hello" onSubmit={jest.fn()} onKeyDown={(e) => prevented.push(e.defaultPrevented)} submitDisabled />);
+    fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Enter' });
+    expect(prevented).toEqual([false]);
+  });
+
+  test('uncontrolled text stays; turned off again, one Enter or one click sends once', () => {
+    const onSubmit = jest.fn();
+    const { rerender } = render(<ChatInput defaultValue="Hello" onSubmit={onSubmit} submitDisabled />);
+    const box = screen.getByRole('textbox');
+    box.focus();
+    fireEvent.keyDown(box, { key: 'Enter' });
+    expect(box).toHaveValue('Hello');
+
+    rerender(<ChatInput defaultValue="Hello" onSubmit={onSubmit} />);
+    expect(screen.getByRole('textbox')).toBe(box);
+    expect(box).toHaveFocus();
+    expect(screen.getByRole('button')).toBeEnabled();
+    expect(onSubmit).not.toHaveBeenCalled();
+    fireEvent.keyDown(box, { key: 'Enter' });
+    expect(onSubmit.mock.calls).toEqual([['Hello']]);
+    expect(box).toHaveValue('');
+
+    fireEvent.change(box, { target: { value: 'Again' } });
+    fireEvent.click(screen.getByRole('button'));
+    expect(onSubmit.mock.calls).toEqual([['Hello'], ['Again']]);
+  });
+
+  // jsdom moves no focus on a mousedown; the browser half is demo/e2e/chatinput-checks.mjs
+  test('a press on the bottom row keeps its default unless submitDisabled is on', () => {
+    const { rerender } = render(<ChatInput value="Hello" onSubmit={jest.fn()} />);
+    const row = () => screen.getByRole('button').closest('.justify-between') as HTMLElement;
+    expect(fireEvent.mouseDown(row())).toBe(true);
+    rerender(<ChatInput value="Hello" onSubmit={jest.fn()} submitDisabled />);
+    expect(fireEvent.mouseDown(row())).toBe(false);
+  });
+});
