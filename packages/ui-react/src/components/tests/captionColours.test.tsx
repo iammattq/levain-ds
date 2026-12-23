@@ -42,8 +42,8 @@ describe('error text', () => {
       <>
         <TextArea label="A" size="xs" error="area xs" />
         <TextArea label="B" error="area md" />
-        <TagInput label="C" size="xs" value={[]} onChange={noop} error="tags xs" />
-        <TagInput label="D" value={[]} onChange={noop} error="tags md" />
+        <TagInput label="C" size="xs" availableTags={[]} value={[]} onChange={noop} error="tags xs" />
+        <TagInput label="D" availableTags={[]} value={[]} onChange={noop} error="tags md" />
       </>
     );
     expect(screen.getByText('area xs')).toHaveClass('type-caption', ERROR_FG);
@@ -59,7 +59,7 @@ test("a disabled field's helper text: muted at caption size, greyed at lg", () =
       <TextInput label="A" size="sm" disabled helperText="small" />
       <TextInput label="B" size="lg" disabled helperText="large" />
       <TextArea label="C" disabled helperText="area" />
-      <TagInput label="D" disabled value={[]} onChange={noop} helperText="tags" />
+      <TagInput label="D" disabled availableTags={[]} value={[]} onChange={noop} helperText="tags" />
     </>
   );
   for (const words of ['small', 'area', 'tags']) {
