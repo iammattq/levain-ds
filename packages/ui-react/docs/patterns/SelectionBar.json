@@ -7,6 +7,8 @@
     "`open` is yours: set it from the document's `selectionchange` while the selection is inside your text and not empty",
     "`onClose` (✕, Escape) should clear the selection too, or the next selectionchange opens it again. An action doesn't close the bar: do that in its onClick",
     "A press outside doesn't close it, since dragging a selection handle is one. Close it when the selection empties",
+    "When an action or `onClose` hides the bar while keyboard focus is in it, move focus yourself (the reply box, or what the action opened): the bar gives it to nothing",
+    "Inside an open SidePanel or dialog, Escape closes that first, not the bar",
     "With a mouse, a Menu at the selection is nearer the pointer; this bar is for touch"
   ],
   "examples": [

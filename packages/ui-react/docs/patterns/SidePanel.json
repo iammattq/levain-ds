@@ -26,7 +26,7 @@
     "From lg: an aside (complementary), named by the title or `label`. Not modal: no focus trap, and the page stays usable. Escape closes it only when focus is inside, and not when a widget inside claimed it",
     "Below lg: role=\"dialog\", aria-modal=\"true\", focus moved in and kept in, Escape, and the page's scroll locked (useDialogFocus and Drawer's lock)",
     "Closing gives focus back to what had it at opening. From lg, only if focus was in the panel",
-    "Crossing lg while open: focus that was in the panel stays in it; focus on the page stays there when the panel is an aside, and moves in when it becomes a dialog"
+    "Crossing lg while open: focus in the panel stays in it, both ways. Focus on the page moves in as the aside becomes a dialog, and is still in the panel when that dialog becomes an aside again"
   ],
   "props": [
     {

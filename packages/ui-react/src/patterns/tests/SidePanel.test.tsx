@@ -130,6 +130,9 @@ describe('SidePanel below lg: a dialog', () => {
     expect(container).not.toContainElement(dialog());
     expect(dialog()).toHaveFocus();
     expect(locked()).toBe(true);
+    // its contents keep clear of the phone's insets, which the aside has no use for
+    expect(dialog().querySelector('[data-side-panel-head]')).toHaveClass('pt-safe-2xs', 'px-safe-sm');
+    expect(dialog().querySelector('[data-side-panel-footer]')).toHaveClass('pb-safe-sm', 'px-safe-sm');
     for (let i = 0; i < 4; i++) { await userEvent.tab(); expect(dialog()).toContainElement(document.activeElement as HTMLElement); }
   });
 
@@ -184,7 +187,9 @@ describe.each([['', React.Fragment], [' (StrictMode)', StrictMode]])('SidePanel 
     width = 1023;
     render(<Wrap><Demo /><button type="button">After</button></Wrap>);
     await userEvent.click(opener());
+    await userEvent.type(screen.getByRole('textbox', { name: 'Draft' }), 'half');
     await resize(1024);
+    expect(screen.getByRole('textbox', { name: 'Draft' })).toHaveValue('half');
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(aside()).toContainElement(document.activeElement as HTMLElement);
     expect(locked()).toBe(false);
