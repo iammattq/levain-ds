@@ -83,9 +83,9 @@ const run = async (width, mode) => {
   const arrived = await spoken(page);
   check('newOnesLive', arrived.length === 7 && arrived.slice(1).map(n => n.off).join() === 'true,true,true,true,false,false', arrived);
   await page.waitForFunction(() => document.getElementById('chat-6').textContent.includes('oven'));
+  await page.evaluate(() => { window.list = document.querySelector('#chat-6 ol'); });
   await page.waitForTimeout(1200);
   const words = () => page.locator('#chat-6').evaluate(e => e.textContent.length);
-  await page.evaluate(() => { window.list = document.querySelector('#chat-6 ol'); });
   const some = await words(), growing = await spoken(page);
   await page.waitForFunction(() => document.getElementById('chat-6').textContent.endsWith('when it is done.'), null, { timeout: 30_000 });
   check('listStays', await page.evaluate(() => window.list?.isConnected && document.querySelectorAll('#chat-6 ol').length === 1), 'the list was made again');
