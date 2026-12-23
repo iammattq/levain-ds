@@ -19,7 +19,7 @@
     "// older messages, folded: not read out as they unfold\n<Transcript label=\"Chat about the levain\">\n  <div aria-live=\"off\" className=\"flex flex-col gap-lg\">\n    {open ? older.map(renderMessage) : <Button size=\"sm\" variant=\"ghost\" onClick={unfold}>Show 12 older messages</Button>}\n  </div>\n  {recent.map(renderMessage)}\n</Transcript>"
   ],
   "design": [
-    "Plain text on whatever surface it sits on: no bubbles, no sides",
+    "Plain text on the page or a card: no bubbles, no sides. On an accent or inverted surface, Prose's quotes, table heads and link underlines keep their colours and may not read",
     "The speaker at 12px in semibold, --color-text-default for `own` and --color-text-muted for the others; the time beside it in --color-text-muted",
     "The body is Prose sm (14px), --space-3xs under that line; --space-lg between messages",
     "As wide as its parent: add max-w-prose round it for a readable line. A long code line or a wide table scrolls in its own box"
