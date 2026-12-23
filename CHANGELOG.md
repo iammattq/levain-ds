@@ -5,6 +5,10 @@ carry the same version. Newest first.
 
 ## Unreleased
 
+Added
+- ChatInput `submitDisabled`: greys only the send arrow, and Enter sends nothing, while the text stays editable and keeps
+  its focus and cursor. For a send that has to wait, such as an upload in progress.
+
 ## v0.16.1 (2026-11-28)
 
 Fixed

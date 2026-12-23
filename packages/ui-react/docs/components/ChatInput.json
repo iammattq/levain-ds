@@ -12,6 +12,8 @@
     "Auto-growing textarea that expands with content up to a max height",
     "Optional character limit with visual counter",
     "Loading state disables input and shows spinner on button",
+    "submitDisabled greys only the button and stops Enter submitting (Shift+Enter still adds a line); the field stays editable and keeps its focus and cursor",
+    "Which one: submitDisabled while a send has to wait but the user can keep typing (an image uploading); loading while the sent text is being handled; disabled when the field can't be used at all",
     "No size: one size today"
   ],
   "design": [
@@ -29,7 +31,8 @@
     "import { ChatInput } from '@levain/ui-react';\nimport { useState } from 'react';\n\nfunction RefinePanel() {\n  const [instruction, setInstruction] = useState('');\n  const [loading, setLoading] = useState(false);\n\n  const handleSubmit = async () => {\n    setLoading(true);\n    await refineImage(instruction);\n    setInstruction('');\n    setLoading(false);\n  };\n\n  return (\n    <ChatInput\n      value={instruction}\n      onChange={(e) => setInstruction(e.target.value)}\n      onSubmit={handleSubmit}\n      placeholder=\"Describe how to modify the image...\"\n      maxLength={500}\n      loading={loading}\n      submitLabel=\"Refine image\"\n    />\n  );\n}",
     "// Basic usage without character limit\n<ChatInput\n  value={message}\n  onChange={(e) => setMessage(e.target.value)}\n  onSubmit={sendMessage}\n  placeholder=\"Type a message...\"\n/>",
     "// Disabled state\n<ChatInput\n  value={message}\n  onChange={(e) => setMessage(e.target.value)}\n  onSubmit={handleSubmit}\n  placeholder=\"Select an item first...\"\n  disabled\n/>",
-    "// Uncontrolled, with a label and an error\n<ChatInput\n  label=\"Instruction\"\n  onSubmit={(text) => refine(text)}\n  error={serverError}\n  placeholder=\"Describe the change...\"\n/>"
+    "// Uncontrolled, with a label and an error\n<ChatInput\n  label=\"Instruction\"\n  onSubmit={(text) => refine(text)}\n  error={serverError}\n  placeholder=\"Describe the change...\"\n/>",
+    "// An upload in progress: the user keeps typing, and the send waits for the file\n<ChatInput\n  value={message}\n  onChange={(e) => setMessage(e.target.value)}\n  onSubmit={sendMessage}\n  submitDisabled={uploading}\n  helperText={uploading ? 'Uploading image...' : undefined}\n  submitLabel=\"Send message\"\n/>"
   ],
   "accessibility": [
     "Named by label (<label htmlFor>), else the app's aria-label, else the placeholder",
@@ -132,6 +135,14 @@
       "optional": true,
       "defaultValue": "false",
       "description": "Native disabled",
+      "configurable": true
+    },
+    {
+      "name": "submitDisabled",
+      "type": "boolean",
+      "optional": true,
+      "defaultValue": "false",
+      "description": "Greys only the submit button and stops Enter submitting; the field stays editable and keeps its focus",
       "configurable": true
     },
     {
