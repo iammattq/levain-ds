@@ -15,6 +15,25 @@ import { join } from 'node:path';
  * at the @theme copy (ADR-010). What it costs is the risk of the two lists
  * drifting apart, which is what these tests exist to prevent.
  */
+describe('caption classes', () => {
+  const css = readFileSync(join(__dirname, '..', 'shared.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+
+  /** The .type-* classes declared at `depth` 0 (no layer), and those inside `@layer components`. */
+  const layer = /@layer components \{([\s\S]*?)\n\}/.exec(css)?.[1] ?? '';
+  const names = (block: string) => [...block.matchAll(/^\s*\.(type-[a-z0-9-]+) \{/gm)].map(m => m[1]);
+
+  it('sit in the components layer, so a colour or weight utility on the same element wins (T860)', () => {
+    expect(names(layer)).toEqual(['type-caption', 'type-caption-compact']);
+  });
+
+  it('are the only type classes in it: the others keep beating utilities', () => {
+    const outside = names(css.replace(/@layer components \{[\s\S]*?\n\}/, ''));
+    expect(outside).toContain('type-body');
+    expect(outside).not.toContain('type-caption');
+    expect(outside).not.toContain('type-caption-compact');
+  });
+});
+
 describe('spacing scale', () => {
   const css = readFileSync(
     join(__dirname, '..', 'shared.css'),

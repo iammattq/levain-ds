@@ -301,4 +301,42 @@ describe('Button Component', () => {
     expect(link).toHaveClass('bg-[var(--color-primary)]');
     expect(link).toHaveClass('text-[var(--color-text-on-primary)]');
   });
+
+  test('subtle: a neutral edge, no shadow and no press on hover', () => {
+    render(<Button variant="subtle">Later</Button>);
+    const button = screen.getByRole('button', { name: 'Later' });
+    expect(button).toHaveClass('border', 'border-[var(--color-border-default)]', 'bg-transparent', 'focus-visible:ring-2');
+    fireEvent.mouseEnter(button.parentElement!);
+    expect(button.style.boxShadow).toBe('');
+    expect(button.style.transform).toBe('');
+  });
+
+  // The inline shadow replaces the class's box-shadow, so it has to carry Tailwind's ring or keyboard focus shows nothing
+  const RING = 'var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000)';
+  test.each([
+    ['primary', {}], ['accent', {}], ['secondary', {}], ['outline', {}], ['danger', {}], ['outline, active', { active: true }],
+  ])('%s: the focus ring is in the inline shadow, at rest and hovered', (name, props) => {
+    render(<Button variant={name.split(',')[0] as 'primary'} {...props}>Go</Button>);
+    const button = screen.getByRole('button', { name: 'Go' });
+    expect(button).toHaveClass('focus-visible:ring-2');
+    expect(button.style.boxShadow).toBe(`${RING}, var(--elevation-1)`);
+    fireEvent.mouseEnter(button.parentElement!);
+    expect(button.style.boxShadow).toBe(RING);
+    fireEvent.mouseLeave(button.parentElement!);
+    expect(button.style.boxShadow).toBe(`${RING}, var(--elevation-1)`);
+  });
+
+  // with no offset colour Tailwind draws the gap in white, a bright band in dark mode
+  test.each(['primary', 'accent', 'secondary', 'outline', 'danger', 'ghost', 'subtle', 'link'] as const)('%s: the gap inside the focus ring is the canvas colour', variant => {
+    render(<Button variant={variant}>Go</Button>);
+    expect(screen.getByRole('button')).toHaveClass('focus-visible:ring-offset-2', 'focus-visible:ring-offset-[var(--color-surface-canvas)]');
+  });
+
+  test.each(['ghost', 'subtle', 'link'] as const)('%s, active or not: no inline shadow, so the ring class shows', variant => {
+    render(<><Button variant={variant}>Off</Button><Button variant={variant} active>On</Button></>);
+    screen.getAllByRole('button').forEach(b => {
+      expect(b.style.boxShadow).toBe('');
+      expect(b).toHaveClass('focus-visible:ring-2');
+    });
+  });
 });

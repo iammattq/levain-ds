@@ -117,7 +117,10 @@ const DualSlider = forwardRef<HTMLDivElement, DualSliderProps>(
     );
     const caption = cn(
       size === 'sm' ? 'type-label-sm' : 'type-caption',
-      disabled && 'text-[var(--color-text-disabled)]'
+      disabled &&
+        (size === 'sm'
+          ? 'text-[var(--color-text-disabled)]'
+          : 'text-[var(--color-text-muted)]')
     );
 
     return (

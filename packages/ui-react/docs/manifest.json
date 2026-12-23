@@ -6,6 +6,11 @@
   },
   {
     "category": "Components",
+    "name": "Tabs",
+    "description": "Tabs for switching views: a filled bar or underlined words, with icon-only tabs that carry a tooltip"
+  },
+  {
+    "category": "Components",
     "name": "Card",
     "description": "Container component for grouping related content"
   },

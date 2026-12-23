@@ -9,12 +9,16 @@ import { cn } from '../utils/cn';
 // Variants that need pseudo-element overlays for state effects
 const OVERLAY_VARIANTS = ['primary', 'accent', 'secondary', 'danger'] as const;
 
+// Tailwind's ring, the layers `focus-visible:ring-2 ring-offset-2` fill in and that are empty otherwise. The inline
+// box-shadow below replaces the class's, so it has to carry them, or keyboard focus shows nothing.
+const RING = 'var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000)';
+
 // Define button variants using class-variance-authority
 // Typography: Uses semantic .type-label (md/lg) and .type-label-sm (sm)
 const buttonVariants = cva(
   // Base styles applied to all buttons
   // Uses type-label for consistent typography (14px medium weight)
-  'type-label inline-flex items-center cursor-pointer justify-center rounded-lg transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none',
+  'type-label inline-flex items-center cursor-pointer justify-center rounded-lg transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--color-surface-canvas)] disabled:opacity-50 disabled:pointer-events-none',
   {
     variants: {
       variant: {
@@ -29,6 +33,9 @@ const buttonVariants = cva(
           'pill-gradient-border text-[var(--color-text-default)] hover:bg-[var(--color-state-hover)] focus:bg-[var(--color-state-focus)] active:bg-[var(--color-state-active)] focus-visible:ring-[var(--color-border-focus)]',
         ghost:
           'bg-transparent text-[var(--color-text-default)] hover:bg-[var(--color-state-hover)] focus:bg-[var(--color-state-focus)] active:bg-[var(--color-state-active)] focus-visible:ring-[var(--color-border-focus)]',
+        /** A thin neutral edge and no shadow: quiet enough for several in a row beside a filled one */
+        subtle:
+          'relative overflow-hidden border border-[var(--color-border-default)] bg-transparent text-[var(--color-text-default)] hover:bg-[var(--color-state-hover)] focus:bg-[var(--color-state-focus)] active:bg-[var(--color-state-active)] focus-visible:ring-[var(--color-border-focus)]',
         link: 'text-[var(--color-text-link)] underline-offset-4 hover:underline focus-visible:ring-[var(--color-border-focus)]',
         danger:
           'relative overflow-hidden bg-[var(--color-error)] text-[var(--color-text-inverted)] focus-visible:ring-[var(--color-border-focus)] border-[0.5px] border-[var(--color-error)]',
@@ -116,8 +123,8 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 
     const iconSizeClass = getIconSizeClass(size);
 
-    // Ghost and link variants don't have shadows
-    const noShadow = variant === 'ghost' || variant === 'link';
+    // Ghost, subtle and link variants don't have shadows
+    const noShadow = variant === 'ghost' || variant === 'subtle' || variant === 'link';
 
     // Hover state for press effect
     const [isHovered, setIsHovered] = useState(false);
@@ -125,7 +132,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     const shadowStyle = noShadow
       ? {}
       : ({
-          boxShadow: isHovered ? 'none' : 'var(--elevation-1)',
+          boxShadow: isHovered ? RING : `${RING}, var(--elevation-1)`,
           transform: isHovered ? 'translateY(1px)' : 'none',
           transition: 'transform 150ms ease-out, box-shadow 150ms ease-out',
         } as React.CSSProperties);

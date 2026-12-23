@@ -1,11 +1,13 @@
 {
   "name": "Tabs",
-  "description": "Pill-style tabs for switching between views or filtering content. Features a subtle container background with solid primary-colored active tab.",
+  "description": "Tabs for switching between views or filtering content: a bar with the selected tab filled in the primary colour, or words alone with the selected one underlined (variant=\"text\"). A tab can be an icon with its label as a tooltip.",
   "category": "components",
   "usage": [
     "Use for switching between mutually exclusive views or content sections",
     "Prefer over SegmentedControl when you want a pill-in-container visual style",
     "Use size='compact' for dense UIs, 'sm' for secondary contexts, 'md' (default) for primary navigation",
+    "Use variant='text' where a filled bar is too heavy: a row above a list, a second level of tabs. It is still a tablist, for views of this page; for links to pages use SectionTabs",
+    "Use iconOnly on a tab for a glyph people know (a list, a grid): label is then a string, the tab's accessible name and its tooltip",
     "Supports keyboard navigation with arrow keys, Home, and End",
     "Always provide meaningful labels for accessibility"
   ],
@@ -13,14 +15,18 @@
     "```tsx\nimport { Tabs } from '@levain/ui-react';\n\nconst tabs = [\n  { value: 'style', label: 'Style' },\n  { value: 'image', label: 'Image' },\n  { value: 'arrange', label: 'Arrange' },\n];\n\n<Tabs\n  tabs={tabs}\n  value={activeTab}\n  onChange={setActiveTab}\n/>\n```",
     "```tsx\n// With disabled tab\nconst tabs = [\n  { value: 'active', label: 'Active' },\n  { value: 'disabled', label: 'Disabled', disabled: true },\n  { value: 'another', label: 'Another' },\n];\n\n<Tabs tabs={tabs} value={value} onChange={setValue} />\n```",
     "```tsx\n// Compact size for dense UIs\n<Tabs\n  tabs={tabs}\n  value={value}\n  onChange={setValue}\n  size=\"compact\"\n/>\n```",
-    "```tsx\n// With accessible label\n<Tabs\n  tabs={tabs}\n  value={value}\n  onChange={setValue}\n  label=\"View options\"\n/>\n```"
+    "```tsx\n// With accessible label\n<Tabs\n  tabs={tabs}\n  value={value}\n  onChange={setValue}\n  label=\"View options\"\n/>\n```",
+    "```tsx\n// Words alone, the selected one underlined\n<Tabs\n  tabs={tabs}\n  value={value}\n  onChange={setValue}\n  variant=\"text\"\n  label=\"View\"\n/>\n```",
+    "```tsx\n// Icon-only tabs: the label is the name and the tooltip\nimport { LayoutGrid, List } from 'lucide-react';\n\nconst tabs = [\n  { value: 'list', label: 'List', icon: <List size={16} />, iconOnly: true },\n  { value: 'grid', label: 'Grid', icon: <LayoutGrid size={16} />, iconOnly: true },\n];\n\n<Tabs tabs={tabs} value={value} onChange={setValue} label=\"Layout\" />\n```"
   ],
   "design": [
     "Container uses --color-surface-subtle for subtle background",
     "Active tab uses --color-primary with --color-text-on-primary text",
     "Inactive tabs use --color-text-default with hover state --color-state-hover",
     "Container has rounded-lg corners, individual tabs have rounded-md",
-    "Focus ring uses --color-border-focus for accessibility"
+    "Focus ring uses --color-border-focus for accessibility",
+    "Text variant: no container fill; the selected tab --color-text-default over a 2 px line in the same colour, the others --color-text-muted over a transparent line, so selecting moves nothing. The same heights as the bar's",
+    "An icon-only tab is as wide as it is tall (24, 28, 32 px)"
   ],
   "accessibility": [
     "Uses role='tablist' on container and role='tab' on each tab button",
@@ -28,12 +34,13 @@
     "tabIndex roving focus: only active tab is in tab order",
     "Arrow keys navigate between tabs, Home/End jump to first/last",
     "Disabled tabs have aria-disabled and are skipped during keyboard navigation",
-    "Optional label prop provides accessible name for the tablist"
+    "Optional label prop provides accessible name for the tablist",
+    "An icon-only tab takes its label as aria-label, and shows it as a Tooltip on hover and on keyboard focus"
   ],
   "props": [
     {
       "name": "tabs",
-      "type": "TabItem[]",
+      "type": "(TabItem | IconTabItem)[]",
       "optional": false,
       "defaultValue": null,
       "description": "Array of tab items with value, label, and optional disabled flag",
@@ -61,6 +68,30 @@
       "optional": true,
       "defaultValue": "'md'",
       "description": "Size variant controlling height and typography",
+      "configurable": true
+    },
+    {
+      "name": "variant",
+      "type": "'bar' | 'text'",
+      "optional": true,
+      "defaultValue": "'bar'",
+      "description": "bar: a filled bar, the selected tab in the primary colour. text: words alone, the selected one underlined",
+      "configurable": true
+    },
+    {
+      "name": "surface",
+      "type": "'canvas' | 'section' | 'card'",
+      "optional": true,
+      "defaultValue": "'canvas'",
+      "description": "The surface it sits on, which sets the bar's fill. Nothing to do in variant='text'",
+      "configurable": true
+    },
+    {
+      "name": "fill",
+      "type": "boolean",
+      "optional": true,
+      "defaultValue": "false",
+      "description": "The tabs share the container's width evenly",
       "configurable": true
     },
     {
@@ -104,6 +135,42 @@
           "type": "React.ReactNode",
           "optional": false,
           "description": "Tab label content"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
+          "optional": true,
+          "description": "Whether this specific tab is disabled"
+        }
+      ]
+    },
+    {
+      "name": "IconTabItem",
+      "description": "Type definition for a tab that shows only a glyph; mixes with TabItem in one array",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "optional": false,
+          "description": "Unique identifier for the tab"
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "description": "The tab's accessible name, and its tooltip on hover and keyboard focus"
+        },
+        {
+          "name": "icon",
+          "type": "React.ReactNode",
+          "optional": false,
+          "description": "The glyph"
+        },
+        {
+          "name": "iconOnly",
+          "type": "boolean",
+          "optional": false,
+          "description": "true: show only the icon"
         },
         {
           "name": "disabled",
