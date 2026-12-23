@@ -71,6 +71,8 @@ if (side === 'after') {
   const { ctx, page } = await open('?theme=0&mode=light', SIZES[1280]);
   checks.title = await page.title();
   checks.sections = await page.$$eval('[data-catalogue-section]', els => els.map(e => e.id));
+  // the ids catalogue.tsx lists (vite serves the module), so a new section needs no count changed here
+  checks.groups = await page.evaluate(async () => (await import('/src/catalogue.tsx')).GROUPS.flatMap(g => g.sections.map(s => s.id)));
   checks.toc = await page.$$eval('[data-catalogue-toc] a', els => els.map(a => a.getAttribute('href')));
   // a public page: no task codes (T62, L8, D14…), no PM, no team names in what a visitor reads
   checks.internalWords = await page.$$eval('[data-catalogue-section]', els => els.flatMap(s =>
@@ -89,8 +91,8 @@ if (side === 'after') {
   await bench.ctx.close();
   const want = [
     [checks.title === 'levain DS', 'the page title is levain DS'],
-    [checks.sections.length === 30 && checks.toc.length === 30, 'every section has an anchor and a link'],
-    [checks.toc.every((h, i) => h === '#' + checks.sections[i]), 'the links go to the sections, in order'],
+    [checks.groups.length > 0 && checks.sections.join() === checks.groups.join(), 'every section in GROUPS is on the page, in order'],
+    [checks.toc.join() === checks.groups.map(id => '#' + id).join(), 'every section has a link, in order'],
     [Object.values(sideScroll).every(px => px <= 0), 'the page does not scroll sideways, at 390 or 1280'],
     [checks.boardInCatalogue === 0, 'no board copy in the catalogue'],
     [checks.internalWords.length === 0, 'no task codes, PM or names in the catalogue'],

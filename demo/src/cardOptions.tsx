@@ -2,7 +2,7 @@
 // dialog taller than the window, single and stacked. While one of these dialogs is open its card's place shows an inert
 // copy of the face. ?only=card-options shows only this section (for captures).
 import { Button, StatusCard, StatusCardDialog, StatusCardDialogStack, type StatusCardProps } from '@levain/ui-react';
-import { Clock, User } from 'lucide-react';
+import { Check, Clock, User } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { plain, sample } from './bench';
 
@@ -28,10 +28,11 @@ const PAIR = [
   { ...option({ id: 'opt-tall-behind', number: 'D34', title: 'Keep the long note?' }), tall: false },
 ];
 
+const SHORT = 'A short note: all of it is in view as the dialog opens.';
 const PARAGRAPH = 'The dialog opens at its top, with its number, its title and the close button in view. Scroll, and the rest of it comes up; the page behind stays where it is.';
 const Body = ({ tall }: { tall?: boolean }) => (
   <div className="space-y-sm">
-    {Array.from({ length: tall ? 22 : 1 }, (_, i) => <p key={i} className="type-body-sm text-[var(--color-text-muted)]">{tall ? `${i + 1}. ` : ''}{PARAGRAPH}</p>)}
+    {Array.from({ length: tall ? 22 : 1 }, (_, i) => <p key={i} className="type-body-sm text-[var(--color-text-muted)]">{tall ? `${i + 1}. ${PARAGRAPH}` : SHORT}</p>)}
   </div>
 );
 
@@ -42,7 +43,7 @@ export function CardOptionsDemo({ Section }: { Section: (p: { title: string; not
   const card = ({ answers, tall: _, ...c }: Option) => (
     <div key={c.id} data-demo={c.id}>
       <StatusCard {...c} open={openId === c.id} onOpen={() => setOpenId(c.id)} fillActions={!!answers}
-        actions={answers?.map((a, i) => <Button key={a} size="sm" variant={i === 0 ? 'primary' : 'outline'}>{a}</Button>)} />
+        actions={answers?.map((a, i) => <Button key={a} size="sm" variant={i === 0 ? 'primary' : 'outline'} Icon={a === 'Keep' ? Check : undefined}>{a}</Button>)} />
     </div>
   );
   const group = (heading: string, cards: ReactNode) => (

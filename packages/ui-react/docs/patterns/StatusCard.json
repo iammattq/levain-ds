@@ -8,7 +8,7 @@
     "`actions` takes your own Buttons (size=\"sm\"); a press on one never opens the card or starts a drag",
     "`fillActions` for two or three short answers on a phone. A label too long for an even share takes the room it needs, and the row wraps when they don't all fit. A Button inside another wrapper (a Tooltip) needs `fullWidth` to fill its share",
     "`kind.caps: false` for a kind that reads better as written (a name, a phrase). Pass the same `kind` to the dialog",
-    "While the card is open on a desktop, its `children` and `actions` are rendered a second time as an inert copy that marks its place: keep state and effects outside them, and give no node there an `id`. The place keeps at least the height the card had as it opened",
+    "While the card is open on a desktop, its `children` and `actions` are rendered a second time as an inert copy that marks its place: keep state and effects outside them, and give no node there an `id`, a `layoutId` or `autoFocus`. The place keeps at least the height the card had as it opened",
     "The dialog has no height limit on a desktop: one taller than the window opens at its top and scrolls"
   ],
   "examples": [

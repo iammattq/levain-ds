@@ -61,7 +61,8 @@ export interface StatusCardProps {
   actions?: ReactNode;
   /**
    * Below `md`, the actions share the row's full width evenly. A label too long for its share takes the room it needs,
-   * and the row wraps when they don't all fit, so no label is cut. From `md` up they keep their own widths.
+   * and the row wraps when they don't all fit; keep each label shorter than the whole row, since a longer one wraps
+   * inside its button. From `md` up they keep their own widths.
    */
   fillActions?: boolean;
   className?: string;
@@ -267,7 +268,7 @@ export function StatusCardDialog({ id, open, onClose, number, kind, title, marke
         // No dimmed page: the card grows into the dialog, and a click outside it closes it.
         // Centred by the panel's auto margins, not items-center: one taller than the window then starts at its top, in
         // reach of the scroll, where centring would push its head above it.
-        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-sm md:p-lg" onClick={onClose}>
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto overscroll-contain p-sm md:p-lg" onClick={onClose}>
           <motion.div
             ref={panel}
             layoutId={morphId(id)}

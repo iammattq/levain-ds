@@ -133,7 +133,7 @@ describe('StatusCard', () => {
     render(<StatusCardDialog id="T5" title="Notes" open onClose={() => {}}>text</StatusCardDialog>);
     const dialog = screen.getByRole('dialog');
     expect(dialog).toHaveClass('md:my-auto');
-    expect(dialog.parentElement).toHaveClass('overflow-y-auto', 'items-start');
+    expect(dialog.parentElement).toHaveClass('overflow-y-auto', 'overscroll-contain', 'items-start');
     expect(dialog.parentElement!.className).not.toContain('items-center');
   });
 

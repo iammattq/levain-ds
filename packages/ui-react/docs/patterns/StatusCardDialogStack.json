@@ -35,7 +35,7 @@
       "type": "(id: string) => void",
       "optional": false,
       "defaultValue": "undefined",
-      "description": "The front asks to close, with its id",
+      "description": "The front asks to close, with its id. On a phone, a swipe down closes the whole pile: it is called once for every dialog, each with its own id",
       "configurable": true
     },
     {

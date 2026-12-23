@@ -91,7 +91,7 @@ describe('StatusCardDialogStack', () => {
     expect(cell).toHaveClass('md:my-auto');
     expect(cell.style.paddingBottom).toBe(PILE.y + 'px');
     expect(cell.style.marginBottom).toBe('');
-    expect(cell.parentElement).toHaveClass('overflow-y-auto', 'items-start');
+    expect(cell.parentElement).toHaveClass('overflow-y-auto', 'overscroll-contain', 'items-start');
     expect(cell.parentElement!.className).not.toContain('items-center');
   });
 

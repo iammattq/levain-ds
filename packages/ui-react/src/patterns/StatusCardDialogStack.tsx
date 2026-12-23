@@ -207,7 +207,7 @@ export function StatusCardDialogStack({ dialogs, onClose, cardId: givenCardId }:
     // No dimmed page: the front grows out of its card, and a click outside it closes it. While the last one leaves,
     // the overlay lets clicks through.
     <div
-      className={'fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-sm md:p-lg' + (open ? '' : ' pointer-events-none')}
+      className={'fixed inset-0 z-50 flex items-start justify-center overflow-y-auto overscroll-contain p-sm md:p-lg' + (open ? '' : ' pointer-events-none')}
       onClick={open ? closeFront : undefined}
       data-dialog-stack
     >
