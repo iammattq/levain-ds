@@ -9,8 +9,9 @@ carry the same version. Newest first.
 
 Added
 - Transcript, with TranscriptMessage and TranscriptItem: a conversation as plain text, each message under a line saying
-  who said it and when, its body set in Prose, with cards or options between them. A screen reader says a new message
-  once, with the words it arrives with, and not again after its first second as a reply streams in.
+  who said it and when, its body set in Prose, with cards or options between them. It is marked up so that a screen reader
+  says a new message once, with the words it arrives with, and not again after its first second as a reply streams in;
+  that has not been heard in a real one yet.
 - Outline: a nav of jumps through a long page or conversation, the current one marked with `aria-current` and a bar.
   Cards or links can sit under an item. It marks what it is told and watches no scrolling.
 - SelectionBar: a toolbar of actions for selected text on a touch screen, in the reply box's place. It takes no focus on
@@ -27,8 +28,8 @@ Changed
 - While a StatusCard's dialog is open on desktop, an inert copy of its face fills its slot, which stays at least as tall
   as the card was. Its `children` and `actions` mount a second time while it is open, so a test's `getByText` can find
   two matches.
-- StatusCardDialog and StatusCardDialogStack have a 1 px `--color-border-default` edge in light mode on desktop. The phone
-  sheet is unchanged.
+- StatusCardDialog, and the front dialog of a StatusCardDialogStack, have a 1 px `--color-border-default` edge in light mode
+  on desktop. The dialogs behind and the phone sheet are unchanged.
 - The overlays of StatusCardDialog and StatusCardDialogStack have `overscroll-contain`, so the wheel at the end of a tall
   dialog no longer scrolls the page behind.
 

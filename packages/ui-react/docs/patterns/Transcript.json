@@ -30,7 +30,7 @@
     "aria-relevant=\"additions\": words added to a paragraph and a ticking time aren't announced. A second after a message arrives it takes aria-live=\"off\", so the paragraphs a reply gains later aren't either. A TranscriptItem does the same. An element added within that second (a paragraph, a list item, a link) is announced by itself",
     "So a streaming reply is announced with the words it arrived with, not its whole text: the reader goes to the message for the rest. To have all of it announced, add the message once it is complete",
     "To say when a streamed reply is done, keep an empty <p role=\"status\" className=\"sr-only\"> outside the transcript, in the page from the start, and put \"Baker has replied\" in it at the end. Empty it when the next reply starts",
-    "These announcements follow NVDA's rules for a log. They haven't been heard in a real screen reader",
+    "What is announced was worked out from NVDA's source, not heard in a real screen reader",
     "A part of a message with a live role of its own, such as Notice, is still announced when it changes",
     "Each message has tabIndex={-1}: it isn't a Tab stop, but a jump can move focus to it. After a jump by keyboard it shows a 2px ring in the text's colour; after a click the browser shows none"
   ],
