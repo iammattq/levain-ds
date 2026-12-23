@@ -6,6 +6,7 @@ import { ChevronDown } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { BOARD_SWITCHER_CSS, othersOf, OthersGlyph, onPick, RowMarks, StatusIcon, Switcher, type Project } from './menuBoard';
 import { BENCH } from './bench';
+import { ContextMenu } from './options';
 
 const PROJECTS: Project[] = [
   { name: 'levain', root: '', working: true },
@@ -93,6 +94,7 @@ export function MenuDemo({ Section }: { Section: (p: { title: string; note: stri
         {BENCH && <Bar who="board"><BoardSwitcher /></Bar>}
         <Bar who="levain"><LevainSwitcher /></Bar>
       </div>
+      {!BENCH && <ContextMenu />}
     </Section>
   );
 }

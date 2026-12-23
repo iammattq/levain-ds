@@ -257,11 +257,11 @@ describe('TextInput Component', () => {
     // Error should not be visible
     expect(screen.queryByText(errorMessage)).not.toBeInTheDocument();
 
-    // Helper text should be visible with caption styling and disabled color override
+    // Helper text should be visible with caption styling, still muted (T860)
     const helperElement = screen.getByText(helperText);
     expect(helperElement).toBeInTheDocument();
     expect(helperElement).toHaveClass('type-caption');
-    expect(helperElement).toHaveClass('text-[var(--color-text-disabled)]');
+    expect(helperElement).toHaveClass('text-[var(--color-text-muted)]');
   });
 
   // Test ref forwarding
@@ -381,13 +381,13 @@ describe('TextInput: form-input convention', () => {
     expect(ref.current).toBe(screen.getByRole('textbox'));
   });
 
-  test('disabled: native disabled; the error waits, the helper shows greyed', () => {
+  test('disabled: native disabled; the error waits, the helper shows muted', () => {
     render(<TextInput label="N" disabled error="Bad" helperText="Help" />);
     const box = screen.getByRole('textbox');
     expect(box).toBeDisabled();
     expect(box).toHaveAttribute('aria-invalid', 'false');
     expect(screen.queryByText('Bad')).not.toBeInTheDocument();
-    expect(screen.getByText('Help')).toHaveClass('text-[var(--color-text-disabled)]');
+    expect(screen.getByText('Help')).toHaveClass('text-[var(--color-text-muted)]');
     expect(screen.getByText('N')).toHaveClass('text-[var(--color-text-disabled)]');
   });
 

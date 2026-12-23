@@ -57,7 +57,7 @@ export function schemeSelector(value: string, mode: 'light' | 'dark'): string {
 /**
  * Every colour variable of one theme mode, as `name: value` pairs, in the order themeManager always wrote them:
  * primary/accent (through tokenMapping), the base alias, the surface ramp, the primary and accent ramps, the semantic
- * tokens, actions, spectrum, states, text-on colours, gradients and elevation.
+ * tokens, actions, spectrum, states, the highlight, text-on colours, gradients and elevation.
  */
 export function themeVars(m: GeneratedThemeMode): Array<[string, string]> {
   const vars: Array<[string, string]> = [];
@@ -81,6 +81,8 @@ export function themeVars(m: GeneratedThemeMode): Array<[string, string]> {
   add('--color-state-hover', m.states.hover);
   add('--color-state-focus', m.states.focus);
   add('--color-state-active', m.states.active);
+  // Marked text (T860): the primary at 16 %. Only text-default and text-muted keep 4.5:1 on it (highlightContrast.test).
+  add('--color-highlight', `color-mix(in srgb, ${primary} 16%, transparent)`);
   add('--color-text-on-primary', m.textOnPrimary);
   add('--color-text-on-accent', m.textOnAccent);
   const gradStart = m.tokens['gradient-start'] ?? m.primaryRamp[2];

@@ -31,7 +31,7 @@ function Face({ w }: { w: Work }) {
   );
 }
 
-const Label = ({ children }: { children: ReactNode }) => <p className="type-caption text-[var(--color-text-faint)]">{children}</p>;
+const Label = ({ children }: { children: ReactNode }) => <p className="type-caption text-[var(--color-text-muted)]">{children}</p>;
 
 export function CardStackDemo({ Section }: { Section: (p: { title: string; note: string; children: ReactNode }) => ReactNode }) {
   // the open card: which of the four stacks, and its key. Each stack's cards (and so their dialogs) have ids of their

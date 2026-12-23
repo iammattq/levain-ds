@@ -83,6 +83,15 @@ describe('themeCss helpers', () => {
     expect(beats(best(themeSelector('sage', 'dark')), specificity('.dark'))).toBe(true);
   });
 
+  it("writes --color-highlight from each mode's own primary, so a scheme scope gets its mode's (T860)", () => {
+    for (const t of Object.values(collection)) {
+      for (const mode of ['light', 'dark'] as const) {
+        const vars = new Map(themeVars(t[mode]));
+        expect(vars.get('--color-highlight')).toBe(`color-mix(in srgb, ${vars.get('--color-primary')} 16%, transparent)`);
+      }
+    }
+  });
+
   it('a mode has one var per name (no duplicates)', () => {
     const names = themeVars(collection['0'].light).map(([k]) => k);
     expect(new Set(names).size).toBe(names.length);

@@ -611,7 +611,7 @@ describe('TokenSelect Pattern', () => {
       );
 
       const helperText = screen.getByText('Pick a surface color');
-      expect(helperText).toHaveClass('text-[var(--color-text-disabled)]');
+      expect(helperText).toHaveClass('text-[var(--color-text-muted)]');
     });
   });
 

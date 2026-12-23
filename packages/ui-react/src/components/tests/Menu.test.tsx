@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Menu, type MenuOption } from '../Menu';
 
@@ -245,5 +245,34 @@ describe('Menu', () => {
     expect(menu()).toBeInTheDocument();
     await userEvent.keyboard('{Escape}');
     expect(onOpenChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it('with an anchor and no trigger: its rows, keys, Escape and returnFocus', async () => {
+    const onSelect = jest.fn();
+    const to = React.createRef<HTMLButtonElement>();
+    function Context() {
+      const [at, setAt] = useState<{ x: number; y: number } | null>(null);
+      return (
+        <>
+          <button type="button" ref={to}>Return</button>
+          <p onContextMenu={(e) => { e.preventDefault(); setAt({ x: 40, y: 50 }); }}>Text</p>
+          <Menu label="Selection" items={PROJECTS} anchor={at} open={!!at} onOpenChange={(o) => { if (!o) setAt(null); }}
+            onSelect={onSelect} returnFocus={to} />
+        </>
+      );
+    }
+    render(<Context />);
+    const open = () => screen.queryByRole('menu', { name: 'Selection' });
+    expect(open()).toBeNull();
+    fireEvent.contextMenu(screen.getByText('Text'));
+    expect(open()).toBeInTheDocument();
+    expect(row('levain')).toHaveFocus();
+    await userEvent.keyboard('{ArrowDown}{Enter}');
+    expect(onSelect).toHaveBeenCalledWith('portfolio');
+    expect(open()).toBeNull();
+    expect(to.current).toHaveFocus();
+    fireEvent.contextMenu(screen.getByText('Text'));
+    await userEvent.keyboard('{Escape}');
+    expect(open()).toBeNull();
   });
 });

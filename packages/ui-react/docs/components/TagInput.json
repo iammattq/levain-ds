@@ -28,7 +28,7 @@
     "Create new tag button appears when onCreateTag handler is provided and input doesn't match existing tags",
     "Maximum tags limit visually prevents adding more tags and hides input when reached",
     "A text field: the box shows focus however it came (border and ring-1 in --color-primary; --color-error with an error)",
-    "Error state: --color-error border and the message below; disabled shows the helper instead",
+    "Error state: --color-error border and the message below (in --color-error, or --color-error-fg at size xs); disabled shows the helper instead",
     "The active suggestion takes the hover background (--color-surface-3)"
   ],
   "accessibility": [

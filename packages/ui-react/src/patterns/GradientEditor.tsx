@@ -475,7 +475,7 @@ export default function GradientEditor({
                 />
 
                 {/* Hex Display */}
-                <span className="type-caption inline-flex h-5 w-16 shrink-0 items-center font-mono text-[var(--color-text-default)]">
+                <span className="type-caption inline-flex h-5 w-16 shrink-0 items-center font-mono text-[var(--color-text-muted)]">
                   {stop.color.hex}
                 </span>
 
@@ -489,7 +489,7 @@ export default function GradientEditor({
                       handlePositionInputChange(stop.id, e.target.value)
                     }
                     onClick={(e) => e.stopPropagation()}
-                    className="type-caption h-5 w-full rounded border border-[var(--color-border-default)] bg-[var(--color-surface-card)] px-1 pr-4 text-[var(--color-text-default)] focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)] focus:outline-none"
+                    className="type-caption h-5 w-full rounded border border-[var(--color-border-default)] bg-[var(--color-surface-card)] px-1 pr-4 text-[var(--color-text-muted)] focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)] focus:outline-none"
                     aria-label={`Position for stop at ${stop.position}%`}
                   />
                   <span className="type-caption pointer-events-none absolute top-1/2 right-1 -translate-y-1/2 text-[var(--color-text-muted)]">

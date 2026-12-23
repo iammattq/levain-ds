@@ -77,7 +77,6 @@ const SliderLabel = React.forwardRef<HTMLSpanElement, { side: 'left' | 'right'; 
         covered ? 'opacity-0' : 'opacity-100'
       )}
     >
-      {/* the colour on an inner span: .type-caption's own colour (unlayered) beats a text utility on the same element */}
       <span className="text-[var(--color-text-inverted)]">{children}</span>
     </span>
   )

@@ -17,7 +17,8 @@
     "Set preferredPlacement to control initial popup direction relative to trigger",
     "Set preferredAlignment to control alignment within the placement direction",
     "Enable allowFlipping (default: true) to automatically flip when space constrained",
-    "Enable autoAdjust (default: true) to keep popups within viewport bounds"
+    "Enable autoAdjust (default: true) to keep popups within viewport bounds",
+    "The trigger can be anything with getBoundingClientRect(): an element, or a DOM Range"
   ],
   "examples": [
     "```tsx\n// Basic usage with calculatePopupPosition\nimport { calculatePopupPosition } from '@levain/ui-react';\n\nconst handleOpenPopup = () => {\n  const triggerElement = document.getElementById('trigger-button');\n  const popupElement = document.getElementById('popup-content');\n\n  if (triggerElement && popupElement) {\n    const position = calculatePopupPosition(triggerElement, popupElement);\n    Object.assign(popupElement.style, {\n      position: 'absolute',\n      left: `${position.x}px`,\n      top: `${position.y}px`,\n      transformOrigin: position.transformOrigin,\n    });\n  }\n};\n```",
@@ -139,14 +140,14 @@
   "functions": [
     {
       "name": "calculatePopupPosition",
-      "signature": "function calculatePopupPosition(triggerElement: HTMLElement, popupElement?: HTMLElement | null, config?: PositionConfig): PopupPosition",
+      "signature": "function calculatePopupPosition(triggerElement: { getBoundingClientRect(): DOMRect }, popupElement?: HTMLElement | null, config?: PositionConfig): PopupPosition",
       "description": "Calculates the optimal position for a popup element relative to its trigger, accounting for viewport boundaries and configuration options.",
       "parameters": [
         {
           "name": "triggerElement",
-          "type": "HTMLElement",
+          "type": "{ getBoundingClientRect(): DOMRect }",
           "optional": false,
-          "description": "The element that triggers the popup (button, input, etc.)"
+          "description": "What the popup opens beside: the element that triggers it (button, input, etc.), or anything with a box, such as a DOM Range"
         },
         {
           "name": "popupElement",

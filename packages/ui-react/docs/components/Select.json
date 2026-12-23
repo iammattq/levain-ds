@@ -27,10 +27,10 @@
     "Use `helperText` for supplementary information, not critical instructions.",
     "Error messages should be specific and actionable.",
     "Labels use `.type-label` (14px medium) for consistent form styling.",
-    "Helper text uses `.type-caption` which includes muted color semantically.",
+    "Helper text uses `.type-caption`, muted by its own colour, and stays muted while disabled (at size lg, 14px, it greys to --color-text-disabled).",
     "Error messages use `.type-body-sm` (14px) with error color override.",
     "Size xs (and its deprecated alias compact) uses smaller typography: `.type-label-sm` (12px) for labels, `.type-caption` for errors, `.type-caption-compact` (10px) for helper text, and reduced padding.",
-    "One border colour per state: --color-border-subtle at rest, --color-error with an error, --color-border-emphasis while disabled; label and helper use --color-text-disabled while disabled"
+    "One border colour per state: --color-border-subtle at rest, --color-error with an error, --color-border-emphasis while disabled; the label uses --color-text-disabled while disabled"
   ],
   "accessibility": [
     "Follows WAI-ARIA patterns for Combobox/Listbox where applicable to native select.",
