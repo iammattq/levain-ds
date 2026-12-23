@@ -1,0 +1,58 @@
+{
+  "name": "Outline",
+  "description": "A list of jumps through a long page or conversation with the reader's place marked, as a nav of buttons. Cards or links can sit under an item. It marks only what it is told.",
+  "category": "patterns",
+  "usage": [
+    "`current` is yours to work out (an IntersectionObserver, a scroll handler, the last jump): the outline watches no scrolling",
+    "In `onSelect`, scroll to the place and move focus there (a heading with tabIndex={-1}); without that a keyboard user stays in the outline",
+    "`content` goes under the item's button, beside it in the DOM and never inside it, so StatusCards and links in it keep their own clicks",
+    "For jumps within a page or a conversation. For switching views use Tabs; for links between pages use NavigationLinks"
+  ],
+  "examples": [
+    "const [current, setCurrent] = useState('where');\n<Outline\n  label=\"Topics\"\n  current={current}\n  onSelect={id => {\n    const heading = document.getElementById(id);\n    heading?.scrollIntoView({ block: 'start' });\n    heading?.focus({ preventScroll: true });\n    setCurrent(id);\n  }}\n  items={[\n    { id: 'where', label: 'Where ideas live' },\n    { id: 'keeping', label: 'Keeping a line', content: <StatusCard id=\"n1\" number=\"Note\" title=\"Keep the reason\" /> },\n  ]}\n/>"
+  ],
+  "design": [
+    "The current item: --color-text-default and a 2 px --color-primary bar at its left edge. The others: --color-text-muted, with the bar's room kept, so nothing moves as the mark does. The bar means the mark is never colour alone",
+    "14 px text, 8 px above and below, 12 px in from the left; items 4 px apart; `content` starts at the label's left edge",
+    "Long labels wrap. As wide as its parent: the caller sets the column"
+  ],
+  "accessibility": [
+    "A nav named by `label`, holding a list of buttons",
+    "aria-current=\"true\" on the current item's button",
+    "The bar is aria-hidden; keyboard focus draws an inset ring"
+  ],
+  "props": [
+    {
+      "name": "items",
+      "type": "{ id: string; label: string; content?: ReactNode }[]",
+      "optional": false,
+      "defaultValue": "undefined",
+      "description": "The jumps, in page order. `content` is shown under the item's button",
+      "configurable": true
+    },
+    {
+      "name": "current",
+      "type": "string",
+      "optional": true,
+      "defaultValue": "undefined",
+      "description": "The id of the item to mark",
+      "configurable": true
+    },
+    {
+      "name": "onSelect",
+      "type": "(id: string) => void",
+      "optional": false,
+      "defaultValue": "undefined",
+      "description": "An item was pressed: scroll to it and move focus there",
+      "configurable": true
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": false,
+      "defaultValue": "undefined",
+      "description": "The nav's accessible name",
+      "configurable": true
+    }
+  ]
+}
