@@ -4,10 +4,12 @@
 // 1. Button, StatusCard and CommandBlock have the same computed styles inside `not-prose` as on their own, in the text
 //    and in a quote, an item, a cell, a table head and a heading. 2. A utility class on a p, an h2 and an a wins.
 // A block beside bare words in an item keeps its space; the ends stay flush; a link answers hover and focus.
-// 3. At 390 a long pre, a 200-character address and a wide table don't widen the page. 4. Text, link, quote and table
+// 3. At 390 a long pre, a 200-character address and a wide table don't widen the page, nor does a table
+// in a Prose with no padding round it. 4. Text, link, quote and table
 // head reach 4.5:1 in every theme and mode on every surface, plain and over the code tint, and the line under a link 3:1;
 // the hairlines, and that line over the tint, are only measured.
-// 5. Bold in a heading is as heavy as the heading. A focused link's ring in a table's first column isn't cut off.
+// 5. Bold in a heading is 600, or the heading's weight where that is heavier. A focused link's ring in a table's first and
+// last columns stands 2px off it and isn't cut off, and the table stays in line with the text.
 // Writes <out>/checks.json; exits 1 if a check fails.
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -134,15 +136,15 @@ const headingsAndCells = async () => {
   await page.evaluate(() => {
     const host = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'cases' }));
     host.innerHTML = ['type-prose', 'type-prose type-prose-sm'].map(cls => `<div class="${cls}"><p><b>x</b> <strong>x</strong></p>${[1, 2, 3, 4, 5, 6].map(n => `<h${n}>x <b>x</b> <a href="#x"><strong>x</strong></a></h${n}>`).join('')}
-      <div tabindex="0" style="overflow-x: auto"><table><thead><tr><th><a href="#x">Head</a></th><th>x</th></tr></thead><tbody><tr><td><a href="#x">First</a></td><td>x</td></tr><tr><td><a href="#x">Last</a></td><td>x</td></tr></tbody></table></div><p><a href="#x">After</a></p></div>`).join('');
+      <div tabindex="0" class="overflow-x-auto" style="width: 320px"><table>${['thead', 'tbody'].map(part => `<${part}>${(part === 'thead' ? ['head'] : ['first', 'last']).map(row => `<tr>${['start', 'middle', 'end'].map(col => { const cell = part === 'thead' ? 'th' : 'td'; return `<${cell}>${col === 'middle' ? 'x' : `<a href="#x">${row}row${col}columnfilled</a>`}</${cell}>`; }).join('')}</tr>`).join('')}</${part}>`).join('')}</table></div><p><a href="#x">After</a></p></div>`).join('');
   });
-  for (const weight of [400, 700]) {
+  for (const weight of [400, 500, 700]) {
     const got = await page.evaluate(weight => {
       const host = document.getElementById('cases'), w = e => getComputedStyle(e).fontWeight;
       for (const n of [1, 2, 3, 4]) host.style.setProperty(`--type-heading-${n}-weight`, weight);
       return [...host.children].map(p => ({ text: [...p.querySelectorAll('p > b, p > strong')].map(w), headings: [...p.querySelectorAll('h1, h2, h3, h4, h5, h6')].map(h => [w(h), ...[...h.querySelectorAll('b, strong')].map(w)]) }));
     }, weight);
-    check(`bold in a heading is as heavy as the heading, in both sizes, with the theme's headings at ${weight}; in the text it is 600`, got.every((g, i) => g.text.join() === '600,600' && g.headings.length === 6 && g.headings.every(h => h.length === 3 && h.every(v => v === (i ? '600' : String(weight))))), got);
+    check(`bold in a heading is ${Math.max(600, weight)} in md with the theme's headings at ${weight}, and 600 in sm; in the text it is 600`, got.every((g, i) => g.text.join() === '600,600' && g.headings.length === 6 && g.headings.every(h => h.join() === (i ? '600,600,600' : [weight, Math.max(600, weight), Math.max(600, weight)].join()))), got);
   }
   // Tab through every link there, the way the ring shows
   await page.evaluate(() => { const b = document.createElement('button'); document.getElementById('cases').before(b); b.focus(); });
@@ -153,13 +155,19 @@ const headingsAndCells = async () => {
       const a = document.activeElement;
       if (!a.closest('#cases')) return null;
       if (a.tagName !== 'A' || a.closest('h1, h2, h3, h4, h5, h6')) return {};
-      const s = getComputedStyle(a), grow = parseFloat(s.outlineOffset) + parseFloat(s.outlineWidth), r = a.getBoundingClientRect(), box = a.closest('div[tabindex]')?.getBoundingClientRect();
-      return { link: a.textContent, ring: `${s.outlineStyle} ${s.outlineWidth} ${s.outlineOffset}`, cut: box ? Math.max(0, box.left - (r.left - grow), box.top - (r.top - grow), r.right + grow - box.right, r.bottom + grow - box.bottom) : null };
+      const wrap = a.closest('div[tabindex]');
+      // the last column is looked at with the table scrolled to its end
+      if (wrap) wrap.scrollLeft = /end/.test(a.textContent) ? wrap.scrollWidth : 0;
+      const s = getComputedStyle(a), grow = parseFloat(s.outlineOffset) + parseFloat(s.outlineWidth), r = a.getBoundingClientRect(), box = wrap?.getBoundingClientRect(), p = a.closest('.type-prose').querySelector('p').getBoundingClientRect();
+      return { link: a.textContent, ring: `${s.outlineStyle} ${s.outlineWidth} ${s.outlineOffset}`, ...(box && { room: [r.top - grow - box.top, box.right - r.right - grow, box.bottom - r.bottom - grow, r.left - grow - box.left].map(v => Math.round(v * 100) / 100), scrolls: wrap.scrollWidth > wrap.clientWidth, off: /start/.test(a.textContent) ? r.left - p.left : 0 }) };
     });
     if (!at) break;
     if (at.link) rings.push(at);
   }
-  check("a focused link's ring in a table's first column stays inside the scrolling wrapper, in both sizes; elsewhere it stands 2px off", rings.length === 8 && rings.every(r => r.link === 'After' ? r.ring === 'solid 2px 2px' : r.ring === 'solid 2px -2px' && r.cut === 0), rings);
+  const cells = rings.filter(r => r.room);
+  check('a focused link has a 2px ring 2px off it, in the text and in a table, in both sizes', rings.length === 14 && rings.every(r => r.ring === 'solid 2px 2px'), rings);
+  check("the ring isn't cut off in a table's first or last column, in its head, first or last row, in both sizes", cells.length === 12 && cells.every(r => r.scrolls && r.room.every(v => v >= 0)), cells);
+  check("a table's first column starts where the text does, in both sizes", cells.length === 12 && cells.every(r => r.off === 0), cells.map(r => [r.link, r.off]));
   await page.context().close();
 };
 
@@ -175,6 +183,14 @@ const narrow = async () => {
       const [pre, table] = [...prose.children].slice(-2);
       rows.push({ where: sel, page: wide(), scrolls: pre.scrollWidth > pre.clientWidth && table.scrollWidth > table.clientWidth, right: Math.max(...[...prose.querySelectorAll('p, pre')].map(e => e.getBoundingClientRect().right)) });
     }
+    // no padding anywhere round it: Prose from edge to edge of the page
+    for (const cls of ['type-prose', 'type-prose type-prose-sm']) {
+      const prose = document.body.appendChild(Object.assign(document.createElement('div'), { className: cls }));
+      prose.innerHTML = `<p>x</p><div tabindex="0" class="overflow-x-auto"><table><tbody><tr>${'<td>a cell of text</td>'.repeat(6)}</tr></tbody></table></div>`;
+      const box = prose.getBoundingClientRect(), wrap = prose.lastElementChild;
+      rows.push({ where: `a table in a ${cls} with no padding round it`, page: wide(), scrolls: box.left === 0 && box.right === 390 && wrap.scrollWidth > wrap.clientWidth, right: wrap.getBoundingClientRect().right });
+      prose.remove();
+    }
     return rows;
   });
   for (const r of got) check(`390: ${r.where} doesn't widen the page, and what is too wide scrolls in its own box`, r.page <= 390 && r.scrolls && (r.right ?? 0) <= 390, r);
@@ -185,12 +201,15 @@ const narrow = async () => {
 const lines = [];
 const contrast = async (theme, mode) => {
   const page = await open(theme, mode, 1280);
-  const rows = await page.evaluate(() => {
+  const { rows, refused, guard } = await page.evaluate(() => {
     const host = document.body.appendChild(document.createElement('div'));
     host.className = 'type-prose';
     host.innerHTML = '<p>t <a href="#x">l</a> <code>c</code></p><blockquote><p>q <a href="#x">l</a> <code>c</code></p></blockquote><table><thead><tr><th>h <a href="#x">l</a> <code>c</code></th></tr></thead><tbody><tr><td>d</td></tr></tbody></table><hr>';
     const x = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
-    const paint = (...colours) => { x.clearRect(0, 0, 1, 1); for (const c of colours) { x.fillStyle = c; x.fillRect(0, 0, 1, 1); } return [...x.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+    // the canvas ignores a colour it can't read and keeps the one before: such a colour leaves two different ones as they were
+    const takes = c => { const [a, b] = ['#000000', '#ffffff'].map(was => { x.fillStyle = was; x.fillStyle = c; return x.fillStyle; }); return a === b; };
+    const refused = [], guard = takes('#123456') && !takes('') && !takes('nonsense(1 2 3)');
+    const paint = (...colours) => { x.clearRect(0, 0, 1, 1); for (const c of colours) { if (!takes(c)) refused.push(c); x.fillStyle = c; x.fillRect(0, 0, 1, 1); } return [...x.getImageData(0, 0, 1, 1).data].slice(0, 3); };
     const lum = rgb => rgb.map(v => v / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
     const ratio = (a, b) => { const [hi, lo] = [lum(a), lum(b)].sort((p, q) => q - p); return Math.round((hi + 0.05) / (lo + 0.05) * 100) / 100; };
     const of = (sel, prop) => getComputedStyle(host.querySelector(sel)).getPropertyValue(prop);
@@ -211,8 +230,9 @@ const contrast = async (theme, mode) => {
       add('hairline', of('hr', 'border-top-color'), [], true);
     }
     host.remove();
-    return rows;
+    return { rows, refused: [...new Set(refused)], guard };
   });
+  check(`contrast, theme ${theme} ${mode}: the canvas took every colour`, guard && !refused.length, { guard, refused });
   // which theme this really is: two themes can share a canvas, none shares every colour
   const name = await page.evaluate(() => { const s = getComputedStyle(document.documentElement); return ['surface-canvas', 'surface-card', 'text-default', 'text-muted', 'text-link', 'border-focus'].map(t => s.getPropertyValue(`--color-${t}`).trim()).join(' '); });
   const low = rows.filter(r => !r.line && !(r.ratio >= 4.5));
@@ -227,7 +247,7 @@ const contrast = async (theme, mode) => {
 const jobs = [utilities, spacing, headingsAndCells, narrow, ...[0, 7].flatMap(t => ['light', 'dark'].map(m => () => components(t, m))), ...Array.from({ length: 9 }, (_, t) => ['light', 'dark'].map(m => () => contrast(t, m))).flat()];
 await Promise.all(Array.from({ length: 6 }, async () => { for (let job; (job = jobs.shift());) await job(); }));
 await browser.close();
-const seen = results.filter(r => r.what.startsWith('contrast')).map(r => r.got.theme);
+const seen = results.filter(r => r.got?.theme).map(r => r.got.theme);
 check('the contrast runs saw nine themes, light and dark: 18 sets of colours', new Set(seen).size === 18, seen);
 check('no page errors', !errors.length, errors);
 const span = (what, over = false) => { const r = lines.filter(l => l.what.startsWith(what) && /tint/.test(l.what) === over).map(l => l.ratio); return [Math.min(...r), Math.max(...r)]; };

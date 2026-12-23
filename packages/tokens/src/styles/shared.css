@@ -743,19 +743,20 @@ html[data-density='condensed'],
     font-family: var(--type-family-heading);
     font-size: var(--type-body-size);
     line-height: var(--type-heading-4-leading);
-    font-weight: var(--type-heading-4-weight);
+    --prose-heading-weight: var(--type-heading-4-weight); /* bold in the heading reads it too */
+    font-weight: var(--prose-heading-weight);
     letter-spacing: var(--type-heading-4-tracking);
   }
   .type-prose :where(h1):not(:where(.not-prose, .not-prose *)) {
     font-size: var(--type-heading-2-size);
     line-height: var(--type-heading-2-leading);
-    font-weight: var(--type-heading-2-weight);
+    --prose-heading-weight: var(--type-heading-2-weight);
     letter-spacing: var(--type-heading-2-tracking);
   }
   .type-prose :where(h2):not(:where(.not-prose, .not-prose *)) {
     font-size: var(--type-heading-3-size);
     line-height: var(--type-heading-3-leading);
-    font-weight: var(--type-heading-3-weight);
+    --prose-heading-weight: var(--type-heading-3-weight);
     letter-spacing: var(--type-heading-3-tracking);
   }
   .type-prose :where(h3):not(:where(.not-prose, .not-prose *)) {
@@ -767,7 +768,7 @@ html[data-density='condensed'],
     font-family: inherit;
     font-size: inherit;
     line-height: var(--type-leading-snug);
-    font-weight: 600;
+    --prose-heading-weight: 600;
     letter-spacing: normal;
   }
   .type-prose-sm :where(h1, h2):not(:where(.not-prose, .not-prose *)) {
@@ -791,13 +792,13 @@ html[data-density='condensed'],
     margin-block-start: var(--prose-item-gap);
   }
 
-  /* Inline. A set weight for strong: `bolder` inside a 600 heading would be 900. In a heading it takes the heading's own,
-     or it would be lighter than a 700 one. */
+  /* Inline. A set weight for strong: `bolder` inside a 600 heading would be 900. In a heading it is the heavier of 600 and
+     the heading's own: it shows in a 400 one, and is never lighter than a 700 one. */
   .type-prose :where(strong, b):not(:where(.not-prose, .not-prose *)) {
     font-weight: 600;
   }
   .type-prose :where(:is(h1, h2, h3, h4, h5, h6) :is(strong, b)):not(:where(.not-prose, .not-prose *)) {
-    font-weight: inherit;
+    font-weight: max(600, var(--prose-heading-weight));
   }
   .type-prose :where(em, i):not(:where(.not-prose, .not-prose *)) {
     font-style: italic;
@@ -818,10 +819,6 @@ html[data-density='condensed'],
   .type-prose :where(a, pre, div:has(> table)):where(:focus-visible):not(:where(.not-prose, .not-prose *)) {
     outline: 2px solid currentColor;
     outline-offset: 2px;
-  }
-  /* In a cell the ring is drawn inside the link: a table's scrolling wrapper cuts off what sticks out past its edge. */
-  .type-prose :where(:is(th, td) a:focus-visible):not(:where(.not-prose, .not-prose *)) {
-    outline-offset: -2px;
   }
 
   /* Code. A long line scrolls in the block's own box. */
@@ -857,6 +854,13 @@ html[data-density='condensed'],
     min-width: 100%;
     border-collapse: collapse;
     font-size: var(--type-body-sm-size);
+  }
+  /* The wrapper cuts off what sticks out past its edge, so it starts 4px early, the text staying where it was: room for
+     the focus ring of a link in the first column. Not at the end: the cells' own padding leaves room there, and a negative
+     margin could make a page with no padding scroll sideways. */
+  .type-prose :where(div:has(> table)):not(:where(.not-prose, .not-prose *)) {
+    margin-inline-start: -4px;
+    padding-inline-start: 4px;
   }
   .type-prose :where(th, td):not(:where(.not-prose, .not-prose *)) {
     min-width: 8rem;
