@@ -56,6 +56,7 @@ export function TranscriptDemo({ Section }: { Section: SectionComponent }) {
   const [count, setCount] = useState(1);
   const scroller = useRef<HTMLDivElement>(null);
   const atEnd = useRef(false);
+  const top = useRef(0);
 
   useEffect(() => {
     if (!asked) return;
@@ -72,7 +73,13 @@ export function TranscriptDemo({ Section }: { Section: SectionComponent }) {
         <div className="space-y-sm rounded-[var(--radius-xl)] bg-[var(--color-surface-card)] py-md">
           <div
             ref={scroller} tabIndex={0} role="region" aria-label="The chat, scrolls" data-demo="transcript-scroller"
-            onScroll={e => { const b = e.currentTarget; atEnd.current = b.scrollHeight - b.scrollTop - b.clientHeight < 24; }}
+            onScroll={e => {
+              const b = e.currentTarget;
+              // only going up leaves the end: the reply may have grown since the scroll this event is for
+              if (b.scrollHeight - b.scrollTop - b.clientHeight < 24) atEnd.current = true;
+              else if (b.scrollTop < top.current) atEnd.current = false;
+              top.current = b.scrollTop;
+            }}
             className="scrollbar-thin max-h-[44rem] overflow-y-auto px-md py-2xs"
           >
             <div className="max-w-prose">

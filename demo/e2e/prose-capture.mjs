@@ -81,11 +81,11 @@ if (before) {
       e.setAttribute('data-shot', id);
       return id;
     }));
-    // the new section and its link are hidden first: under it the others start a fraction of a pixel lower, and their
+    // the new sections and their links are hidden first: under it the others start a fraction of a pixel lower, and their
     // text is drawn with other edges
     const hide = (page, ids) => page.evaluate(ids => {
       for (const id of ids) document.querySelector(`[data-shot=${JSON.stringify(id)}]`).hidden = true;
-      for (const a of document.querySelectorAll('a[href="#prose"]')) (a.closest('li') ?? a).hidden = true;
+      for (const id of ids) for (const a of document.querySelectorAll(`a[href="#${CSS.escape(id)}"]`)) (a.closest('li') ?? a).hidden = true;
     }, ids);
     for (const [where, query] of [['catalogue', `?theme=${n}&mode=${mode}`], ['bench', `?bench=1&theme=${n}&mode=${mode}`]]) {
       // `again` is the demo before, opened a second time: what differs between two runs of the same code

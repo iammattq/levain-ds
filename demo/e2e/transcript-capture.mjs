@@ -28,9 +28,12 @@ const spoken = async page => {
   const cdp = await page.context().newCDPSession(page);
   const { nodes } = await cdp.send('Accessibility.getFullAXTree');
   await cdp.detach();
+  // Chromium's tree names a live region but leaves out one that is off, so which articles are off is read from the page
+  const off = await page.evaluate(() => [...document.querySelectorAll('[role="log"] article')].map(a => a.getAttribute('aria-live') === 'off'));
+  let i = 0;
   const prop = (n, k) => n.properties?.find(p => p.name === k)?.value.value;
   return nodes.filter(n => !n.ignored && ['log', 'article'].includes(n.role?.value))
-    .map(n => ({ role: n.role.value, name: n.name?.value, live: prop(n, 'live'), relevant: prop(n, 'relevant') }));
+    .map(n => ({ role: n.role.value, name: n.name?.value, ...(n.role.value === 'log' ? { live: prop(n, 'live'), relevant: prop(n, 'relevant') } : { off: off[i++] }) }));
 };
 
 const run = async (width, mode) => {
@@ -52,9 +55,11 @@ const run = async (width, mode) => {
   check('tableInItsBox', table.box <= table.message && (width !== 390 || table.table > table.box), table);
 
   const differ = await page.evaluate(() => {
+    // left out, as in prose-checks.mjs: Prose's own variables, which only its text reads, and where an absolute element sits
+    const placed = /^(--.*|top|right|bottom|left|inset-.*)$/;
     const styles = root => [...root.querySelectorAll('*')].flatMap(e => [null, '::before', '::after'].map(pseudo => {
       const s = getComputedStyle(e, pseudo);
-      return { el: e.tagName + (pseudo ?? ''), s: Object.fromEntries([...s].map(p => [p, s.getPropertyValue(p)])) };
+      return { el: e.tagName + (pseudo ?? ''), s: Object.fromEntries([...s].filter(p => !placed.test(p)).map(p => [p, s.getPropertyValue(p)])) };
     }));
     const [a, b] = ['in', 'out'].map(side => styles(document.querySelector(`[data-pieces="${side}"]`)));
     if (a.length !== b.length || a.length < 20) return [`${a.length} against ${b.length}`];
@@ -65,18 +70,18 @@ const run = async (width, mode) => {
   const before = await spoken(page);
   check('logAndArticles', before.map(n => n.role + ' ' + n.name).join() === 'log Chat about the levain,article You,article Baker,article You,article Baker', before);
   check('logPolite', before[0]?.live === 'polite' && before[0]?.relevant === 'additions', before[0]);
-  check('oldOnesOff', before.slice(1).every(n => n.live === 'off'), before);
+  check('oldOnesOff', before.slice(1).every(n => n.off), before);
 
   await page.getByRole('button', { name: 'Ask when to bake' }).click();
   await page.waitForSelector('#chat-6');
   const arrived = await spoken(page);
-  check('newOnesLive', arrived.length === 7 && arrived.slice(5).every(n => n.live !== 'off'), arrived);
+  check('newOnesLive', arrived.length === 7 && arrived.slice(1).map(n => n.off).join() === 'true,true,true,true,false,false', arrived);
   await page.waitForFunction(() => document.getElementById('chat-6').textContent.includes('oven'));
   await page.waitForTimeout(1200);
   const words = () => page.locator('#chat-6').evaluate(e => e.textContent.length);
   const some = await words(), growing = await spoken(page);
   await page.waitForFunction(() => document.getElementById('chat-6').textContent.endsWith('when it is done.'), null, { timeout: 30_000 });
-  check('offWhileItGrows', some < await words() && growing.slice(1).every(n => n.live === 'off'), { some, all: await words(), growing });
+  check('offWhileItGrows', some < await words() && growing.slice(1).every(n => n.off), { some, all: await words(), growing });
   await page.waitForTimeout(500);
   const end = await page.locator('[data-demo="transcript-scroller"]').evaluate(b => b.scrollHeight - b.scrollTop - b.clientHeight);
   check('followsTheReply', Math.abs(end) <= 2, end);
