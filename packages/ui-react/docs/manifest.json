@@ -196,6 +196,21 @@
   },
   {
     "category": "Patterns",
+    "name": "Outline",
+    "description": "List of jumps through a long page, with the reader's place marked and cards under an item"
+  },
+  {
+    "category": "Patterns",
+    "name": "SelectionBar",
+    "description": "Toolbar of actions for selected text on a touch screen, in the reply box's place"
+  },
+  {
+    "category": "Patterns",
+    "name": "SidePanel",
+    "description": "Panel at the side of the page that pushes its neighbour; below 1024 px a modal dialog, full screen on a phone"
+  },
+  {
+    "category": "Patterns",
     "name": "FabMenu",
     "description": "Floating round button in the corner that morphs into a menu panel, with a level per item and a back arrow"
   },
