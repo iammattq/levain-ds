@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { useReducedMotion } from 'framer-motion';
 import { duration, recipe } from '@levain/tokens';
-import { DIALOG_PANEL } from '../StatusCard';
+import { DIALOG_EDGE, DIALOG_PANEL } from '../StatusCard';
 import { AWAY_LIFT, away, BEHIND_EDGE, CONTENT_AFTER_SURFACE, CONTENT_DELAY, PILE, PILE_ORIGIN, pose, StatusCardDialogStack, type StatusCardStackDialog } from '../StatusCardDialogStack';
 
 jest.mock('framer-motion', () => ({ ...jest.requireActual('framer-motion'), useReducedMotion: jest.fn(() => false) }));
@@ -74,9 +74,49 @@ describe('StatusCardDialogStack', () => {
     expect(behind).toContain('shadow-[inset_0_0_0_1px_var(--color-border-subtle),var(--elevation-3)]');
     expect(behind).toContain('dark:shadow-[var(--elevation-3)]');
     expect(behind).not.toMatch(/(^| )shadow-\[var\(--elevation-3\)\]/);
-    expect(front).toContain('shadow-[var(--elevation-3)]');
+    expect(front).toContain('shadow-[inset_0_0_0_1px_var(--color-border-default),var(--elevation-3)]');
+    expect(front).toContain('dark:shadow-[var(--elevation-3)]');
+    expect(behind).not.toContain('border-default');
+    // the same surface, and one edge each
+    expect(behind.split(' ').filter(c => c.includes('shadow-['))).toEqual(BEHIND_EDGE.split(' '));
+    expect(front.split(' ').filter(c => c.includes('shadow-['))).toEqual(DIALOG_EDGE.split(' '));
+    expect(behind).toContain('bg-[var(--color-surface-elevated)]');
     expect(front).not.toContain('border-subtle');
     expect(BEHIND_EDGE).toContain('--color-border-subtle');
+  });
+
+  it('is centred by auto margins, with the pile\'s room below inside it, so a front taller than the window keeps its top in reach', () => {
+    render(stack([LOOK, DECIDE]));
+    const cell = panel(0).parentElement!;
+    expect(cell).toHaveClass('md:my-auto');
+    expect(cell.style.paddingBottom).toBe(PILE.y + 'px');
+    expect(cell.style.marginBottom).toBe('');
+    expect(cell.parentElement).toHaveClass('overflow-y-auto', 'items-start');
+    expect(cell.parentElement!.className).not.toContain('items-center');
+  });
+
+  it('holds the cell\'s height while the last one leaves, so an overlay scrolled down a tall one doesn\'t jump', () => {
+    const height = jest.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(1400);
+    const { rerender } = render(stack([LOOK]));
+    const cell = panel(0).parentElement!;
+    expect(cell.style.height).toBe('');
+    rerender(stack([]));
+    expect(cell).toBeInTheDocument();
+    expect(cell.style.height).toBe('1400px');
+    rerender(stack([LOOK]));
+    expect(cell.style.height).toBe('');
+    height.mockRestore();
+  });
+
+  it('a new front starts at its top, wherever the last one was scrolled to', () => {
+    const { rerender } = render(stack([LOOK, DECIDE]));
+    const overlay = document.querySelector('[data-dialog-stack]')!;
+    overlay.scrollTop = 500;
+    rerender(stack([{ ...LOOK }, DECIDE]));
+    expect(overlay.scrollTop).toBe(500); // the same front: left where it was
+    rerender(stack([DECIDE, LOOK]));
+    expect(overlay.scrollTop).toBe(0);
+    expect(panel(0)).toHaveFocus();
   });
 
   it('focuses the front on opening and the next one when the front leaves', async () => {
@@ -223,7 +263,7 @@ describe('StatusCardDialogStack', () => {
         expect(s.className).toContain('absolute');
         expect(s).toBeEmptyDOMElement();
       }
-      expect(surface(0).className).toContain('shadow-[var(--elevation-3)]');
+      expect(surface(0).className).toContain(DIALOG_EDGE);
       expect(surface(1).className).toContain(BEHIND_EDGE);
       // the pose is on the panel, which carries its surface
       expect(panel(1).style.transformOrigin).toBe(PILE.origin + ' 0');

@@ -38,9 +38,77 @@ describe('StatusCard', () => {
     fireEvent.click(screen.getByRole('button'));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(screen.getByText('The full question')).toBeInTheDocument();
-    // the card's slot is held (no second copy of the title outside the dialog)
-    expect(screen.getAllByText('Strip or arc')).toHaveLength(1);
+    // one card and one dialog to assistive technology: the copy in the card's place is hidden from it
+    expect(screen.getAllByRole('button')).toEqual([screen.getByRole('button', { name: 'Close' })]);
     fireEvent.keyDown(document, { key: 'Escape' });
+  });
+
+  it('while open, an inert copy of the face marks the card\'s place: out of reach, and nothing framer or focus would take for the card', () => {
+    const face = (open: boolean) => (
+      <StatusCard id="T4" number="T4" kind={{ label: 'Decide' }} title="Strip or arc" caption="From Tuesday" markers={[{ label: 'eng1' }]} accent="error" className="mine"
+        open={open} onOpen={() => {}} actions={<button type="button">Strip</button>}><p>More</p></StatusCard>
+    );
+    const { container, rerender } = render(face(false));
+    const words = container.textContent;
+    expect(container.querySelector('[data-status-card-slot]')).toBeNull();
+    rerender(face(true));
+    const slot = container.firstElementChild!;
+    expect(container.children).toHaveLength(1);
+    expect(slot).toHaveAttribute('data-status-card-slot');
+    expect(slot).toHaveAttribute('inert');
+    expect(slot).toHaveAttribute('aria-hidden', 'true');
+    expect(slot).toHaveClass('mine');
+    expect(slot.textContent).toBe(words);
+    expect(slot.querySelector('span.w-\\[3px\\]')).not.toBeNull();
+    expect(container.querySelector('[data-opens], [role="button"], [tabindex], [data-status-card-actions], [layoutid]')).toBeNull();
+    // closed again: the card itself, not inert
+    rerender(face(false));
+    expect(container.querySelector('[inert]')).toBeNull();
+    expect(container.querySelector('[data-opens]')).not.toBeNull();
+  });
+
+  it('a caption is one muted line between the title and the markers, on the card and not in its dialog; an empty one leaves nothing', () => {
+    const card = (caption?: React.ReactNode) => <StatusCard id="T4" title="Strip or arc" caption={caption} markers={[{ label: 'eng1' }]} />;
+    const { container, rerender } = render(card('From Tuesday'));
+    const line = screen.getByText('From Tuesday');
+    for (const c of ['type-caption', 'truncate', 'text-[var(--color-text-muted)]']) expect(line).toHaveClass(c);
+    expect(line.previousElementSibling).toHaveTextContent('Strip or arc');
+    expect(line.nextElementSibling!.tagName).toBe('UL');
+    rerender(card());
+    const without = container.innerHTML;
+    for (const empty of [null, false, '']) { rerender(card(empty)); expect(container.innerHTML).toBe(without); }
+    rerender(card(0));
+    expect(screen.getByText('0')).toHaveClass('truncate');
+  });
+
+  it('a kind is in spaced capitals unless caps is false, on the card and in its dialog', () => {
+    const both = (caps?: boolean) => (
+      <>
+        <StatusCard id="T4" kind={{ label: 'Decide', tone: 'accent', caps }} title="Strip or arc" />
+        <StatusCardDialog id="T5" kind={{ label: 'Decide', tone: 'accent', caps }} title="Notes" open onClose={() => {}}>text</StatusCardDialog>
+      </>
+    );
+    const { rerender } = render(both());
+    const classes = () => screen.getAllByText('Decide').map(el => el.className);
+    const asItComes = 'font-semibold uppercase tracking-wide text-[var(--color-accent)]';
+    expect(classes()).toEqual([asItComes, asItComes]);
+    rerender(both(true));
+    expect(classes()).toEqual([asItComes, asItComes]);
+    rerender(both(false));
+    expect(classes()).toEqual(['font-semibold text-[var(--color-accent)]', 'font-semibold text-[var(--color-accent)]']);
+  });
+
+  it('the dialog is centred by its own auto margins, so one taller than the window keeps its top in reach', () => {
+    render(<StatusCardDialog id="T5" title="Notes" open onClose={() => {}}>text</StatusCardDialog>);
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveClass('md:my-auto');
+    expect(dialog.parentElement).toHaveClass('overflow-y-auto', 'items-start');
+    expect(dialog.parentElement!.className).not.toContain('items-center');
+  });
+
+  it('the dialog has a line round it in light mode and the shadow alone in dark', () => {
+    render(<StatusCardDialog id="T5" title="Notes" open onClose={() => {}}>text</StatusCardDialog>);
+    expect(screen.getByRole('dialog')).toHaveClass('shadow-[inset_0_0_0_1px_var(--color-border-default),var(--elevation-3)]', 'dark:shadow-[var(--elevation-3)]');
   });
 
   it('the dialog floats on the elevated surface, a step above the cards it grows out of', () => {
@@ -136,7 +204,20 @@ describe('StatusCard', () => {
       expect(screen.getByRole('button', { name: 'Arc' })).toHaveFocus();
     });
 
-    it('the row is gone while open (the placeholder holds the place)', () => {
+    it('fillActions shares the row between the answers below md only; without it the row is as it was', () => {
+      const row = () => document.querySelector('[data-status-card-actions]')!;
+      const card = (fill?: boolean) => <StatusCard id="T4" title="Strip or arc" fillActions={fill} actions={answers(() => {})} />;
+      const { rerender } = render(card());
+      const plain = 'flex flex-wrap items-center gap-2xs px-xs pb-2xs';
+      expect(row().className).toBe(plain);
+      rerender(card(true));
+      const added = row().className.slice(plain.length).trim().split(' ');
+      expect(row().className.startsWith(plain)).toBe(true);
+      // each child takes an even share but never less than its label, and the button fills the span it sits in
+      expect(added).toEqual(['max-md:[&>*]:flex-1', 'max-md:[&>*]:min-w-fit', 'max-md:[&>span>*]:grow']);
+    });
+
+    it('the answers are out of reach while open (only the inert copy of the row is there)', () => {
       const { rerender } = render(<StatusCard id="T4" title="Strip or arc" onOpen={() => {}} actions={answers(() => {})} />);
       rerender(<StatusCard id="T4" title="Strip or arc" open onOpen={() => {}} actions={answers(() => {})} />);
       expect(screen.queryByRole('button', { name: 'Strip' })).toBeNull();

@@ -89,7 +89,7 @@ if (side === 'after') {
   await bench.ctx.close();
   const want = [
     [checks.title === 'levain DS', 'the page title is levain DS'],
-    [checks.sections.length === 29 && checks.toc.length === 29, 'every section has an anchor and a link'],
+    [checks.sections.length === 30 && checks.toc.length === 30, 'every section has an anchor and a link'],
     [checks.toc.every((h, i) => h === '#' + checks.sections[i]), 'the links go to the sections, in order'],
     [Object.values(sideScroll).every(px => px <= 0), 'the page does not scroll sideways, at 390 or 1280'],
     [checks.boardInCatalogue === 0, 'no board copy in the catalogue'],

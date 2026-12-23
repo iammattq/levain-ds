@@ -22,7 +22,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { duration, instant, motion as motionFor, recipe } from '@levain/tokens';
 import { forwardRef, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { contentIn, DIALOG_BODY, DIALOG_PANEL, DialogHead, morphId, useRadius, type StatusCardDialogProps } from './StatusCard';
+import { contentIn, DIALOG_BODY, DIALOG_EDGE, DIALOG_PANEL, DIALOG_SURFACE, DialogHead, morphId, SCROLL_ROOM, useRadius, type StatusCardDialogProps } from './StatusCard';
 import { SheetPanel, SheetScrim, useIsPhone } from './Sheet';
 import { opener, useDialogFocus } from '../utils/useDialogFocus';
 
@@ -59,10 +59,10 @@ export const PILE_ORIGIN = { originX: 0.5, originY: 1 } as const;
 /**
  * A panel behind the front, in light mode, keeps the board's hairline (its light cards' `--rm-edge`: an inset 1 px of
  * --color-border-subtle) under the elevation shadow: white on near-white, the shadow alone barely shows the step. Dark,
- * as on the board, the shadow alone. The front keeps StatusCardDialog's surface exactly.
+ * as on the board, the shadow alone. The front has StatusCardDialog's own surface and its stronger edge (DIALOG_EDGE).
  */
 export const BEHIND_EDGE = 'shadow-[inset_0_0_0_1px_var(--color-border-subtle),var(--elevation-3)] dark:shadow-[var(--elevation-3)]';
-const BEHIND_PANEL = DIALOG_PANEL.replace('shadow-[var(--elevation-3)]', BEHIND_EDGE);
+const BEHIND_PANEL = DIALOG_SURFACE + BEHIND_EDGE;
 
 /**
  * With a cardId, a panel's surface (its background, shadow and corners) is a layer of its own under the content, and
@@ -120,11 +120,15 @@ export function StatusCardDialogStack({ dialogs, onClose, cardId: givenCardId }:
   // the overlay outlives the last dialog while its exit plays
   const [leaving, setLeaving] = useState(false);
   const [wasOpen, setWasOpen] = useState(open);
+  // The cell's height as the last dialog starts to leave, held until it's gone: the dialog is popped out of flow, and an
+  // overlay scrolled to the end of a tall one would jump back as its content shrank, and miss the card.
+  const cell = useRef<HTMLDivElement>(null);
+  const [held, setHeld] = useState<number>();
   // With a cardId: the dialog whose surface holds the card's layoutId. The front when the stack opens (set in this
   // render, so its surface mounts with it); later always the front, handed over in two steps (below).
   // Without a cardId none of this runs: a state change in the stack while the last one leaves changes when it goes.
   const [holder, setHolder] = useState<string | undefined>(open && cardId !== undefined ? frontId : undefined);
-  if (open !== wasOpen) { setWasOpen(open); if (!open) setLeaving(true); else if (cardId !== undefined) setHolder(frontId); }
+  if (open !== wasOpen) { setWasOpen(open); setHeld(open ? undefined : cell.current?.offsetHeight); if (!open) setLeaving(true); else if (cardId !== undefined) setHolder(frontId); }
   const holderPresent = holder !== undefined && dialogs.some(d => d.id === holder);
   // The handover, one layer holding the layoutId at a time, so framer never morphs one surface from another: a holder
   // still in the stack (now behind) gives the layoutId up, and the front takes it in the next commit; a holder that
@@ -156,10 +160,14 @@ export function StatusCardDialogStack({ dialogs, onClose, cardId: givenCardId }:
   // inert) and given back to what had it before the stack opened; Escape closes the front when the stack is on top
   useDialogFocus(open, () => (frontRef.current === undefined ? null : panels.current.get(frontRef.current)), closeFront,
     () => { const c = cardId ?? lastFront.current; return c === undefined ? null : opener(morphId(c)); });
-  // a new front takes focus as it comes forward
+  // a new front takes focus as it comes forward, and starts at its top: focus alone would scroll to where the panel is
+  // drawn now, still in its place in the pile
   useEffect(() => {
     if (frontId === undefined) return;
-    panels.current.get(frontId)?.focus();
+    const front = panels.current.get(frontId);
+    front?.focus({ preventScroll: true });
+    const overlay = front?.closest('[data-dialog-stack]');
+    if (overlay) overlay.scrollTop = 0;
   }, [frontId]);
 
   if (typeof document === 'undefined' || (!open && !leaving)) return null;
@@ -190,13 +198,15 @@ export function StatusCardDialogStack({ dialogs, onClose, cardId: givenCardId }:
     // No dimmed page: the front grows out of its card, and a click outside it closes it. While the last one leaves,
     // the overlay lets clicks through.
     <div
-      className={'fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-sm md:items-center md:p-lg' + (open ? '' : ' pointer-events-none')}
+      className={'fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-sm md:p-lg' + (open ? '' : ' pointer-events-none')}
       onClick={open ? closeFront : undefined}
       data-dialog-stack
     >
       {/* One grid cell holds every panel, and the cell isn't positioned: a front leaving is popped out of flow against the
-          overlay, which doesn't move, so it lifts from where it was while the cell shrinks and re-centres on the next */}
-      <div className="grid w-full" style={{ maxWidth: width, marginBottom: behind * PILE.y }}>
+          overlay, which doesn't move, so it lifts from where it was while the cell shrinks and re-centres on the next.
+          Centred by auto margins, as StatusCardDialog is, so a front taller than the window starts at its top; the pile's
+          room below is padding, which the auto margins leave alone */}
+      <div ref={cell} className="grid w-full md:my-auto" style={{ maxWidth: width, paddingBottom: behind * PILE.y, height: held }}>
         <AnimatePresence mode="popLayout" custom={!open} onExitComplete={() => { setLeaving(false); if (cardId !== undefined && open && !holderPresent) setHolder(undefined); }}>
           {dialogs.map((dialog, d) => (
             <Panel key={dialog.id} dialog={dialog} depth={d} count={dialogs.length} arriving={settled.current} reduce={reduce} onClose={closeFront}
@@ -260,7 +270,7 @@ const Panel = forwardRef<HTMLDivElement, PanelProps>(function Panel({ dialog, de
         tabIndex={front ? -1 : undefined}
         data-stack-depth={depth}
         onClick={front ? (e: MouseEvent) => e.stopPropagation() : undefined}
-        className={'relative w-full outline-none [grid-area:1/1]' + (front ? '' : ' [contain:size]')}
+        className={'relative w-full outline-none [grid-area:1/1] ' + SCROLL_ROOM + (front ? '' : ' [contain:size]')}
       >
         {/* the surface: carries the pile pose with the panel; remounted (its key) only to take or give up the card's
             layoutId, which costs nothing: it has no children */}
@@ -271,7 +281,7 @@ const Panel = forwardRef<HTMLDivElement, PanelProps>(function Panel({ dialog, de
           style={{ borderRadius: radius }}
           aria-hidden
           data-stack-surface={holds ? 'card' : 'own'}
-          className={SURFACE + (front ? 'shadow-[var(--elevation-3)]' : BEHIND_EDGE)}
+          className={SURFACE + (front ? DIALOG_EDGE : BEHIND_EDGE)}
         />
         <motion.div
           initial={{ opacity: 0 }}
@@ -308,7 +318,7 @@ const Panel = forwardRef<HTMLDivElement, PanelProps>(function Panel({ dialog, de
       onClick={front ? (e: MouseEvent) => e.stopPropagation() : undefined}
       // the front sizes the cell; the ones behind fill it without sizing it (contain: size), so they take the front's box,
       // their words hidden, as the board's pile does
-      className={'[grid-area:1/1] ' + (front ? DIALOG_PANEL : '[contain:size] ' + BEHIND_PANEL)}
+      className={'[grid-area:1/1] ' + SCROLL_ROOM + ' ' + (front ? DIALOG_PANEL : '[contain:size] ' + BEHIND_PANEL)}
     >
       <motion.div
         initial={{ opacity: 0 }}

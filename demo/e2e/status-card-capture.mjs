@@ -4,7 +4,7 @@
 //   ringmaster heavy t861 --kind capture --on pc --out <out> sh demo/e2e/stack.sh <out> status-card-capture.mjs
 // Writes hashes.json (a SHA-256 of every frame's pixels as Chromium encoded them, so "looks the same" is a comparison,
 // not an opinion), facts.json (what fills the open card's slot, the dialog's edge, the buttons' widths) and, in Sage
-// only, the pictures PICTURES names. A tree without ?only=card-options skips the frames of the new options.
+// only, the pictures PICTURES names (a name ending in :7 is taken in Cobalt Mono). A tree without ?only=card-options skips the frames of the new options.
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -20,7 +20,7 @@ const browser = await chromium.launch({ executablePath: exe, headless: true });
 const hashes = {}, facts = {}, errors = [];
 
 const VIEWS = { desktop: { width: 1280, height: 900 }, phone: { width: 390, height: 844 } };
-const PICTURES = (process.env.PICTURES ?? 'desktop-decide-open,desktop-pair-open,phone-single-open,desktop-options,phone-options').split(',');
+const PICTURES = (process.env.PICTURES ?? 'desktop-decide-open,desktop-pair-open,phone-single-open,desktop-options,phone-options,desktop-opt-tall-open,desktop-opt-pair-open,desktop-opt-no-caps-open').split(',');
 /** The drag lists, on the catalogue: on the bench their cards share ids with the Column section's, so framer hides one
  *  of each pair and a press can't reach it. */
 const DRAG = '#sortable';
@@ -37,9 +37,44 @@ const OPEN = [
   ['decide', '?only=decide', 'Strip or arc for the progress mark'], ['single', '?only=sheet', 'T50: restart words that fit'],
   ['pair', '?only=sheet', 'The header at 1440, mid-restart'], ['drag', '?catalogue', 'Bench background options and the condenser line fix', DRAG],
 ];
+/** The options' own cards, by their data-demo; opened on a tree that has them. */
+const OPTIONS = ['opt-caps', 'opt-no-caps', 'opt-tall', 'opt-pair'];
+/**
+ * A tall dialog's way in and out (desktop, light, Sage): its box on every frame, so the first and last can be held
+ * against the card's; and, scrolled to the end and back, whether its top is in reach. Closed once from the top and once
+ * from the end.
+ */
+async function morph(page, id) {
+  const watch = () => page.evaluate(() => {
+    window.__boxes = []; const t0 = performance.now();
+    const tick = () => { const d = document.querySelector('[data-stack-surface="card"]') ?? document.querySelector('[role="dialog"]'); if (d) { const b = d.getBoundingClientRect(); window.__boxes.push([performance.now() - t0, b.x, b.y, b.width, b.height].map(Math.round)); } if (performance.now() - t0 < 1500) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  });
+  const card = page.locator(`[data-demo="${id}"]`), out = {};
+  const box = async l => { const b = await l.boundingBox(); return [b.x, b.y, b.width, b.height].map(Math.round); };
+  for (const from of ['top', 'end']) {
+    await card.scrollIntoViewIfNeeded();
+    const at = await box(card);
+    await watch(); await card.locator('[data-opens]').click(); await pause(1700);
+    const opened = await page.evaluate(() => window.__boxes);
+    const overlay = await page.evaluateHandle(() => { let n = document.querySelector('[role="dialog"]'); while (!n.matches('.overflow-y-auto')) n = n.parentElement; return n; });
+    const scroll = await overlay.evaluate(o => { const d = document.querySelector('[role="dialog"]'), start = o.scrollTop, y = () => Math.round(d.getBoundingClientRect().y); o.scrollTop = 1e6; const end = o.scrollTop, bottom = Math.round(innerHeight - d.getBoundingClientRect().bottom); o.scrollTop = 0; return { onOpening: start, end, roomBelowAtEnd: bottom, topAtStart: y() }; });
+    if (from === 'end') await overlay.evaluate(o => { o.scrollTop = 1e6; });
+    await watch(); await page.keyboard.press('Escape'); await pause(1700);
+    const closed = await page.evaluate(() => window.__boxes);
+    out[from] = { card: at, scroll, opening: [opened[0], opened[1], opened.at(-1)], closing: [...closed.slice(0, 4), closed.at(-2), closed.at(-1)], cardAfter: await box(card) };
+  }
+  // the stack: Next from the end of the tall front brings the short one to the middle, and Back the tall one to its top
+  if (id === 'opt-pair') {
+    await card.locator('[data-opens]').click(); await pause(900);
+    for (const step of ['Next', 'Back']) { await page.getByRole('dialog').getByRole('button', { name: step }).click(); await pause(1200); out[step] = await box(page.getByRole('dialog')); }
+    await page.keyboard.press('Escape'); await pause(900);
+  }
+  return out;
+}
 const keep = (name, mode, theme, buf) => {
   hashes[`${name}-${mode}-${theme}`] = createHash('sha256').update(buf).digest('hex').slice(0, 16);
-  if (theme === 0 && PICTURES.includes(name)) fs.writeFileSync(`${out}/${name}-${mode}.png`, buf);
+  if (PICTURES.includes(theme === 0 ? name : `${name}:${theme}`)) fs.writeFileSync(`${out}/${name}-${mode}${theme ? '-' + theme : ''}.png`, buf);
 };
 
 try {
@@ -53,6 +88,8 @@ try {
       at = q;
       await page.goto(`${base}${q}&theme=${theme}&mode=${mode}`, { waitUntil: 'networkidle' });
       await page.evaluate(() => document.fonts.ready);
+      // the catalogue's other sections and its link list grow between trees and move this one: only its own is compared
+      if (q === '?catalogue') await page.addStyleTag({ content: `nav, [data-catalogue-section]:not(${DRAG}) { display: none !important }` });
       await pause(500);
     };
     for (const [name, q, sel] of REST) {
@@ -60,6 +97,8 @@ try {
       const el = page.locator(sel).first();
       // a tree from before the options: ?only= falls through to the bench, without the section
       if (name === 'options' && !(await el.count())) continue;
+      // where it sits on the page: a part of a pixel's difference alone can change a glyph's edge
+      facts[`${view}-${name}-top-${mode}-${theme}`] = await el.evaluate(e => +(e.getBoundingClientRect().top + scrollY).toFixed(3));
       keep(`${view}-${name}`, mode, theme, await el.screenshot({ animations: 'disabled' }));
       if (name === 'options') facts[`${view}-options-${mode}-${theme}`] = await page.evaluate(() => [...document.querySelectorAll('[data-demo^="fill-"]')].map(card => {
         const row = card.querySelector('[data-status-card-actions]'), r = row.getBoundingClientRect(), cs = getComputedStyle(row);
@@ -83,12 +122,32 @@ try {
       keep(`${view}-${name}-open`, mode, theme, await shot.screenshot({ animations: 'disabled' }));
       facts[`${view}-${name}-open-${mode}-${theme}`] = {
         slot: { heightBefore: before, heightOpen: await slot.evaluate(el => el.getBoundingClientRect().height), words: await slot.evaluate(el => el.textContent.slice(0, 80)) },
+        dialog: await page.getByRole('dialog', { name: words }).boundingBox(),
         dialogEdge: await page.evaluate(words => { const d = [...document.querySelectorAll('[role="dialog"]')].find(x => x.getAttribute('aria-label') === words); return getComputedStyle(d.querySelector(':scope > [data-stack-surface]') ?? d).boxShadow; }, words),
       };
     }
+    await go('?only=card-options', true);
+    if (await page.locator('[data-demo="card-options"]').count()) {
+      for (const id of OPTIONS) {
+        await go('?only=card-options', true);
+        await page.locator(`[data-demo="${id}"] [data-opens]`).click();
+        await page.mouse.move(1, 1);
+        await pause(1200);
+        keep(`${view}-${id}-open`, mode, theme, await page.screenshot({ animations: 'disabled' }));
+      }
+    }
     await page.close();
   };
-  await Promise.all([0, 1, 2, 3].map(async () => { while (passes.length) await pass(passes.shift()); })); // four at once
+  const traces = async () => {
+    const page = await browser.newPage({ viewport: VIEWS.desktop });
+    page.on('pageerror', e => errors.push(`traces: ${e.message}`));
+    await page.goto(`${base}?only=card-options&theme=0&mode=light`, { waitUntil: 'networkidle' });
+    await pause(500);
+    if (await page.locator('[data-demo="card-options"]').count()) for (const id of ['opt-caps', 'opt-tall', 'opt-pair']) facts[`morph-${id}`] = await morph(page, id);
+    await page.close();
+  };
+  // five pages at once
+  await Promise.all([traces(), ...[0, 1, 2, 3].map(async () => { while (passes.length) await pass(passes.shift()); })]);
 } finally {
   await browser.close();
 }

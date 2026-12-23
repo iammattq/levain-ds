@@ -87,7 +87,9 @@ try {
     const ctx = await browser.newContext({ viewport: { width: 1000, height: 760 }, deviceScaleFactor: 1, recordVideo: { dir: `${out}/video-${name}`, size: { width: 1000, height: 760 } } });
     const page = await ctx.newPage();
     page.on('pageerror', e => errors.push(e.message));
-    await page.goto(`${base}?bench=1&theme=${theme}&mode=${mode}&stackCard=${kind === 'card' ? 1 : 0}`, { waitUntil: 'networkidle' });
+    // the single dialog's card is taken from the catalogue: on the bench it shares its id with the Column section's card,
+    // so framer hides one of the two and a press can't reach it
+    await page.goto(`${base}?${kind === 'single' ? 'catalogue' : 'bench=1'}&theme=${theme}&mode=${mode}&stackCard=${kind === 'card' ? 1 : 0}`, { waitUntil: 'networkidle' });
     // the sync square: black, flipped black/white by every click or key, in the same frame the app sees it; strip()
     // finds the flips in the video, one per action, so every strip's 0 ms is its click
     await page.evaluate(() => {
@@ -101,8 +103,9 @@ try {
     await pause(300);
     const rows = [];
     if (kind === 'single') {
-      const one = page.locator('[data-list="todo"]').getByText('Drag and drop on the board').first();
-      await one.scrollIntoViewIfNeeded(); await pause(900);
+      const one = page.locator('#sortable [data-list="todo"]').getByText('Drag and drop on the board').first();
+      // near the top, clear of the dialog in the middle, so the strip shows what fills the card's place
+      await one.evaluate(el => { el.scrollIntoView({ block: 'start', behavior: 'instant' }); scrollBy({ top: -160, behavior: 'instant' }); }); await pause(900);
       rows.push(await act(page, 'open', () => one.click(), 1100));
       rows.push(await act(page, 'close (Escape)', () => page.keyboard.press('Escape')));
     } else {

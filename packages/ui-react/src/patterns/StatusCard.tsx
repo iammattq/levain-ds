@@ -8,7 +8,7 @@
  *
  * Opening follows morph-not-swap (assembly.json): <StatusCardDialog> shares the card's layoutId, so the card itself
  * grows into the dialog on recipe.morph and collapses back on recipe.collapse; nothing fades in over a dimmed page.
- * While open, the card's slot keeps its size so the list doesn't jump. The dialog's content fades in once the shape
+ * While open, an inert copy of the card's face holds its slot, so the list neither jumps nor shows a hole. The dialog's content fades in once the shape
  * has room (recipe.contentIn) and leaves ahead of it (recipe.contentOut).
  *
  * Below `md` the dialog is a bottom sheet instead (Sheet.tsx): it rises from the bottom edge over a scrim and the card
@@ -39,14 +39,16 @@ export interface StatusCardProps {
   id: string;
   /** The card's number, shown first ("T4"). */
   number?: ReactNode;
-  /** Its kind, as a small tinted label ("Decide"). */
-  kind?: { label: ReactNode; tone?: StatusTone };
+  /** Its kind, as a small tinted label ("Decide"), in spaced capitals; `caps: false` sets it as written. */
+  kind?: { label: ReactNode; tone?: StatusTone; caps?: boolean };
   title: ReactNode;
+  /** One muted line under the title, cut with an ellipsis where it runs out of room. On the card only: its dialog doesn't repeat it. */
+  caption?: ReactNode;
   /** Status markers, in reading order. */
   markers?: StatusMarker[];
   /** A thin bar of colour down the leading edge for a state that needs attention. */
   accent?: StatusTone;
-  /** True while its dialog is open: the card's place is held, and the card itself is in the dialog. */
+  /** True while its dialog is open: the card itself is in the dialog, and an inert copy of its face marks its place. */
   open?: boolean;
   onOpen?: () => void;
   /** Extra content under the markers, inside the card's open target (a press on it opens the card). */
@@ -54,9 +56,14 @@ export interface StatusCardProps {
   /**
    * Buttons on the card's face (a decision's answers), in a row under the markers and `children`, outside the open
    * target: a press, a key or a pointerdown in the row never opens the card nor starts a drag from a SortableGroup.
-   * The consumer passes its own Buttons; the row only places them. Gone while open, with the rest of the card.
+   * The consumer passes its own Buttons; the row only places them. Out of reach while open, with the rest of the card.
    */
   actions?: ReactNode;
+  /**
+   * Below `md`, the actions share the row's full width evenly. A label too long for its share takes the room it needs,
+   * and the row wraps when they don't all fit, so no label is cut. From `md` up they keep their own widths.
+   */
+  fillActions?: boolean;
   className?: string;
 }
 
@@ -114,40 +121,61 @@ export function StatusMarkers({ markers }: { markers: StatusMarker[] }) {
   );
 }
 
-export function Face({ number, kind, title, markers }: Pick<StatusCardProps, 'number' | 'kind' | 'title' | 'markers'>) {
+const isEmpty = (node: ReactNode) => node == null || typeof node === 'boolean' || node === '';
+
+export function Face({ number, kind, title, caption, markers }: Pick<StatusCardProps, 'number' | 'kind' | 'title' | 'caption' | 'markers'>) {
   return (
     <>
       {(number !== undefined || kind) && (
         <p className="type-caption flex items-center gap-2xs">
           {number !== undefined && <span className="text-[var(--color-text-faint,var(--color-text-muted))] tabular-nums">{number}</span>}
-          {kind && <span className={'font-semibold uppercase tracking-wide ' + TONE[kind.tone ?? 'default']}>{kind.label}</span>}
+          {kind && <span className={'font-semibold ' + (kind.caps === false ? '' : 'uppercase tracking-wide ') + TONE[kind.tone ?? 'default']}>{kind.label}</span>}
         </p>
       )}
       <p className="type-body-sm text-[var(--color-text-default)]">{title}</p>
+      {!isEmpty(caption) && <div className="type-caption truncate text-[var(--color-text-muted)]">{caption}</div>}
       {markers && markers.length > 0 && <StatusMarkers markers={markers} />}
     </>
   );
 }
 
-export function StatusCard({ id, number, kind, title, markers, accent, open = false, onOpen, children, actions, className = '' }: StatusCardProps) {
+const CARD = 'relative overflow-hidden bg-[var(--color-surface-card)] text-left ';
+const CARD_FACE = 'flex flex-col gap-3xs px-xs py-2xs outline-none ';
+const CARD_ACTIONS = 'flex flex-wrap items-center gap-2xs px-xs pb-2xs';
+/** The row's children share it; a Button sits in an inline-flex span of its own, so it grows inside its share too. */
+const FILL = ' max-md:[&>*]:flex-1 max-md:[&>*]:min-w-fit max-md:[&>span>*]:grow';
+
+/** Out of reach for a press, focus and assistive technology (set on the node: React 18 has no boolean `inert` prop). */
+const setInert = (el: HTMLElement | null) => { el?.toggleAttribute('inert', true); };
+
+export function StatusCard({ id, number, kind, title, caption, markers, accent, open = false, onOpen, children, actions, fillActions = false, className = '' }: StatusCardProps) {
   const reduce = useReducedMotion();
   const radius = useRadius();
   const phone = useIsPhone();
-  const slot = useRef<HTMLDivElement>(null);
-  const [height, setHeight] = useState<number>();
-  useLayoutEffect(() => { if (!open && slot.current) setHeight(slot.current.offsetHeight); });
   // on a phone the dialog rises from the bottom as a sheet, so the card stays where it is
-  if (open && !phone) return <div style={{ height }} aria-hidden className={className} />;
+  const bar = accent && <span aria-hidden className={'absolute inset-y-0 left-0 w-[3px] ' + BAR[accent]} />;
+  const face = <><Face number={number} kind={kind} title={title} caption={caption} markers={markers} />{children}</>;
+  const hasActions = actions != null && actions !== false;
+  const actionsClass = CARD_ACTIONS + (fillActions ? FILL : '');
+  // Its place while the dialog has the card: a plain copy, never a second element with the card's layoutId (framer hides
+  // all but one of those) nor its open target (focus would come back to the copy). The same words in the same classes, so
+  // the same size: nothing to measure.
+  if (open && !phone) return (
+    <div ref={setInert} aria-hidden data-status-card-slot style={{ borderRadius: radius }} className={CARD + className}>
+      {bar}
+      <div className={CARD_FACE}>{face}</div>
+      {hasActions && <div className={actionsClass}>{actions}</div>}
+    </div>
+  );
   return (
     <motion.div
-      ref={slot}
       layoutId={morphId(id)}
       transition={motionFor('collapse', reduce)}
       style={{ borderRadius: radius }}
       // the focus ring is the card's (its whole rounded edge), drawn while the open target has keyboard focus
-      className={'relative overflow-hidden bg-[var(--color-surface-card)] text-left ' + FOCUS_RING + ' ' + className}
+      className={CARD + FOCUS_RING + ' ' + className}
     >
-      {accent && <span aria-hidden className={'absolute inset-y-0 left-0 w-[3px] ' + BAR[accent]} />}
+      {bar}
       <div
         role={onOpen ? 'button' : undefined}
         tabIndex={onOpen ? 0 : undefined}
@@ -155,16 +183,15 @@ export function StatusCard({ id, number, kind, title, markers, accent, open = fa
         onClick={onOpen}
         // Enter or Space opens it, as a button; stopped here so a SortableGroup around the card doesn't pick it up too
         onKeyDown={onOpen ? e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); onOpen(); } } : undefined}
-        className={'flex flex-col gap-3xs px-xs py-2xs outline-none ' + (onOpen ? 'cursor-pointer' : '')}
+        className={CARD_FACE + (onOpen ? 'cursor-pointer' : '')}
       >
-        <Face number={number} kind={kind} title={title} markers={markers} />
-        {children}
+        {face}
       </div>
-      {actions != null && actions !== false && (
+      {hasActions && (
         // the row's own presses: never the card's open, never a drag's start (SortableGroup listens on the item for
         // pointerdown, touchstart and Space), never a click on a consumer's wrapper; other keys pass
         <div data-status-card-actions onClick={stop} onKeyDown={stopPress} onPointerDown={stop} onTouchStart={stop}
-          className="flex flex-wrap items-center gap-2xs px-xs pb-2xs">
+          className={actionsClass}>
           {actions}
         </div>
       )}
@@ -172,9 +199,14 @@ export function StatusCard({ id, number, kind, title, markers, accent, open = fa
   );
 }
 
-// Shared with StatusCardDialogStack: the panel's surface, its body, the content's entrance and the head.
-/** Floating, so the elevated surface (one step above the cards it grew out of) with the floating shadow. */
-export const DIALOG_PANEL = 'w-full overflow-hidden bg-[var(--color-surface-elevated)] shadow-[var(--elevation-3)] outline-none';
+// Shared with StatusCardDialogStack: the panel's surface and edge, its body, the content's entrance and the head.
+/** The elevated surface: one step above the cards it grew out of. */
+export const DIALOG_SURFACE = 'w-full overflow-hidden bg-[var(--color-surface-elevated)] outline-none ';
+/** Floating, so the floating shadow; in light mode over a 1 px line, since white on near-white barely shows with the shadow alone. */
+export const DIALOG_EDGE = 'shadow-[inset_0_0_0_1px_var(--color-border-default),var(--elevation-3)] dark:shadow-[var(--elevation-3)]';
+export const DIALOG_PANEL = DIALOG_SURFACE + DIALOG_EDGE;
+/** Focus moving into a dialog taller than the window scrolls to its top edge; this keeps the overlay's room (p-lg) above it. */
+export const SCROLL_ROOM = 'md:scroll-my-lg';
 export const DIALOG_BODY = 'flex flex-col gap-sm p-md';
 /** The content fading in once the shape has room: after the old content's exit. */
 export const contentIn = (reduce: boolean | null | undefined) => ({ ...motionFor('contentIn', reduce), delay: reduce ? 0 : duration.contentOut / 1000 });
@@ -226,7 +258,9 @@ export function StatusCardDialog({ id, open, onClose, number, kind, title, marke
     <AnimatePresence>
       {open && (
         // No dimmed page: the card grows into the dialog, and a click outside it closes it.
-        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-sm md:items-center md:p-lg" onClick={onClose}>
+        // Centred by the panel's auto margins, not items-center: one taller than the window then starts at its top, in
+        // reach of the scroll, where centring would push its head above it.
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-sm md:p-lg" onClick={onClose}>
           <motion.div
             ref={panel}
             layoutId={morphId(id)}
@@ -237,7 +271,7 @@ export function StatusCardDialog({ id, open, onClose, number, kind, title, marke
             aria-label={typeof title === 'string' ? title : undefined}
             tabIndex={-1}
             onClick={e => e.stopPropagation()}
-            className={'relative ' + DIALOG_PANEL}
+            className={'relative md:my-auto ' + SCROLL_ROOM + ' ' + DIALOG_PANEL}
           >
             <motion.div
               initial={{ opacity: 0 }}
