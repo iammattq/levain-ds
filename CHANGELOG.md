@@ -5,6 +5,30 @@ carry the same version. Newest first.
 
 ## Unreleased
 
+## v0.18.0 (2026-12-22)
+
+Added
+- Prose: type styles for formatted text such as rendered Markdown (headings, lists, quotes, tables, code, links), in two
+  sizes, `md` (default) and `sm`. `not-prose` on an element inside leaves it and everything in it alone. Without React,
+  the classes are `type-prose` and `type-prose type-prose-sm`. The app wraps a wide table in its own scrolling box.
+- Column `density="compact"`: 8 px between cards, and the title in line with a StatusCard's words.
+- Tabs `variant="text"`: words alone, the selected one underlined. The default is unchanged.
+- Tabs icon-only tabs: `{ value, icon, label, iconOnly: true }` (`IconTabItem`). The label is the accessible name and the
+  tooltip, on hover and on keyboard focus.
+- Popover and Menu `anchor`: open beside a point, an element or a Range, with no trigger (`PopoverAnchorProps`,
+  `MenuAnchorProps`). `returnFocus` says where focus goes on close.
+- Button `variant="subtle"`: a thin neutral edge and no shadow.
+- `--color-highlight`: the theme's primary at 16 %, behind default or muted text.
+
+Changed
+- `.type-caption` and `.type-caption-compact` are in `@layer components`, so a utility on the same element wins. So does
+  an app's own CSS outside a layer.
+- Caption-sized error text under inputs is `--color-error-fg`; it showed in muted grey.
+- A `ring-*` class passed to a Button with a shadow now shows; the shadow used to hide it.
+
+Fixed
+- Button's focus ring shows on the variants with a shadow, at rest and hovered.
+
 ## v0.17.0 (2026-12-22)
 
 Added
