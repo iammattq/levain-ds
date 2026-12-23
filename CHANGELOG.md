@@ -5,6 +5,36 @@ carry the same version. Newest first.
 
 ## Unreleased
 
+## v0.19.0 (2026-12-22)
+
+Added
+- Transcript, with TranscriptMessage and TranscriptItem: a conversation as plain text, each message under a line saying
+  who said it and when, its body set in Prose, with cards or options between them. A screen reader says a new message
+  once, with the words it arrives with, and not again after its first second as a reply streams in.
+- Outline: a nav of jumps through a long page or conversation, the current one marked with `aria-current` and a bar.
+  Cards or links can sit under an item. It marks what it is told and watches no scrolling.
+- SelectionBar: a toolbar of actions for selected text on a touch screen, in the reply box's place. It takes no focus on
+  opening or on a press, and a press keeps the selection.
+- SidePanel: a panel at the side of the page. From 1024 px an aside that pushes its neighbour (which needs `min-w-0`);
+  below that a modal dialog, 20rem at the right edge, or full screen under 768 px. Crossing 1024 px while open remounts
+  its contents, so hold a draft in your own state.
+- StatusCard `caption`: one truncated line under the title, on the card only.
+- StatusCard `fillActions`: on a phone the action buttons share the row's width.
+- StatusCard and StatusCardDialog `kind.caps`: `false` shows the kind as written, without capitals or letter spacing. The
+  default is unchanged.
+
+Changed
+- While a StatusCard's dialog is open on desktop, an inert copy of its face fills its slot, which stays at least as tall
+  as the card was. Its `children` and `actions` mount a second time while it is open, so a test's `getByText` can find
+  two matches.
+- StatusCardDialog and StatusCardDialogStack have a 1 px `--color-border-default` edge in light mode on desktop. The phone
+  sheet is unchanged.
+- The overlays of StatusCardDialog and StatusCardDialogStack have `overscroll-contain`, so the wheel at the end of a tall
+  dialog no longer scrolls the page behind.
+
+Fixed
+- A StatusCardDialog or stack taller than a desktop window opens at its top, and all of it can be scrolled to.
+
 ## v0.18.0 (2026-12-22)
 
 Added

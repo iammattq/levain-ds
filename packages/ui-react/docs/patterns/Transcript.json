@@ -1,6 +1,6 @@
 {
   "name": "Transcript",
-  "description": "A conversation as plain text, each message under a line saying who said it and when, its body set in Prose. A log: a screen reader says a new message once, and not again as a reply streams in.",
+  "description": "A conversation as plain text, each message under a line saying who said it and when, its body set in Prose. A log: a screen reader says a new message once, and not again after its first second, as a reply streams in.",
   "category": "patterns",
   "usage": [
     "Put a TranscriptMessage per message in <Transcript label>, in order. Anything else can sit between them: a card, options to pick from, a button that unfolds older messages. The same gap goes round each. Wrap one that changes later in <TranscriptItem>: it is announced as it is added, and what it gains after that (a chosen mark, a new row) isn't. Add it with its content in it: one that waits empty for more than a second has gone quiet before there is anything to say. Without the wrapper, each element it gains is read out",
@@ -29,6 +29,8 @@
     "The messages there at first aren't announced. A new one is, once, politely",
     "aria-relevant=\"additions\": words added to a paragraph and a ticking time aren't announced. A second after a message arrives it takes aria-live=\"off\", so the paragraphs a reply gains later aren't either. A TranscriptItem does the same. An element added within that second (a paragraph, a list item, a link) is announced by itself",
     "So a streaming reply is announced with the words it arrived with, not its whole text: the reader goes to the message for the rest. To have all of it announced, add the message once it is complete",
+    "To say when a streamed reply is done, keep an empty <p role=\"status\" className=\"sr-only\"> outside the transcript, in the page from the start, and put \"Baker has replied\" in it at the end. Empty it when the next reply starts",
+    "These announcements follow NVDA's rules for a log. They haven't been heard in a real screen reader",
     "A part of a message with a live role of its own, such as Notice, is still announced when it changes",
     "Each message has tabIndex={-1}: it isn't a Tab stop, but a jump can move focus to it. After a jump by keyboard it shows a 2px ring in the text's colour; after a click the browser shows none"
   ],
