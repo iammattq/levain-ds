@@ -1,7 +1,7 @@
 // levain DS's demo. The default page is the catalogue (catalogue.tsx, T67); ?bench=1 is the test bench, the page as it
 // was (motion, density and drag, the board copies beside levain's pieces). Every timing here comes from @levain/tokens.
 // ?show=buttons,tabs lists only those catalogue sections. ?density=condensed starts condensed; ?mode=light starts light; ?theme=7 starts on Cobalt Mono.
-// ?only=progress, ?only=decide, ?only=time, ?only=count, ?only=command, ?only=sheet, ?only=bottom-sheet, ?only=drawer, ?only=fab, ?only=timeline, ?only=cardstack, ?only=compare, ?only=slider, ?only=viewer, ?only=strip, ?only=column, ?only=colours, ?only=picker, ?only=popover, ?only=tooltip, ?only=menu, ?only=skeleton, ?only=empty, ?only=notice or ?only=forms shows only that section (for captures).
+// ?only=progress, ?only=decide, ?only=time, ?only=count, ?only=command, ?only=sheet, ?only=bottom-sheet, ?only=drawer, ?only=fab, ?only=timeline, ?only=cardstack, ?only=compare, ?only=slider, ?only=viewer, ?only=strip, ?only=column, ?only=colours, ?only=picker, ?only=popover, ?only=tooltip, ?only=menu, ?only=skeleton, ?only=empty, ?only=notice, ?only=prose or ?only=forms shows only that section (for captures).
 import '@fontsource/open-sans/400.css';
 import '@fontsource/open-sans/600.css';
 import '@fontsource/oswald/400.css';
@@ -29,6 +29,7 @@ import { MenuDemo as LevainMenuDemo } from './menu';
 import { SkeletonDemo } from './skeleton';
 import { EmptyStateDemo } from './emptyState';
 import { NoticeDemo } from './notice';
+import { ProseDemo } from './prose';
 import { SheetDemo } from './sheet';
 import { CardStackDemo } from './cardStack';
 import { TimelineDemo } from './timeline';
@@ -275,7 +276,7 @@ function Bench() {
         </div>
         <SegmentedControl id="density" size="sm" value={density} onChange={setDensity} options={[{ label: 'Comfortable', value: 'comfortable' }, { label: 'Condensed', value: 'condensed' }]} />
       </header>
-      {q.get('only') === 'progress' ? <ProgressDemo Section={BenchSection} /> : q.get('only') === 'decide' ? <DecideDemo Section={BenchSection} /> : q.get('only') === 'time' ? <RelativeTimeDemo Section={BenchSection} /> : q.get('only') === 'count' ? <CountDemo Section={BenchSection} /> : q.get('only') === 'command' ? <CommandDemo Section={BenchSection} /> : q.get('only') === 'sheet' ? <SheetDemo Section={BenchSection} /> : q.get('only') === 'bottom-sheet' ? <BottomSheetDemo Section={BenchSection} /> : q.get('only') === 'drawer' ? <DrawerDemo Section={BenchSection} /> : q.get('only') === 'fab' ? <FabMenuDemo Section={BenchSection} /> : q.get('only') === 'timeline' ? <TimelineDemo Section={BenchSection} /> : q.get('only') === 'cardstack' ? <CardStackDemo Section={BenchSection} /> : q.get('only') === 'compare' ? <ImageCompareDemo Section={BenchSection} /> : q.get('only') === 'slider' ? <ImageCompareSliderDemo Section={BenchSection} /> : q.get('only') === 'viewer' ? <ViewerDemo Section={BenchSection} /> : q.get('only') === 'strip' ? <StripDemo Section={BenchSection} /> : q.get('only') === 'column' ? <ColumnDemo Section={BenchSection} /> : q.get('only') === 'colours' ? <ColoursDemo Section={BenchSection} /> : q.get('only') === 'picker' ? <PickerDemo Section={BenchSection} /> : q.get('only') === 'popover' ? <PopoverDemo Section={BenchSection} /> : q.get('only') === 'tooltip' ? <TooltipDemo Section={BenchSection} /> : q.get('only') === 'menu' ? <LevainMenuDemo Section={BenchSection} /> : q.get('only') === 'skeleton' ? <SkeletonDemo Section={BenchSection} /> : q.get('only') === 'empty' ? <EmptyStateDemo Section={BenchSection} /> : q.get('only') === 'notice' ? <NoticeDemo Section={BenchSection} /> : q.get('only') === 'forms' ? <FormsDemo Section={BenchSection} /> : <>
+      {q.get('only') === 'progress' ? <ProgressDemo Section={BenchSection} /> : q.get('only') === 'decide' ? <DecideDemo Section={BenchSection} /> : q.get('only') === 'time' ? <RelativeTimeDemo Section={BenchSection} /> : q.get('only') === 'count' ? <CountDemo Section={BenchSection} /> : q.get('only') === 'command' ? <CommandDemo Section={BenchSection} /> : q.get('only') === 'sheet' ? <SheetDemo Section={BenchSection} /> : q.get('only') === 'bottom-sheet' ? <BottomSheetDemo Section={BenchSection} /> : q.get('only') === 'drawer' ? <DrawerDemo Section={BenchSection} /> : q.get('only') === 'fab' ? <FabMenuDemo Section={BenchSection} /> : q.get('only') === 'timeline' ? <TimelineDemo Section={BenchSection} /> : q.get('only') === 'cardstack' ? <CardStackDemo Section={BenchSection} /> : q.get('only') === 'compare' ? <ImageCompareDemo Section={BenchSection} /> : q.get('only') === 'slider' ? <ImageCompareSliderDemo Section={BenchSection} /> : q.get('only') === 'viewer' ? <ViewerDemo Section={BenchSection} /> : q.get('only') === 'strip' ? <StripDemo Section={BenchSection} /> : q.get('only') === 'column' ? <ColumnDemo Section={BenchSection} /> : q.get('only') === 'colours' ? <ColoursDemo Section={BenchSection} /> : q.get('only') === 'picker' ? <PickerDemo Section={BenchSection} /> : q.get('only') === 'popover' ? <PopoverDemo Section={BenchSection} /> : q.get('only') === 'tooltip' ? <TooltipDemo Section={BenchSection} /> : q.get('only') === 'menu' ? <LevainMenuDemo Section={BenchSection} /> : q.get('only') === 'skeleton' ? <SkeletonDemo Section={BenchSection} /> : q.get('only') === 'empty' ? <EmptyStateDemo Section={BenchSection} /> : q.get('only') === 'notice' ? <NoticeDemo Section={BenchSection} /> : q.get('only') === 'prose' ? <ProseDemo Section={BenchSection} /> : q.get('only') === 'forms' ? <FormsDemo Section={BenchSection} /> : <>
       <DragDemo />
       <DecideDemo Section={BenchSection} />
       <StackDemo />
@@ -301,6 +302,7 @@ function Bench() {
       <ImageCompareSliderDemo Section={BenchSection} />
       <ViewerDemo Section={BenchSection} />
       <ColoursDemo Section={BenchSection} />
+      <ProseDemo Section={BenchSection} />
       <div className="grid grid-cols-1 gap-xl md:grid-cols-2">
         <MenuDemo />
         <WindowDemo />
@@ -316,6 +318,7 @@ function Bench() {
 const DEMOS: Record<string, (S: SectionComponent) => ReactNode> = {
   colour: S => <ColourSpecimen Section={S} />,
   type: S => <TypeSpecimen Section={S} />,
+  prose: S => <ProseDemo Section={S} />,
   motion: S => (
     <S title="" note="">
       <p className="type-caption text-[var(--color-text-muted)]">Stagger {stagger} ms; morph {recipe.morph.duration * 1000} ms.</p>

@@ -15,6 +15,7 @@ export const GROUPS: { name: string; sections: Entry[] }[] = [
   { name: 'Foundations', sections: [
     { id: 'colour', title: 'Colour', note: 'The roles every theme defines: surfaces, text, borders, the accent and four tones. Switch the theme or mode above and they all change.' },
     { id: 'type', title: 'Type', note: 'The type scale as classes, from display to caption, and code.' },
+    { id: 'prose', title: 'Formatted text', note: 'Prose styles the headings, lists, quotes, tables and code an app renders: one size for reading, one for a chat message.' },
     { id: 'motion', title: 'Motion', note: 'Every timing comes from @levain/tokens; under Reduce Motion each one becomes a plain change.' },
   ] },
   { name: 'Inputs', sections: [
