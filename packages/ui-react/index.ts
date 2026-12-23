@@ -291,5 +291,7 @@ export { ColumnStrip, useColumnStrip, snapIndex, edgeSide, COLUMN_STRIP_EDGE, CO
 export type { ColumnStripProps, ColumnStripDrag, StripColumn } from './src/patterns/ColumnStrip';
 export { Column } from './src/patterns/Column';
 export type { ColumnProps } from './src/patterns/Column';
+export { Transcript, TranscriptItem, TranscriptMessage } from './src/patterns/Transcript';
+export type { TranscriptProps, TranscriptItemProps, TranscriptMessageProps } from './src/patterns/Transcript';
 export { ImageCompare } from './src/patterns/ImageCompare';
 export type { ImageCompareProps, ImageCompareImage, ImageCompareZoom } from './src/patterns/ImageCompare';

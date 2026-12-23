@@ -1,0 +1,102 @@
+{
+  "name": "Transcript",
+  "description": "A conversation as plain text, each message under a line saying who said it and when, its body set in Prose. A log: a screen reader says a new message once, and not again as a reply streams in.",
+  "category": "patterns",
+  "usage": [
+    "Put a TranscriptMessage per message in <Transcript label>, in order. Anything else can sit between them: a card, options to pick from, a button that unfolds older messages. The same gap goes round each. Wrap one that changes later in <TranscriptItem>: it is announced as it is added, and what it gains after that (a chosen mark, a new row) isn't. Add it with its content in it: one that waits empty for more than a second has gone quiet before there is anything to say. Without the wrapper, each element it gains is read out",
+    "A message's children are elements, set in <Prose size=\"sm\">: the app turns its Markdown into them, and wraps a wide table as Prose's doc shows. Clean untrusted HTML before it gets here. Each block is a direct child of the message (a fragment is fine): a wrapper round each one, to animate it say, breaks the spacing at headings and at the ends",
+    "Put a levain component in a message inside an element marked not-prose (<div className=\"not-prose\"><StatusCard .../></div>), and it looks as it does outside. Without that, Prose styles the plain elements in it. A Prose inside a not-prose part doesn't style its elements, so keep a card that renders its own Markdown between messages, not in one",
+    "`speaker` and `time` take any node: time={<><RelativeTime at={at} /> ago</>}. Without a time there is no dot",
+    "The app owns the scrolling. Put the transcript in your own scroller, give that tabIndex={0}, a role and a name, and at least --space-2xs of padding on every side: a scroller cuts off a focus ring that crosses its edge, and a message's reaches 6px out. Follow a growing reply only while the reader is at the end",
+    "To jump to a message: const m = document.getElementById(id); m.scrollIntoView({ block: 'start' }); m.focus({ preventScroll: true }). Ids are the page's, so keep them unique",
+    "Add a streaming reply once it has its first sentence: what it holds as it arrives is what is said, one word if that is all there is, and an empty one says only the speaker. Keep its key and id while it grows, or it counts as new. A caret goes inside the last block; beside it, it adds a gap",
+    "A task list shows a disc beside its checkbox: list-none on the ul removes the disc",
+    "Give the transcript a key per conversation (key={chatId}), and render it once the chat's history has loaded: messages added to an empty transcript are all read out. Put older messages that load or unfold inside <div aria-live=\"off\">, in the page before they do, for the same reason. The button that unfolds them goes as they come, so move focus to the first of them, or it is lost"
+  ],
+  "examples": [
+    "// a chat, its last reply still streaming in\n<div ref={scroller} tabIndex={0} role=\"region\" aria-label=\"Chat, scrolls\" className=\"min-h-0 overflow-y-auto px-md py-2xs\">\n  <Transcript key={chat.id} label=\"Chat about the levain\">\n    {chat.messages.map(m => (\n      <TranscriptMessage key={m.id} id={m.id} speaker={m.mine ? 'You' : 'Baker'} own={m.mine} time={<><RelativeTime at={m.at} /> ago</>}>\n        {renderMarkdown(m.text)}\n      </TranscriptMessage>\n    ))}\n  </Transcript>\n</div>",
+    "// a levain component in a message, and one between messages\n<Transcript label=\"Chat about the levain\">\n  <TranscriptMessage id=\"m4\" speaker=\"Baker\">\n    <p>It is due before the evening bake:</p>\n    <div className=\"not-prose\">\n      <StatusCard id=\"feed\" number=\"#12\" title=\"Feed the levain\" onOpen={open} />\n    </div>\n  </TranscriptMessage>\n  <TranscriptItem>\n    <Button size=\"sm\" aria-pressed={doubled} Icon={doubled ? Check : undefined} onClick={() => setDoubled(true)}>It doubled</Button>\n  </TranscriptItem>\n</Transcript>",
+    "// older messages, folded: not read out as they unfold, and focus goes to the first of them\nconst unfold = () => {\n  flushSync(() => setOpen(true)); // from react-dom, so they are in the page\n  document.getElementById(older[0].id)?.focus();\n};\n\n<Transcript label=\"Chat about the levain\">\n  <div aria-live=\"off\" className=\"flex flex-col gap-lg\">\n    {open ? older.map(renderMessage) : <Button size=\"sm\" variant=\"ghost\" onClick={unfold}>Show 12 older messages</Button>}\n  </div>\n  {recent.map(renderMessage)}\n</Transcript>"
+  ],
+  "design": [
+    "Plain text on the page or a card: no bubbles, no sides. On an accent or inverted surface, Prose's quotes, table heads and link underlines keep their colours and may not read",
+    "The speaker at 12px in semibold, --color-text-default for `own` and --color-text-muted for the others; the time beside it in --color-text-muted",
+    "The body is Prose sm (14px), --space-3xs under that line; --space-lg between messages",
+    "As wide as its parent: add max-w-prose round it for a readable line. A long code line or a wide table scrolls in its own box"
+  ],
+  "accessibility": [
+    "A role=\"log\" named by `label`; each message an article named by its speaker, so a screen reader can move from message to message",
+    "The messages there at first aren't announced. A new one is, once, politely",
+    "aria-relevant=\"additions\": words added to a paragraph and a ticking time aren't announced. A second after a message arrives it takes aria-live=\"off\", so the paragraphs a reply gains later aren't either. A TranscriptItem does the same. An element added within that second (a paragraph, a list item, a link) is announced by itself",
+    "So a streaming reply is announced with the words it arrived with, not its whole text: the reader goes to the message for the rest. To have all of it announced, add the message once it is complete",
+    "A part of a message with a live role of its own, such as Notice, is still announced when it changes",
+    "Each message has tabIndex={-1}: it isn't a Tab stop, but a jump can move focus to it. After a jump by keyboard it shows a 2px ring in the text's colour; after a click the browser shows none"
+  ],
+  "props": [
+    {
+      "name": "label",
+      "type": "string",
+      "optional": false,
+      "description": "The log's accessible name.",
+      "configurable": true
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "optional": true,
+      "description": "TranscriptMessages in order, and anything between them.",
+      "configurable": false
+    }
+  ],
+  "subcomponents": [
+    {
+      "name": "TranscriptItem",
+      "description": "Something between two messages that changes later: announced once as it is added, then quiet.",
+      "props": [
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "optional": true,
+          "description": "A card, options to pick from."
+        }
+      ]
+    },
+    {
+      "name": "TranscriptMessage",
+      "description": "One message: who and when over its body, in Prose sm.",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "description": "The message's id in the page, for links and jumps."
+        },
+        {
+          "name": "speaker",
+          "type": "ReactNode",
+          "optional": false,
+          "description": "Who said it. Also the message's accessible name."
+        },
+        {
+          "name": "time",
+          "type": "ReactNode",
+          "optional": true,
+          "description": "When: a RelativeTime, a date."
+        },
+        {
+          "name": "own",
+          "type": "boolean",
+          "optional": true,
+          "defaultValue": "false",
+          "description": "The reader's own message: its speaker in the full text colour, where the others' are muted."
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "optional": true,
+          "description": "The message, as elements the app renders."
+        }
+      ]
+    }
+  ]
+}

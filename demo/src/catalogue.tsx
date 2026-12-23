@@ -56,6 +56,7 @@ export const GROUPS: { name: string; sections: Entry[] }[] = [
     { id: 'strip', title: 'Column strip', note: 'Columns on a phone: swipe between them or tap a pill; rest a dragged card at an edge and the strip pages.' },
     { id: 'outline', title: 'Outline', note: 'Jumps through a long page with your place marked; cards can sit under an item.' },
     { id: 'timeline', title: 'Timeline', note: 'Dated entries in an ordered list, the current one\'s dot filled: a career and a release history.' },
+    { id: 'transcript', title: 'Chat transcript', note: 'A conversation as plain text, with who said it and when. Ask when to bake and a long reply streams in.' },
     { id: 'command', title: 'Command block', note: 'Commands to copy, one at a time or all at once; the icon turns to a check for a moment.' },
     { id: 'compare', title: 'Image compare', note: 'A build beside its target at equal width, stacked on a phone; tap one to open it full size.' },
     { id: 'compare-slider', title: 'Image compare, slider', note: 'Before and after in one frame: drag the handle, or focus it and use the arrow keys.' },
