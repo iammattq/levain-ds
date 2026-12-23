@@ -151,7 +151,25 @@ const closing = async (w, opts) => {
   }
   await ctx.close();
 };
-await Promise.all([touch(), crossing(), closing(1280, size(1280)), closing(768, size(768)), closing(390, phone)]);
+// closed from a Menu's row and from a Modal inside it, by keyboard, with a reply box that took focus as it opened
+const fromInside = async w => {
+  const { ctx, page } = await start(size(w), '?only=side-panel&inside=1&theme=0&mode=light', `inside ${w}`);
+  const button = name => page.locator('[data-side-panel]').getByRole('button', { name, exact: true });
+  const ways = {
+    menu: async () => { await button('More').press('Enter'); await page.getByRole('menuitem', { name: 'Park' }).press('Enter'); },
+    modal: async () => { await button('Drop').press('Enter'); await page.getByRole('button', { name: 'Drop it', exact: true }).press('Enter'); },
+    escape: () => page.keyboard.press('Escape'),
+  };
+  for (const [k, close] of Object.entries(ways)) {
+    await page.locator('[data-demo="side-panel-open"]').press('Enter'); await settled(page);
+    checks[`autofocus-${w}-${k}`] = await page.evaluate(() => document.activeElement.getAttribute('aria-label') === 'Reply in the side thread');
+    await close(); await settled(page);
+    seen[`inside-${w}-${k}`] = await where(page);
+    checks[`inside-${w}-${k}`] = is(seen[`inside-${w}-${k}`], null, 'side-panel-open', false);
+  }
+  await ctx.close();
+};
+await Promise.all([touch(), crossing(), fromInside(1280), fromInside(768), closing(1280, size(1280)), closing(768, size(768)), closing(390, phone)]);
 
 const ok = Object.values(checks).every(Boolean) && !errors.length;
 fs.writeFileSync(`${out}/behaviour.json`, JSON.stringify({ ok, checks, seen, measured, errors }, null, 2));
