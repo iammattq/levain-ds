@@ -121,8 +121,10 @@ describe('StatusCardDialogStack', () => {
 
   it('a front that leaves while scrolled lifts from where it was on screen; back in the stack, it has no offset', () => {
     const { rerender } = render(stack([LOOK, DECIDE]));
-    const look = panel(0), overlay = document.querySelector('[data-dialog-stack]')!;
-    overlay.scrollTop = 500;
+    const look = panel(0), decide = panel(1), overlay = document.querySelector('[data-dialog-stack]')!;
+    // as a browser does: with the tall front out of flow the overlay has 42 px less to scroll, and scrollTop is cut to it
+    let top = 500;
+    Object.defineProperty(overlay, 'scrollTop', { get: () => (decide.dataset.stackDepth === '0' ? Math.min(top, 458) : top), set: (v: number) => { top = v; } });
     rerender(stack([DECIDE]));
     expect(overlay.scrollTop).toBe(0);
     expect(look).toBeInTheDocument();

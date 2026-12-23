@@ -124,6 +124,10 @@ export function StatusCardDialogStack({ dialogs, onClose, cardId: givenCardId }:
   // overlay scrolled to the end of a tall one would jump back as its content shrank, and miss the card.
   const cell = useRef<HTMLDivElement>(null);
   const [held, setHeld] = useState<number>();
+  // How far the overlay had scrolled as the front changed. Read in this render: once a tall front is popped out of flow
+  // the padding below it goes from the overlay's scroll height, and the browser cuts scrollTop short by as much.
+  const [was, setWas] = useState({ front: frontId, scrolled: 0 });
+  if (was.front !== frontId) setWas({ front: frontId, scrolled: cell.current?.parentElement?.scrollTop ?? 0 });
   // With a cardId: the dialog whose surface holds the card's layoutId. The front when the stack opens (set in this
   // render, so its surface mounts with it); later always the front, handed over in two steps (below).
   // Without a cardId none of this runs: a state change in the stack while the last one leaves changes when it goes.
@@ -168,8 +172,8 @@ export function StatusCardDialogStack({ dialogs, onClose, cardId: givenCardId }:
   });
   useLayoutEffect(() => {
     const overlay = frontId === undefined ? undefined : panels.current.get(frontId)?.closest('[data-dialog-stack]');
-    if (!overlay?.scrollTop) return;
-    for (const [id, el] of panels.current) if (!idsRef.current.includes(id)) el.style.marginTop = -overlay.scrollTop + 'px';
+    if (!overlay || !was.scrolled) return;
+    for (const [id, el] of panels.current) if (!idsRef.current.includes(id)) el.style.marginTop = -was.scrolled + 'px';
     overlay.scrollTop = 0;
   }, [frontId]);
   // and takes focus as it comes forward; focus alone would scroll to where it is drawn now, still in its place in the pile
