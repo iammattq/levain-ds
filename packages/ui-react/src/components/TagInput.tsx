@@ -458,8 +458,10 @@ const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
           <p
             id={errorId}
             className={cn(
-              xs ? 'type-caption' : 'type-body-sm',
-              'mt-1 text-[var(--color-error)]'
+              xs
+                ? 'type-caption text-[var(--color-error-fg)]'
+                : 'type-body-sm text-[var(--color-error)]',
+              'mt-1'
             )}
           >
             {error}
@@ -472,7 +474,7 @@ const TagInput = forwardRef<HTMLInputElement, TagInputProps>(
             className={cn(
               xs ? 'type-caption-compact' : 'type-caption',
               'mt-1',
-              disabled && 'text-[var(--color-text-disabled)]'
+              disabled && 'text-[var(--color-text-muted)]'
             )}
           >
             {helperText}

@@ -16,8 +16,8 @@
   "design": [
     "Labels use `.type-label` (14px medium) for consistent form styling, or `.type-label-sm` at size xs.",
     "Textarea uses `.type-body-sm` with reduced padding at size xs.",
-    "Helper text uses `.type-caption` which includes muted color semantically, or `.type-caption-compact` at size xs.",
-    "Error messages use `.type-body-sm` (14px) with error color override, or `.type-caption` at size xs.",
+    "Helper text uses `.type-caption` muted by its own colour, or `.type-caption-compact` at size xs; it stays muted while disabled.",
+    "Error messages use `.type-body-sm` (14px) in --color-error, or `.type-caption` in --color-error-fg at size xs.",
     "One border colour per state: --color-border-subtle at rest, --color-error with an error, --color-border-emphasis disabled"
   ],
   "examples": [

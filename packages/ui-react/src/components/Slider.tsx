@@ -328,7 +328,7 @@ const Slider = forwardRef<HTMLInputElement, SliderProps>(function Slider(
               className={cn(
                 '[appearance:textfield] rounded border border-[var(--color-border-subtle)] bg-[var(--color-surface-card)] text-right text-[var(--color-text-default)] transition-colors focus:border-[var(--color-primary)] focus:ring-1 focus:ring-[var(--color-primary)] focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
                 size === 'sm'
-                  ? 'type-caption h-5 w-12 px-1'
+                  ? 'type-caption h-5 w-12 px-1 text-[var(--color-text-muted)]'
                   : 'type-body-sm h-6 w-16 px-1.5',
                 disabled && 'cursor-not-allowed opacity-50',
                 valueClassName

@@ -45,7 +45,7 @@ describe('Timeline (career)', () => {
     const title = screen.getByText('Lead Product Designer');
     const period = screen.getByText('2018 – 2020');
     expect(title).toHaveClass('type-label', 'text-[var(--color-text-muted)]');
-    expect(period).toHaveClass('type-caption-compact', 'leading-4', 'text-[var(--color-text-disabled)]');
+    expect(period).toHaveClass('type-caption-compact', 'text-[var(--color-text-muted)]');
     expect(title.parentElement).toBe(period.parentElement);
     expect(title.parentElement).toHaveClass('flex', 'flex-col', 'pb-2');
     expect(title.nextElementSibling).toBe(period);

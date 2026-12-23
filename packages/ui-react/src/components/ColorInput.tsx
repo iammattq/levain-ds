@@ -351,7 +351,7 @@ const ColorInput = forwardRef<HTMLInputElement, ColorInputProps>(
         {showError && !disabled && (
           <p
             id={errorId}
-            className={`${config.errorClass} mt-1 text-[var(--color-error)]`}
+            className={`${config.errorClass} mt-1`}
           >
             {effectiveError}
           </p>
@@ -361,7 +361,7 @@ const ColorInput = forwardRef<HTMLInputElement, ColorInputProps>(
         {(!showError || disabled) && helperText && (
           <p
             id={helperId}
-            className={`${config.helperClass} mt-1 ${disabled ? 'text-[var(--color-text-disabled)]' : ''}`}
+            className={`${config.helperClass} mt-1 ${disabled ? config.helperDisabledClass : ''}`}
           >
             {helperText}
           </p>

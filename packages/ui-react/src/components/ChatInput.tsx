@@ -279,7 +279,7 @@ const ChatInput = forwardRef<HTMLTextAreaElement, ChatInputProps>(
             id={helperId}
             className={cn(
               'type-caption mt-1',
-              disabled && 'text-[var(--color-text-disabled)]'
+              disabled && 'text-[var(--color-text-muted)]'
             )}
           >
             {helperText}
