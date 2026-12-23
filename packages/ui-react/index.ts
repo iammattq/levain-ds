@@ -60,6 +60,8 @@ export { EmptyState } from './src/components/EmptyState';
 export type { EmptyStateProps } from './src/components/EmptyState';
 export { Notice } from './src/components/Notice';
 export type { NoticeProps, NoticeTone } from './src/components/Notice';
+export { Prose } from './src/components/Prose';
+export type { ProseProps, ProseSize } from './src/components/Prose';
 export { RelativeTime } from './src/components/RelativeTime';
 export type { RelativeTimeProps } from './src/components/RelativeTime';
 export { formatSpan } from './src/utils/time';
