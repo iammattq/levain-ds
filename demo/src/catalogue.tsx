@@ -51,6 +51,7 @@ export const GROUPS: { name: string; sections: Entry[] }[] = [
   { name: 'Layout and data', sections: [
     { id: 'sortable', title: 'Sortable lists and cards', note: 'Drag a card between the lists, or focus one and press Space, then the arrows. Click a card and it grows into its dialog.' },
     { id: 'decide', title: 'A card with its answers', note: 'StatusCard with actions on its face: a press on an answer never opens the card or starts a drag.' },
+    { id: 'card-options', title: 'A card\'s options', note: 'A caption under the title, answers that share a phone\'s row, a kind as written, and a dialog taller than the window.' },
     { id: 'card-stack', title: 'Card stack', note: 'A row that piles at the right, and a pile on phones: scroll or swipe and the cards peel off and settle.' },
     { id: 'columns', wide: true, title: 'Columns, Stack and Cluster', note: 'Column: a glyph, the title, the count, marks and an action over its cards; with scroll, the header stays; compact sets the cards closer.' },
     { id: 'strip', title: 'Column strip', note: 'Columns on a phone: swipe between them or tap a pill; rest a dragged card at an edge and the strip pages.' },

@@ -184,7 +184,9 @@ describe('StatusCardDialog at md and up: unchanged', () => {
     open();
     expect(sheet()).not.toHaveAttribute('data-sheet');
     expect(document.querySelector('[data-sheet-scrim], [data-sheet-handle]')).toBeNull();
-    // the card's place is held empty: one title, the dialog's
-    expect(screen.getAllByText('Restart words')).toHaveLength(1);
+    // the card's place is marked by an inert copy of its face: the other title is the dialog's
+    const [copy, title] = screen.getAllByText('Restart words');
+    expect(copy!.closest('[inert]')).toHaveAttribute('data-status-card-slot');
+    expect(sheet()).toContainElement(title!);
   });
 });

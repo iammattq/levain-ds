@@ -7,6 +7,8 @@
 // frame with its time since the action.
 // Cases (FRAME_CASES, comma-separated): <card|nocard|single>-<light|dark>; card is the stack with its cardId, nocard
 // without (?stackCard=0), single today's StatusCardDialog for reference. FRAME_THEME: 7 Cobalt Mono (default), 0 Sage.
+// FRAME_CLOSING=1 also writes closing-<case>.png for the single case: the first 480 ms of its close at the video's own
+// size, cropped to the card and its dialog.
 // Run on the PC: sh demo/e2e/stack.sh <out> stack-frames.mjs
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -72,6 +74,20 @@ async function strip(name, webm, rows) {
     label += contentIn !== undefined ? ` (front's words fully in at ${contentIn ?? 'never'} ms, from the probes)` : '';
     return `<h2>${label}</h2><div class="row">${imgs.join('')}</div>`;
   }).join('');
+  const last = rows.at(-1);
+  if (process.env.FRAME_CLOSING && last.label.startsWith('close')) {
+    // everything the dialog passes over on its way back to the card, and a little of the page around it
+    const boxes = last.frames.flatMap(f => f.els), pad = 24, even = n => n - (n % 2);
+    const x = Math.max(0, even(Math.min(...boxes.map(b => b.left)) - pad)), y = Math.max(0, even(Math.min(...boxes.map(b => b.top)) - pad));
+    const w = even(Math.min(1000, Math.max(...boxes.map(b => b.left + b.w)) + pad) - x), h = even(Math.min(760, Math.max(...boxes.map(b => b.bottom)) + pad) - y);
+    execFileSync('ffmpeg', ['-loglevel', 'error', '-i', webm, '-vf', `fps=25,select=gte(n\\,${flips.at(-1)}),crop=${w}:${h}:${x}:${y}`, '-frames:v', '13', '-vsync', 'vfr', `${tmp}/closing-%02d.png`]);
+    const imgs = fs.readdirSync(tmp).filter(f => f.startsWith('closing-')).sort()
+      .map((f, k) => `<figure><img src="data:image/png;base64,${fs.readFileSync(`${tmp}/${f}`).toString('base64')}"><figcaption>${k * 40} ms after Escape</figcaption></figure>`).join('');
+    const page = await browser.newPage({ viewport: { width: 2 * w + 40, height: 300 } });
+    await page.setContent(`<style>body{margin:0;padding:12px;background:#fff;color:#222;font:14px system-ui;display:grid;grid-template-columns:${w}px ${w}px;gap:12px}figure{margin:0}img{display:block;outline:1px solid #ccc}</style>${imgs}`);
+    await page.screenshot({ path: `${out}/closing-${name}.png`, fullPage: true });
+    await page.close();
+  }
   fs.rmSync(tmp, { recursive: true, force: true });
   const sheet = await browser.newPage({ viewport: { width: 1780, height: 300 } });
   await sheet.setContent(`<style>body{margin:0;padding:10px;font:13px system-ui;background:#fff;color:#222}h1{font-size:16px;margin:0}h2{font-size:14px;margin:12px 0 4px}
@@ -87,7 +103,9 @@ try {
     const ctx = await browser.newContext({ viewport: { width: 1000, height: 760 }, deviceScaleFactor: 1, recordVideo: { dir: `${out}/video-${name}`, size: { width: 1000, height: 760 } } });
     const page = await ctx.newPage();
     page.on('pageerror', e => errors.push(e.message));
-    await page.goto(`${base}?bench=1&theme=${theme}&mode=${mode}&stackCard=${kind === 'card' ? 1 : 0}`, { waitUntil: 'networkidle' });
+    // the single dialog's card is taken from the catalogue: on the bench it shares its id with the Column section's card,
+    // so framer hides one of the two and a press can't reach it
+    await page.goto(`${base}?${kind === 'single' ? 'catalogue' : 'bench=1'}&theme=${theme}&mode=${mode}&stackCard=${kind === 'card' ? 1 : 0}`, { waitUntil: 'networkidle' });
     // the sync square: black, flipped black/white by every click or key, in the same frame the app sees it; strip()
     // finds the flips in the video, one per action, so every strip's 0 ms is its click
     await page.evaluate(() => {
@@ -101,8 +119,9 @@ try {
     await pause(300);
     const rows = [];
     if (kind === 'single') {
-      const one = page.locator('[data-list="todo"]').getByText('Drag and drop on the board').first();
-      await one.scrollIntoViewIfNeeded(); await pause(900);
+      const one = page.locator('#sortable [data-list="todo"]').getByText('Drag and drop on the board').first();
+      // near the top, clear of the dialog in the middle, so the strip shows what fills the card's place
+      await one.evaluate(el => { el.scrollIntoView({ block: 'start', behavior: 'instant' }); scrollBy({ top: -160, behavior: 'instant' }); }); await pause(900);
       rows.push(await act(page, 'open', () => one.click(), 1100));
       rows.push(await act(page, 'close (Escape)', () => page.keyboard.press('Escape')));
     } else {

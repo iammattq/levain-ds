@@ -1,0 +1,50 @@
+{
+  "name": "StatusCardDialogStack",
+  "description": "Several StatusCard dialogs as one pile: the first is the open dialog, the rest wait behind it, stepped back at its bottom edge on a desktop and above its top edge on a phone. Taking the front one out brings the next forward.",
+  "category": "patterns",
+  "usage": [
+    "`dialogs` is front first; an empty list closes the stack. To step, reorder or shorten the list",
+    "`onClose` gets the front dialog's id; taking it out of the list is yours",
+    "`cardId` when one card stands for the whole stack: the front grows out of that card and the last to close goes back into it. Without it, each dialog opens from the card with its own id",
+    "For one dialog, use StatusCardDialog",
+    "Like StatusCardDialog it has no height limit on a desktop: a front taller than the window opens at its top and scrolls, with the ones behind at its bottom edge"
+  ],
+  "examples": [
+    "<StatusCard id=\"L8\" title=\"The strip, second pass\" open={open} onOpen={() => setOpen(true)} />\n<StatusCardDialogStack cardId=\"L8\" dialogs={open ? [look, decide] : []} onClose={() => setOpen(false)} />"
+  ],
+  "design": [
+    "Each step back is 10 px lower and 5 % smaller, three at most",
+    "The front has StatusCardDialog's surface and edge (in light mode a 1 px line in --color-border-default); the ones behind have a lighter line, --color-border-subtle, in light mode. In dark mode both have the shadow alone",
+    "Motion: a move in the pile is recipe.morph; a front going away lifts and fades. Under Reduce Motion only the fade"
+  ],
+  "accessibility": [
+    "Only the front is a dialog; the ones behind are inert and aria-hidden",
+    "Focus moves to each new front, stays in it, and goes back to the card when the stack closes. Escape closes the front"
+  ],
+  "props": [
+    {
+      "name": "dialogs",
+      "type": "StatusCardStackDialog[]",
+      "optional": false,
+      "defaultValue": "undefined",
+      "description": "The dialogs, front first: a StatusCardDialog's props without `open` and `onClose`",
+      "configurable": true
+    },
+    {
+      "name": "onClose",
+      "type": "(id: string) => void",
+      "optional": false,
+      "defaultValue": "undefined",
+      "description": "The front asks to close, with its id. On a phone, a swipe down closes the whole pile: it is called once for every dialog, each with its own id",
+      "configurable": true
+    },
+    {
+      "name": "cardId",
+      "type": "string",
+      "optional": true,
+      "defaultValue": "undefined",
+      "description": "The one card the stack stands for, when it isn't the front's own",
+      "configurable": true
+    }
+  ]
+}

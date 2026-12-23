@@ -57,14 +57,6 @@ SortableGroup doc
 SortableGroup manifest
 SortableList doc
 SortableList manifest
-StatusCard doc
-StatusCard manifest
-StatusCardDialog doc
-StatusCardDialog manifest
-StatusCardDialogStack doc
-StatusCardDialogStack manifest
-StatusMarkers doc
-StatusMarkers manifest
 SurfaceCard doc
 SurfaceCard manifest
 TextLink doc

@@ -1,0 +1,232 @@
+{
+  "name": "StatusCard",
+  "description": "A compact card that shows an item's state at a glance (number, kind, title, caption, status markers, answers) and opens into its own dialog. StatusCardDialog shares the card's id: on a desktop the card grows into it and collapses back; below `md` the dialog is a bottom sheet and the card stays where it is.",
+  "category": "patterns",
+  "usage": [
+    "Render the card and a StatusCardDialog with the same `id`, and give both the same `open`; the id ties them together, so it must be unique on the page",
+    "`caption` is one line that is cut where it runs out of room, and the dialog doesn't repeat it: put anything that must be read in full in the dialog's body",
+    "`actions` takes your own Buttons (size=\"sm\"); a press on one never opens the card or starts a drag",
+    "`fillActions` for two or three short answers on a phone. A label too long for an even share takes the room it needs, and the row wraps when they don't all fit. A Button inside another wrapper (a Tooltip) needs `fullWidth` to fill its share",
+    "`kind.caps: false` for a kind that reads better as written (a name, a phrase). Pass the same `kind` to the dialog",
+    "While the card is open on a desktop, its `children` and `actions` are rendered a second time as an inert copy that marks its place: keep state and effects outside them, and give no node there an `id`, a `layoutId` or `autoFocus`. The place keeps at least the height the card had as it opened",
+    "The dialog has no height limit on a desktop: one taller than the window opens at its top and scrolls"
+  ],
+  "examples": [
+    "<StatusCard id=\"D14\" number=\"D14\" kind={{ label: 'Decide', tone: 'accent' }} title=\"Strip or arc\" caption=\"From Tuesday's review\"\n  markers={[{ icon: Clock, label: '2h', title: 'waiting 2 hours' }]} open={open} onOpen={() => setOpen(true)} />\n<StatusCardDialog id=\"D14\" number=\"D14\" kind={{ label: 'Decide', tone: 'accent' }} title=\"Strip or arc\" open={open} onClose={() => setOpen(false)}>\n  <p>The full question</p>\n</StatusCardDialog>",
+    "<StatusCard id=\"D15\" title=\"Keep the note?\" fillActions actions={<><Button size=\"sm\">Keep</Button><Button size=\"sm\" variant=\"outline\">Let go</Button></>} />",
+    "<StatusCard id=\"N3\" kind={{ label: 'From Tuesday', caps: false }} title=\"A quieter header\" />"
+  ],
+  "design": [
+    "The card: --color-surface-card, --radius-lg, a tight inset. The caption and the markers use type-caption; the caption is --color-text-muted",
+    "The dialog: --color-surface-elevated, --radius-2xl, --elevation-3. In light mode it also has a 1 px line in --color-border-default, since white on near-white barely shows with the shadow alone; in dark mode the shadow alone",
+    "While open on a desktop, a copy of the card's face marks its place, so the list neither jumps nor shows a hole. It is empty for the moment the dialog collapses back into it",
+    "The kind is semibold, in spaced capitals unless `caps` is false, which drops both the capitals and the spacing",
+    "Motion: recipe.morph to open, recipe.collapse to close, the content on recipe.contentIn and contentOut; plain changes under Reduce Motion"
+  ],
+  "accessibility": [
+    "With `onOpen` the card's face is a button (Enter or Space opens it); the actions sit outside it and come after it in the Tab order",
+    "The copy in the card's place is inert and aria-hidden, so it is never read, focused or pressed",
+    "The dialog is modal: focus moves in, Tab stays in, Escape closes it, and focus goes back to the card. It is named by `title` when that is a string",
+    "A marker's `title` is read out in full and shown on hover"
+  ],
+  "props": [
+    {
+      "name": "id",
+      "type": "string",
+      "optional": false,
+      "defaultValue": "undefined",
+      "description": "Unique on the page; ties the card to its dialog",
+      "configurable": true
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "optional": false,
+      "defaultValue": "undefined",
+      "description": "The item's title",
+      "configurable": true
+    },
+    {
+      "name": "number",
+      "type": "ReactNode",
+      "optional": true,
+      "defaultValue": "undefined",
+      "description": "The item's number, first on the card",
+      "configurable": true
+    },
+    {
+      "name": "kind",
+      "type": "{ label: ReactNode; tone?: StatusTone; caps?: boolean }",
+      "optional": true,
+      "defaultValue": "undefined",
+      "description": "Its kind, as a small tinted label; in spaced capitals unless `caps` is false",
+      "configurable": true
+    },
+    {
+      "name": "caption",
+      "type": "ReactNode",
+      "optional": true,
+      "defaultValue": "undefined",
+      "description": "One muted line under the title, cut with an ellipsis; on the card only. Empty (null, false, '') renders nothing",
+      "configurable": true
+    },
+    {
+      "name": "markers",
+      "type": "StatusMarker[]",
+      "optional": true,
+      "defaultValue": "undefined",
+      "description": "Status markers, in reading order: { label, icon?, tone?, title? }",
+      "configurable": true
+    },
+    {
+      "name": "accent",
+      "type": "StatusTone",
+      "optional": true,
+      "defaultValue": "undefined",
+      "description": "A thin bar of colour down the leading edge, for a state that needs attention",
+      "configurable": true
+    },
+    {
+      "name": "open",
+      "type": "boolean",
+      "optional": true,
+      "defaultValue": "false",
+      "description": "True while its dialog is open: on a desktop an inert copy of the face marks its place",
+      "configurable": true
+    },
+    {
+      "name": "onOpen",
+      "type": "() => void",
+      "optional": true,
+      "defaultValue": "undefined",
+      "description": "Opens it; makes the face a button",
+      "configurable": true
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "optional": true,
+      "defaultValue": "undefined",
+      "description": "Extra content under the markers, inside the part that opens the card",
+      "configurable": true
+    },
+    {
+      "name": "actions",
+      "type": "ReactNode",
+      "optional": true,
+      "defaultValue": "undefined",
+      "description": "Your own Buttons, in a row under the face, outside the part that opens the card",
+      "configurable": true
+    },
+    {
+      "name": "fillActions",
+      "type": "boolean",
+      "optional": true,
+      "defaultValue": "false",
+      "description": "Below `md`, the actions share the row's full width evenly",
+      "configurable": true
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "defaultValue": "''",
+      "description": "On the card, and on the copy that marks its place",
+      "configurable": true
+    }
+  ],
+  "subcomponents": [
+    {
+      "name": "StatusCardDialog",
+      "description": "The card's dialog: the card grows into it on a desktop; a bottom sheet below `md`",
+      "props": [
+        {
+          "name": "id",
+          "type": "string",
+          "optional": false,
+          "defaultValue": "undefined",
+          "description": "The card's id",
+          "configurable": true
+        },
+        {
+          "name": "open",
+          "type": "boolean",
+          "optional": false,
+          "defaultValue": "undefined",
+          "description": "Whether it is open",
+          "configurable": true
+        },
+        {
+          "name": "onClose",
+          "type": "() => void",
+          "optional": false,
+          "defaultValue": "undefined",
+          "description": "Asked to close: Escape, a click outside, the close button, a swipe down on a phone",
+          "configurable": true
+        },
+        {
+          "name": "title",
+          "type": "ReactNode",
+          "optional": false,
+          "defaultValue": "undefined",
+          "description": "The title; the dialog's accessible name when a string",
+          "configurable": true
+        },
+        {
+          "name": "children",
+          "type": "ReactNode",
+          "optional": false,
+          "defaultValue": "undefined",
+          "description": "The dialog's body: the full item, its actions",
+          "configurable": true
+        },
+        {
+          "name": "number",
+          "type": "ReactNode",
+          "optional": true,
+          "defaultValue": "undefined",
+          "description": "The item's number",
+          "configurable": true
+        },
+        {
+          "name": "kind",
+          "type": "{ label: ReactNode; tone?: StatusTone; caps?: boolean }",
+          "optional": true,
+          "defaultValue": "undefined",
+          "description": "As on the card",
+          "configurable": true
+        },
+        {
+          "name": "markers",
+          "type": "StatusMarker[]",
+          "optional": true,
+          "defaultValue": "undefined",
+          "description": "As on the card",
+          "configurable": true
+        },
+        {
+          "name": "width",
+          "type": "string",
+          "optional": true,
+          "defaultValue": "'40rem'",
+          "description": "Its widest, as a CSS length",
+          "configurable": true
+        }
+      ]
+    },
+    {
+      "name": "StatusMarkers",
+      "description": "The card's row of status markers on its own",
+      "props": [
+        {
+          "name": "markers",
+          "type": "StatusMarker[]",
+          "optional": false,
+          "defaultValue": "undefined",
+          "description": "The markers, in reading order: { label, icon?, tone?, title? }",
+          "configurable": true
+        }
+      ]
+    }
+  ]
+}
