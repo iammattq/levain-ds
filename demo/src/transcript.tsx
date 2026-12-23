@@ -93,7 +93,7 @@ export function TranscriptDemo({ Section }: { Section: SectionComponent }) {
             <div className="max-w-prose">
               <Transcript label="Chat about the levain">
                 {/* what unfolds is old: off, so it isn't read out as if it had just been said */}
-                <div aria-live="off" className="flex flex-col items-start gap-lg">
+                <div aria-live="off" className={'flex flex-col gap-lg' + (older ? '' : ' items-start')}>
                   {older
                     ? <TranscriptMessage id="chat-0" speaker="You" own time={ago(190)}><p>I left my starter at the back of the fridge for three weeks.</p></TranscriptMessage>
                     : <Button size="sm" variant="ghost" onClick={unfold}>Show 1 older message</Button>}
