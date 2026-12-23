@@ -1,0 +1,89 @@
+{
+  "name": "SidePanel",
+  "description": "A second conversation, or an item's details, at the side of the page. From lg (1024 px) an aside that pushes its neighbour narrower; below lg a modal dialog, 20rem at the right edge over a scrim from md, full screen on a phone.",
+  "category": "patterns",
+  "usage": [
+    "Render it as the last item of a flex row that has a height. Its neighbour needs `min-w-0`, or it won't give up the room",
+    "Crossing lg while it's open remounts the contents (the page to a portal, or back). Hold anything typed in it, such as a draft reply, in your own state",
+    "Crossing md remounts nothing: only the dialog's shape changes",
+    "Opening it from lg up leaves focus on the button that opened it. Move focus yourself if opening means typing",
+    "`title` can be any node and names the panel; pass `label` when its text isn't a good name",
+    "`className` reaches the aside only: a fixed width such as `w-96` replaces its 20rem. A percentage won't work, as the row's room is measured from the aside",
+    "Two SidePanels in one row are two asides; below lg open only one"
+  ],
+  "examples": [
+    "const [open, setOpen] = useState(false);\nconst [draft, setDraft] = useState('');\n<div className=\"flex h-full\">\n  <IdeaList className=\"w-64 shrink-0\" />\n  <div className=\"min-w-0 flex-1\">\n    <Button aria-expanded={open} onClick={() => setOpen(o => !o)}>Side thread</Button>\n    …\n  </div>\n  <SidePanel\n    open={open}\n    onClose={() => setOpen(false)}\n    title=\"Side thread\"\n    footer={<ChatInput aria-label=\"Reply in the side thread\" value={draft} onChange={e => setDraft(e.target.value)} onSubmit={send} />}\n  >\n    {messages}\n  </SidePanel>\n</div>"
+  ],
+  "design": [
+    "Aside: 20rem wide, the row's height, --color-surface-elevated with a 1 px left edge (border-subtle light, border-default dark), no shadow. The row makes room on recipe.shift",
+    "Dialog from md to lg: 20rem at the screen's right edge, full height, --elevation-3, its left corners --radius-2xl, over Drawer's scrim. Below md: the full screen, its contents inside the safe areas",
+    "The dialog slides in from the right on recipe.sheetIn and out on recipe.sheetOut",
+    "The title and ✕ stay put while the contents scroll, with a hairline under them only while scrolled; `footer` stays put under a hairline",
+    "Under Reduce Motion both forms appear and go at once",
+    "The dialog is portalled to <body>: the theme's look classes must be on <body> too"
+  ],
+  "accessibility": [
+    "From lg: an aside (complementary), named by the title or `label`. Not modal: no focus trap, and the page stays usable. Escape closes it only when focus is inside, and not when a widget inside claimed it",
+    "Below lg: role=\"dialog\", aria-modal=\"true\", focus moved in and kept in, Escape, and the page's scroll locked (useDialogFocus and Drawer's lock)",
+    "Closing gives focus back to what had it at opening. From lg, only if focus was in the panel",
+    "Crossing lg while open: focus that was in the panel stays in it; focus on the page stays there when the panel is an aside, and moves in when it becomes a dialog"
+  ],
+  "props": [
+    {
+      "name": "open",
+      "type": "boolean",
+      "optional": false,
+      "defaultValue": "undefined",
+      "description": "Whether the panel is shown",
+      "configurable": true
+    },
+    {
+      "name": "onClose",
+      "type": "() => void",
+      "optional": false,
+      "defaultValue": "undefined",
+      "description": "Called on ✕, Escape, or a press on the dialog's scrim",
+      "configurable": true
+    },
+    {
+      "name": "title",
+      "type": "ReactNode",
+      "optional": false,
+      "defaultValue": "undefined",
+      "description": "The heading beside the ✕; it names the panel unless `label` does",
+      "configurable": true
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "optional": false,
+      "defaultValue": "undefined",
+      "description": "The contents; they scroll between the title and the footer",
+      "configurable": true
+    },
+    {
+      "name": "footer",
+      "type": "ReactNode",
+      "optional": true,
+      "defaultValue": "undefined",
+      "description": "Stays put under the contents: a reply box",
+      "configurable": true
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": true,
+      "defaultValue": "undefined",
+      "description": "The accessible name, in place of the title's text",
+      "configurable": true
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "optional": true,
+      "defaultValue": "undefined",
+      "description": "Classes for the aside (from lg up), e.g. a fixed width",
+      "configurable": true
+    }
+  ]
+}
