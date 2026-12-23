@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { act, render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { Tabs } from '../Tabs';
 
@@ -419,6 +419,89 @@ describe('Tabs', () => {
       // Click should not trigger onChange
       fireEvent.click(buttons[1]);
       expect(handleChange).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('variant="text"', () => {
+    test('has no bar and no fill; the selected tab is underlined in the text colour', () => {
+      render(<Tabs {...defaultProps} variant="text" />);
+      expect(screen.getByRole('tablist')).not.toHaveClass('bg-[var(--color-surface-subtle)]', 'p-1');
+      const on = screen.getByRole('tab', { name: 'Style' });
+      expect(on).toHaveClass('text-[var(--color-text-default)]', 'border-b-[var(--color-text-default)]');
+      expect(on).not.toHaveClass('bg-[var(--color-primary)]');
+      const off = screen.getByRole('tab', { name: 'Image' });
+      expect(off).toHaveClass('text-[var(--color-text-muted)]');
+      expect(off).not.toHaveClass('border-b-[var(--color-text-default)]');
+    });
+
+    test.each(['compact', 'sm', 'md'] as const)('%s: every tab keeps the space of the line, so selecting moves nothing', size => {
+      render(<Tabs {...defaultProps} variant="text" size={size} />);
+      screen.getAllByRole('tab').forEach(tab => expect(tab).toHaveClass('border-y-2', 'border-transparent'));
+    });
+
+    test('surface does nothing', () => {
+      const { container } = render(<Tabs {...defaultProps} id="t" variant="text" />);
+      const plain = container.querySelector('[role="tablist"]')!.className;
+      const other = render(<Tabs {...defaultProps} id="t" variant="text" surface="card" />).container;
+      expect(other.querySelector('[role="tablist"]')!.className).toBe(plain);
+    });
+
+    test('is still a tablist with the same keys', () => {
+      const onChange = jest.fn();
+      render(<Tabs {...defaultProps} onChange={onChange} variant="text" />);
+      fireEvent.keyDown(screen.getByRole('tab', { name: 'Style' }), { key: 'ArrowRight' });
+      expect(onChange).toHaveBeenCalledWith('image');
+    });
+  });
+
+  describe('iconOnly tab', () => {
+    const withIcon = [
+      { value: 'list', label: 'List', icon: <svg data-testid="glyph" />, iconOnly: true },
+      { value: 'words', label: 'Words' },
+    ];
+    const cases = (['bar', 'text'] as const).flatMap(variant => (['compact', 'sm', 'md'] as const).map(size => ({ variant, size })));
+
+    test.each(cases)('$variant $size: shows the glyph, named by its label, as wide as it is tall', ({ variant, size }) => {
+      render(<Tabs tabs={withIcon} value="words" onChange={jest.fn()} variant={variant} size={size} />);
+      const tab = screen.getByRole('tab', { name: 'List' });
+      expect(tab).toContainElement(screen.getByTestId('glyph'));
+      expect(tab).not.toHaveTextContent('List');
+      expect(tab).toHaveClass({ compact: 'w-6', sm: 'w-7', md: 'w-8' }[size], 'px-0!');
+    });
+
+    test('its label is a tooltip on keyboard focus', () => {
+      render(<Tabs tabs={withIcon} value="list" onChange={jest.fn()} />);
+      const tab = screen.getByRole('tab', { name: 'List' });
+      jest.spyOn(tab, 'matches').mockImplementation(sel => sel === ':focus-visible');
+      fireEvent.focus(tab);
+      expect(screen.getByRole('tooltip')).toHaveTextContent('List');
+    });
+
+    test('its label is a tooltip on hover', () => {
+      jest.useFakeTimers();
+      // jsdom has no PointerEvent, and the tooltip answers a mouse only
+      const enter = new MouseEvent('pointerover', { bubbles: true });
+      Object.defineProperty(enter, 'pointerType', { value: 'mouse' });
+      render(<Tabs tabs={withIcon} value="words" onChange={jest.fn()} />);
+      fireEvent(screen.getByRole('tab', { name: 'List' }), enter);
+      act(() => { jest.advanceTimersByTime(300); });
+      expect(screen.getByRole('tooltip')).toHaveTextContent('List');
+      jest.useRealTimers();
+    });
+
+    test('the arrow keys move through it, and focus follows', () => {
+      const onChange = jest.fn();
+      render(<Tabs tabs={withIcon} value="words" onChange={onChange} />);
+      fireEvent.keyDown(screen.getByRole('tab', { name: 'Words' }), { key: 'ArrowRight' });
+      expect(onChange).toHaveBeenCalledWith('list');
+      expect(screen.getByRole('tab', { name: 'List' })).toHaveFocus();
+    });
+
+    test('a tab without it has no name of its own and no width', () => {
+      render(<Tabs tabs={withIcon} value="words" onChange={jest.fn()} />);
+      const tab = screen.getByRole('tab', { name: 'Words' });
+      expect(tab).not.toHaveAttribute('aria-label');
+      expect(tab).not.toHaveClass('px-0!');
     });
   });
 });

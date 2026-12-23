@@ -67,7 +67,6 @@ StatusMarkers doc
 StatusMarkers manifest
 SurfaceCard doc
 SurfaceCard manifest
-Tabs manifest
 TextLink doc
 TextLink manifest
 ThemeColorButton manifest

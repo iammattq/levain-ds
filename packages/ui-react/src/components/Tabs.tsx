@@ -3,6 +3,7 @@
 import React, { useId, useRef, useMemo, KeyboardEvent } from 'react';
 import { cva } from 'class-variance-authority';
 import { cn } from '../utils/cn';
+import { Tooltip } from './Tooltip';
 
 // Container variants
 const tabsContainerVariants = cva('inline-flex items-center rounded-lg p-1', {
@@ -52,10 +53,46 @@ const tabVariants = cva(
   }
 );
 
+// The text variant (T860): no bar and no fill. The selected tab is the default text colour over a 2 px line in the same
+// colour; the others are muted over a transparent one, so choosing a tab moves nothing. The matching line at the top
+// keeps the words centred. Kept apart from the exported variants above, whose output doesn't change.
+const textContainerVariants = cva('inline-flex items-center', {
+  variants: { size: { compact: 'gap-3xs', sm: 'gap-2xs', md: 'gap-2xs' } },
+});
+
+const textTabVariants = cva(
+  'inline-flex items-center justify-center cursor-pointer border-y-2 border-transparent transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-border-focus)] focus-visible:ring-offset-1',
+  {
+    variants: {
+      size: {
+        compact: 'type-label-compact h-6 px-3xs',
+        sm: 'type-label-sm h-7 px-2xs',
+        md: 'type-label h-8 px-2xs',
+      },
+      active: {
+        true: 'border-b-[var(--color-text-default)] text-[var(--color-text-default)]',
+        false: 'text-[var(--color-text-muted)] hover:text-[var(--color-text-default)]',
+      },
+      disabled: {
+        true: 'opacity-50 cursor-not-allowed pointer-events-none',
+        false: '',
+      },
+    },
+  }
+);
+
+/** An icon-only tab: as wide as it is tall (`px-0!` over the size's own padding, whichever scale that's from). */
+const iconTabWidth = { compact: 'w-6 px-0!', sm: 'w-7 px-0!', md: 'w-8 px-0!' };
+
 export type TabItem = {
   value: string;
+  /** What the tab says. With `iconOnly`, a string: the tab's accessible name and its tooltip. */
   label: React.ReactNode;
   disabled?: boolean;
+  /** The glyph an `iconOnly` tab shows. */
+  icon?: React.ReactNode;
+  /** Show only `icon`; `label` becomes the accessible name, and a tooltip on hover and keyboard focus. */
+  iconOnly?: boolean;
 };
 
 export interface TabsProps {
@@ -67,7 +104,9 @@ export interface TabsProps {
   onChange: (value: string) => void;
   /** Size variant */
   size?: 'compact' | 'sm' | 'md';
-  /** The surface this component is placed on. Affects background color for proper contrast. */
+  /** `bar` (default): a filled bar, the selected tab in the primary colour. `text`: words alone, the selected one underlined. */
+  variant?: 'bar' | 'text';
+  /** The surface this component is placed on. Affects background color for proper contrast. Nothing to do in `text`. */
   surface?: 'canvas' | 'section' | 'card';
   /** When true, tabs fill container width evenly */
   fill?: boolean;
@@ -84,6 +123,7 @@ export function Tabs({
   value,
   onChange,
   size = 'md',
+  variant = 'bar',
   surface = 'canvas',
   fill = false,
   disabled = false,
@@ -147,7 +187,7 @@ export function Tabs({
       role="tablist"
       aria-label={label}
       className={cn(
-        tabsContainerVariants({ size, surface }),
+        variant === 'text' ? textContainerVariants({ size }) : tabsContainerVariants({ size, surface }),
         fill && 'w-full',
         className
       )}
@@ -155,8 +195,9 @@ export function Tabs({
       {tabs.map((tab, index) => {
         const isActive = tab.value === value;
         const isDisabled = tab.disabled || disabled;
+        const tabClasses = variant === 'text' ? textTabVariants : tabVariants;
 
-        return (
+        const button = (
           <button
             key={tab.value}
             type="button"
@@ -167,13 +208,15 @@ export function Tabs({
             id={`${internalId}-tab-${index}`}
             aria-selected={isActive}
             aria-disabled={isDisabled}
+            aria-label={tab.iconOnly && typeof tab.label === 'string' ? tab.label : undefined}
             tabIndex={isActive ? 0 : -1}
             className={cn(
-              tabVariants({
+              tabClasses({
                 size,
                 active: isActive,
                 disabled: isDisabled,
               }),
+              tab.iconOnly && iconTabWidth[size],
               fill && 'flex-1'
             )}
             onClick={() => {
@@ -184,8 +227,15 @@ export function Tabs({
             onKeyDown={(e) => handleKeyDown(e, index)}
             disabled={isDisabled}
           >
-            {tab.label}
+            {tab.iconOnly ? <span aria-hidden="true" className="inline-flex">{tab.icon}</span> : tab.label}
           </button>
+        );
+        return tab.iconOnly ? (
+          <Tooltip key={tab.value} content={tab.label} align="center">
+            {button}
+          </Tooltip>
+        ) : (
+          button
         );
       })}
     </div>
