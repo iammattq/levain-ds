@@ -1,13 +1,16 @@
 import React, { useState } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Popover, anchorPopup } from '../Popover';
+import { Popover, anchorPopup, type PopoverAnchorProps } from '../Popover';
 import { Modal } from '../Modal';
 
-// framer-motion as plain elements: no animation, its props dropped
+// framer-motion as plain elements: no animation, its props dropped but where it goes (data-left, data-top)
 jest.mock('framer-motion', () => {
   const R = jest.requireActual('react') as typeof React;
-  const strip = ({ initial, animate, exit, transition, layout, ...rest }: Record<string, unknown>) => rest;
+  const strip = ({ initial, animate, exit, transition, layout, ...rest }: Record<string, unknown>) => {
+    const { left, top } = (animate ?? {}) as { left?: number; top?: number };
+    return left === undefined ? rest : { ...rest, 'data-left': left, 'data-top': top };
+  };
   const div = R.forwardRef<HTMLDivElement, Record<string, unknown>>((props, ref) =>
     R.createElement('div', { ...strip(props), ref })
   );
@@ -227,5 +230,135 @@ describe('anchorPopup', () => {
     expect(a.left).toBe(1280 - 8 - 200);
     const b = anchorPopup(el({ left: 2, top: 100, width: 20, height: 28 }), PANEL, { align: 'start', alignOffset: 12 });
     expect(b.left).toBe(8);
+  });
+});
+
+describe('Popover with an anchor', () => {
+  const rect = (left: number, top: number, width: number, height: number) =>
+    ({ left, top, width, height, x: left, y: top, right: left + width, bottom: top + height, toJSON: () => null }) as DOMRect;
+  // jsdom's Range has no getBoundingClientRect
+  const range = (box: DOMRect) => {
+    const r = document.createRange();
+    const at = { box };
+    Object.defineProperty(r, 'getBoundingClientRect', { value: () => at.box });
+    return Object.assign(r, { move: (b: DOMRect) => { at.box = b; } }) as Range & { move: (b: DOMRect) => void };
+  };
+  const at = () => { const { left, top } = surface()!.dataset; return { left: Number(left), top: Number(top) }; };
+  const panel = () => screen.queryByRole('dialog', { name: 'Comment' });
+
+  const Note = ({ anchor, open = true, onOpenChange = () => {}, ...rest }: Partial<PopoverAnchorProps>) => (
+    <Popover label="Comment" anchor={anchor ?? null} open={open} onOpenChange={onOpenChange} {...rest}>
+      <button type="button">Save</button>
+    </Popover>
+  );
+
+  it('opens beside a point, portalled, with focus inside', () => {
+    render(<Note anchor={{ x: 300, y: 200 }} />);
+    expect(at()).toEqual({ left: 300, top: 206 });
+    expect(surface()!.parentElement).toBe(document.body);
+    expect(screen.getByText('Save')).toHaveFocus();
+  });
+
+  it('a point at the window\'s corner is a point like any other', () => {
+    render(<Note anchor={{ x: 0, y: 0 }} />);
+    expect(panel()).toBeInTheDocument();
+    expect(at()).toEqual({ left: 8, top: 8 });
+  });
+
+  it('a bare point closes on a page scroll, not on a scroll inside the panel', () => {
+    const onOpenChange = jest.fn();
+    render(<Note anchor={{ x: 300, y: 200 }} onOpenChange={onOpenChange} />);
+    fireEvent.scroll(panel()!);
+    expect(onOpenChange).not.toHaveBeenCalled();
+    fireEvent.scroll(document);
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it('opens under a Range and follows it as the page scrolls', () => {
+    const onOpenChange = jest.fn();
+    const r = range(rect(120, 300, 80, 20));
+    render(<Note anchor={r} onOpenChange={onOpenChange} />);
+    expect(at()).toEqual({ left: 120, top: 326 });
+    r.move(rect(120, 250, 80, 20));
+    fireEvent.scroll(document);
+    expect(at()).toEqual({ left: 120, top: 276 });
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it('a DOMRect is a box, though it has x and y', () => {
+    const box = rect(120, 300, 80, 20);
+    render(<Note anchor={{ ...box, getBoundingClientRect: () => box } as never} />);
+    expect(at()).toEqual({ left: 120, top: 326 });
+  });
+
+  it('follows an anchor that changes while it is open', () => {
+    const { rerender } = render(<Note anchor={{ x: 300, y: 200 }} />);
+    rerender(<Note anchor={{ x: 400, y: 100 }} />);
+    expect(at()).toEqual({ left: 400, top: 106 });
+  });
+
+  it('stays where it was when the Range empties or the anchor goes null', () => {
+    const r = range(rect(120, 300, 80, 20));
+    const { rerender } = render(<Note anchor={r} />);
+    r.move(rect(0, 0, 0, 0));
+    fireEvent.scroll(document);
+    expect(at()).toEqual({ left: 120, top: 326 });
+    rerender(<Note anchor={null} />);
+    fireEvent(window, new Event('resize'));
+    expect(panel()).toBeInTheDocument();
+    expect(at()).toEqual({ left: 120, top: 326 });
+    rerender(<Note anchor={null} open={false} />);
+    expect(panel()).toBeNull();
+  });
+
+  it('with nothing to open beside, it does not open; it does once there is an anchor', () => {
+    const { rerender } = render(<Note anchor={null} />);
+    expect(panel()).toBeNull();
+    rerender(<Note anchor={range(rect(0, 0, 0, 0))} />);
+    expect(panel()).toBeNull();
+    rerender(<Note anchor={{ x: 300, y: 200 }} />);
+    expect(at()).toEqual({ left: 300, top: 206 });
+  });
+
+  it('reopens at its new anchor, not at the last one', () => {
+    const { rerender } = render(<Note anchor={{ x: 300, y: 200 }} />);
+    rerender(<Note anchor={null} open={false} />);
+    rerender(<Note anchor={null} />);
+    expect(panel()).toBeNull();
+    rerender(<Note anchor={{ x: 50, y: 60 }} />);
+    expect(at()).toEqual({ left: 50, top: 66 });
+  });
+
+  it('Escape, a press outside and Tab past the end each ask to close', async () => {
+    const onOpenChange = jest.fn();
+    render(<><Note anchor={{ x: 300, y: 200 }} onOpenChange={onOpenChange} /><button type="button">Elsewhere</button></>);
+    await userEvent.keyboard('{Escape}');
+    expect(onOpenChange).toHaveBeenCalledTimes(1);
+    fireEvent.pointerDown(screen.getByText('Elsewhere'));
+    expect(onOpenChange).toHaveBeenCalledTimes(2);
+    screen.getByText('Save').focus();
+    await userEvent.tab();
+    expect(onOpenChange).toHaveBeenCalledTimes(3);
+    expect(onOpenChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it('gives focus to returnFocus as it closes, else back to what had it', () => {
+    const to = React.createRef<HTMLButtonElement>();
+    const Page = ({ open, ret }: { open: boolean; ret: boolean }) => (
+      <>
+        <button type="button">Before</button>
+        <button type="button" ref={to}>Return</button>
+        <Note anchor={{ x: 300, y: 200 }} open={open} returnFocus={ret ? to : undefined} />
+      </>
+    );
+    const { rerender } = render(<Page open={false} ret={false} />);
+    screen.getByText('Before').focus();
+    rerender(<Page open ret={false} />);
+    rerender(<Page open={false} ret={false} />);
+    expect(screen.getByText('Before')).toHaveFocus();
+    rerender(<Page open ret />);
+    expect(screen.getByText('Save')).toHaveFocus();
+    rerender(<Page open={false} ret />);
+    expect(screen.getByText('Return')).toHaveFocus();
   });
 });
