@@ -1,6 +1,6 @@
 import { act, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { Transcript, TranscriptMessage } from '../Transcript';
+import { Transcript, TranscriptItem, TranscriptMessage } from '../Transcript';
 import { StatusCard } from '../StatusCard';
 import { RelativeTime } from '../../components/RelativeTime';
 
@@ -155,8 +155,28 @@ describe('Transcript', () => {
     });
   });
 
-  it('stops its timer when a message leaves', () => {
-    const { unmount } = render(chat());
+  it('says what sits between messages once, in a TranscriptItem, and not the mark it gains later', async () => {
+    const options = (chosen: boolean) => <><button>It doubled{chosen && <span>, chosen</span>}</button><button>Not yet</button></>;
+    const heardIn = async (item: (chosen: boolean) => ReactNode) => {
+      const { rerender, unmount } = render(chat());
+      const heard = listen(screen.getByRole('log'));
+      rerender(chat(item(false)));
+      await pass(1000);
+      const placed = heard();
+      rerender(chat(item(true)));
+      await pass(5000);
+      const later = heard();
+      unmount();
+      return { placed, later };
+    };
+    expect(await heardIn(chosen => <TranscriptItem>{options(chosen)}</TranscriptItem>)).toEqual({ placed: ['It doubled Not yet'], later: [] });
+    // on its own it stays live
+    expect(await heardIn(chosen => <div>{options(chosen)}</div>)).toEqual({ placed: ['It doubled Not yet'], later: [', chosen'] });
+  });
+
+  it('stops its timers when messages and items leave', () => {
+    const { unmount } = render(chat(<TranscriptItem>A card</TranscriptItem>));
+    expect(jest.getTimerCount()).toBe(3);
     unmount();
     expect(jest.getTimerCount()).toBe(0);
   });

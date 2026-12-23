@@ -1,9 +1,11 @@
 // T875: Transcript, a chat about a levain as plain text: every kind of block a reply has, a Button and a StatusCard in a
-// message, a line between messages that unfolds older ones, and a long reply that streams in. The page owns the
+// message, options between two messages, a button that unfolds older ones, and a long reply that streams in. The page owns the
 // scroller and follows a growing reply only while you are at its end. The elements are written out here, as an app's
 // Markdown would make them. ?only=transcript shows only this section; &stream=1 starts the reply on load.
-import { Button, RelativeTime, StatusCard, Transcript, TranscriptMessage } from '@levain/ui-react';
+import { Button, RelativeTime, StatusCard, Transcript, TranscriptItem, TranscriptMessage } from '@levain/ui-react';
+import { Check } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import type { SectionComponent } from './catalogue';
 
 const MIN = 60_000;
@@ -55,6 +57,7 @@ function Streamed({ count }: { count: number }) {
 
 export function TranscriptDemo({ Section }: { Section: SectionComponent }) {
   const [older, setOlder] = useState(false);
+  const [doubled, setDoubled] = useState<boolean>();
   const [asked, setAsked] = useState(() => new URLSearchParams(location.search).get('stream') === '1');
   const [count, setCount] = useState(ARRIVES);
   const scroller = useRef<HTMLDivElement>(null);
@@ -68,12 +71,14 @@ export function TranscriptDemo({ Section }: { Section: SectionComponent }) {
   }, [asked]);
   // follow the reply while the reader is at the end; scrolling up stops it
   useLayoutEffect(() => { if (atEnd.current) scroller.current!.scrollTop = scroller.current!.scrollHeight; }, [asked, count]);
+  // the button goes as the older message comes, so focus moves to that message
+  const unfold = () => { flushSync(() => setOlder(true)); document.getElementById('chat-0')!.focus(); };
   const ask = () => { atEnd.current = true; setCount(ARRIVES); setAsked(true); };
 
   return (
     <Section title="A chat transcript" note="Transcript: a conversation as plain text, each message set in Prose under who said it and when. A screen reader says a new message once, and not again as a reply streams in. The page owns the scrolling.">
       <div data-demo="transcript" className="space-y-md">
-        <div className="space-y-sm rounded-[var(--radius-xl)] border border-[var(--color-border-subtle)] py-md">
+        <div className="space-y-sm rounded-[var(--radius-xl)] border border-[var(--color-border-default)] py-md">
           <div
             ref={scroller} tabIndex={0} role="region" aria-label="The chat, scrolls" data-demo="transcript-scroller"
             onScroll={e => {
@@ -91,7 +96,7 @@ export function TranscriptDemo({ Section }: { Section: SectionComponent }) {
                 <div aria-live="off" className="flex flex-col items-start gap-lg">
                   {older
                     ? <TranscriptMessage id="chat-0" speaker="You" own time={ago(190)}><p>I left my starter at the back of the fridge for three weeks.</p></TranscriptMessage>
-                    : <Button size="sm" variant="ghost" onClick={() => setOlder(true)}>Show 1 older message</Button>}
+                    : <Button size="sm" variant="ghost" onClick={unfold}>Show 1 older message</Button>}
                 </div>
                 <TranscriptMessage id="chat-1" speaker="You" own time={ago(47)}>
                   <p>There is grey water on my starter and it smells like nail varnish. Is it dead?</p>
@@ -119,6 +124,15 @@ export function TranscriptDemo({ Section }: { Section: SectionComponent }) {
                   <p>To weigh the next one:</p>
                   <pre tabIndex={0}><code>{'flour = levain * 3\nwater = levain * 3  # the same again, at 26 °C if the kitchen is cold'}</code></pre>
                 </TranscriptMessage>
+                <TranscriptItem>
+                  <div role="group" aria-label="Has it doubled?" className="flex flex-wrap gap-2xs">
+                    {[true, false].map(yes => (
+                      <Button key={String(yes)} size="sm" aria-pressed={doubled === yes} Icon={doubled === yes ? Check : undefined} onClick={() => setDoubled(yes)}>
+                        {yes ? 'It doubled' : 'Not yet'}
+                      </Button>
+                    ))}
+                  </div>
+                </TranscriptItem>
                 <TranscriptMessage id="chat-3" speaker="You" own time={ago(12)}>
                   <p>It doubled. Can you remind me about the next feed?</p>
                 </TranscriptMessage>
@@ -139,7 +153,7 @@ export function TranscriptDemo({ Section }: { Section: SectionComponent }) {
         </div>
         <div className="space-y-2xs">
           <p className="type-caption text-[var(--color-text-muted)]">The card and the button on their own</p>
-          <div className="rounded-[var(--radius-xl)] border border-[var(--color-border-subtle)] p-md"><div className="max-w-prose"><Pieces side="out" /></div></div>
+          <div className="rounded-[var(--radius-xl)] border border-[var(--color-border-default)] p-md"><div className="max-w-prose"><Pieces side="out" /></div></div>
         </div>
       </div>
     </Section>

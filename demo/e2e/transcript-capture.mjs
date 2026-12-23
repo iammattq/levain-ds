@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // T875: Transcript. Run on the PC through demo/e2e/stack.sh:
 //   ringmaster heavy t875 --kind capture --on pc --out <out> sh demo/e2e/stack.sh <out> transcript-capture.mjs
-// Ten frames, Sage light and dark, at 1280 and on a phone (Playwright's iPhone 14): `chat` is the conversation at its
+// Eight frames, Sage light and dark, at 1280 and on a phone (Playwright's iPhone 14): `chat` is the conversation at its
 // top (headings, a list, code, a table in its box), `reply` its end once the long reply has streamed in (the StatusCard
-// and Button in a message above it), and on a phone `card` is that message. Then what jsdom can't show, in every one of them: a component in a message has the
+// and Button in a message above it), and on a phone `card`, that message and what is above it, stands in for `chat`. Then what jsdom can't show, in every one of them: a component in a message has the
 // computed styles it has on its own; nothing is wider than the page; the table scrolls in its box; the page follows the
-// reply; a jump focuses a message; and what the browser hands to a screen reader: the log, its articles, which of them
+// reply; a jump focuses a message, and so does unfolding an older one, its ring whole; options between messages go quiet; and what the browser hands to a screen reader: the log, its articles, which of them
 // are live, before and after a reply has arrived. Writes the frames and behaviour.json, and with SHEET=1 composite.png.
 // CHECKS_ONLY=1 checks without writing a picture.
 import { createRequire } from 'node:module';
@@ -48,9 +48,9 @@ const run = async (width, mode) => {
   const shot = async name => { if (pictures) await page.screenshot({ path: `${out}/${name}-${key}.png` }); };
   const sideways = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   await page.locator('[data-demo="transcript"]').evaluate(e => e.scrollIntoView({ block: 'start' }));
-  await shot('chat');
-  // on a phone the card in a message fits in neither other frame
-  if (width === 390) {
+  // on a phone the chat's end shows as much as its top, and the card in a message too
+  if (width === 1280) await shot('chat');
+  else {
     await page.evaluate(() => { document.querySelector('[data-demo="transcript-scroller"]').scrollTop = 1e6; });
     await shot('card');
     await page.evaluate(() => { document.querySelector('[data-demo="transcript-scroller"]').scrollTop = 0; });
@@ -105,6 +105,19 @@ const run = async (width, mode) => {
     return { focused: document.activeElement === m, top: m.getBoundingClientRect().top - box.getBoundingClientRect().top };
   });
   check('jump', jumped.focused && Math.abs(jumped.top) <= 2, jumped);
+
+  const mark = page.getByRole('button', { name: 'It doubled' }), item = page.locator('[role="log"] > div', { has: mark });
+  await mark.click();
+  const picked = { live: await item.getAttribute('aria-live'), pressed: await mark.getAttribute('aria-pressed'), marks: await item.locator('svg').count() };
+  check('optionsQuiet', picked.live === 'off' && picked.pressed === 'true' && picked.marks === 1, picked);
+  await page.getByRole('button', { name: 'Show 1 older message' }).focus();
+  await page.keyboard.press('Enter');
+  const unfolded = await page.evaluate(() => {
+    const m = document.activeElement, s = getComputedStyle(m), out = parseFloat(s.outlineWidth) + parseFloat(s.outlineOffset);
+    const a = m.getBoundingClientRect(), b = document.querySelector('[data-demo="transcript-scroller"]').getBoundingClientRect();
+    return { focused: m.id, ring: s.outlineStyle, out, room: { left: a.left - b.left, top: a.top - b.top } };
+  });
+  check('unfoldKeepsFocus', unfolded.focused === 'chat-0' && unfolded.ring === 'solid' && unfolded.out === 6 && Math.min(...Object.values(unfolded.room)) >= 6, unfolded);
   await ctx.close();
 };
 await Promise.all([1280, 390].flatMap(w => ['light', 'dark'].map(m => run(w, m))));
@@ -117,7 +130,7 @@ if (!ok) console.log(JSON.stringify({ seen, errors }, null, 1));
 if (pictures && process.env.SHEET) {
   const sheet = await browser.newPage({ viewport: { width: 1800, height: 600 } });
   const img = k => `data:image/png;base64,${fs.readFileSync(`${out}/${k}.png`).toString('base64')}`;
-  await sheet.setContent(`<style>body{margin:0;padding:16px;background:#ccc;font:13px system-ui}div{display:flex;gap:10px;margin-bottom:14px}figure{margin:0}figcaption{height:20px}img{display:block;height:520px}</style>${['light', 'dark'].map(m => `<div>${['chat-1280', 'reply-1280', 'chat-390', 'reply-390'].map(k => `<figure><figcaption>${k} ${m}</figcaption><img src="${img(`${k}-${m}`)}"></figure>`).join('')}</div>`).join('')}`);
+  await sheet.setContent(`<style>body{margin:0;padding:16px;background:#ccc;font:13px system-ui}div{display:flex;gap:10px;margin-bottom:14px}figure{margin:0}figcaption{height:20px}img{display:block;height:520px}</style>${['light', 'dark'].map(m => `<div>${['chat-1280', 'reply-1280', 'card-390', 'reply-390'].map(k => `<figure><figcaption>${k} ${m}</figcaption><img src="${img(`${k}-${m}`)}"></figure>`).join('')}</div>`).join('')}`);
   await sheet.screenshot({ path: `${out}/composite.png`, fullPage: true });
 }
 await browser.close();

@@ -4,7 +4,7 @@
  * Transcript (T875): a conversation as plain text, each message under a line saying who and when.
  *
  * <Transcript label> holds <TranscriptMessage>s, and anything else the app puts between them (a card, a button that
- * unfolds older messages). A message's children are the elements the app renders from its Markdown, set in
+ * unfolds older messages), each in a <TranscriptItem> if it changes. A message's children are the elements the app renders from its Markdown, set in
  * <Prose size="sm">; a levain component among them goes in an element marked `not-prose`.
  *
  * It is a role="log", so a screen reader says each new message as it is added, once. A reply that streams in is said as
@@ -12,6 +12,7 @@
  * - aria-relevant="additions": words added to a paragraph, or a time that ticks, are not news. A new element is.
  * - so a second after a message arrives it takes aria-live="off", which covers the paragraphs that come later. It can't
  *   start with it: a screen reader leaves a part marked off out of what it says about the new message.
+ * - TranscriptItem does the same for what sits between messages, so a chosen mark or a new row isn't said as news.
  *
  * It doesn't scroll: the app owns the scroller round it, and whether to follow a growing reply.
  */
@@ -29,6 +30,11 @@ export interface TranscriptProps {
   children?: ReactNode;
 }
 
+export interface TranscriptItemProps {
+  /** What sits between two messages: a card, options to pick from. */
+  children?: ReactNode;
+}
+
 export interface TranscriptMessageProps {
   /** The message's id in the page, for links and jumps. The message takes focus from script (tabIndex={-1}). */
   id: string;
@@ -42,6 +48,16 @@ export interface TranscriptMessageProps {
   children?: ReactNode;
 }
 
+/** aria-live for something added to the log: live as it arrives, so it is said, and off from then on. */
+function useSaidOnce(): 'off' | undefined {
+  const [said, setSaid] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSaid(true), SAID_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  return said ? 'off' : undefined;
+}
+
 export function Transcript({ label, children }: TranscriptProps) {
   return (
     <div role="log" aria-label={label} aria-relevant="additions" className="flex min-w-0 flex-col gap-lg">
@@ -50,19 +66,19 @@ export function Transcript({ label, children }: TranscriptProps) {
   );
 }
 
+export function TranscriptItem({ children }: TranscriptItemProps) {
+  return <div aria-live={useSaidOnce()} className="min-w-0">{children}</div>;
+}
+
 export function TranscriptMessage({ id, speaker, time, own = false, children }: TranscriptMessageProps) {
   const speakerId = useId();
-  const [said, setSaid] = useState(false);
-  useEffect(() => {
-    const timer = setTimeout(() => setSaid(true), SAID_AFTER_MS);
-    return () => clearTimeout(timer);
-  }, []);
+  const live = useSaidOnce();
   return (
     <article
       id={id}
       tabIndex={-1}
       aria-labelledby={speakerId}
-      aria-live={said ? 'off' : undefined}
+      aria-live={live}
       data-own={own || undefined}
       className="flex min-w-0 flex-col gap-3xs rounded-[var(--radius-xs)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
     >
