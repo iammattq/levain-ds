@@ -296,6 +296,10 @@
         "value": "--color-state-active",
         "description": "Active/pressed state overlay. Strongest interaction state."
       }
+    },
+    "highlight": {
+      "value": "--color-highlight",
+      "description": "Marked text: the theme's primary at 16%, over any page surface. Only --color-text-default and --color-text-muted go on it (4.5:1 in every theme); faint and link text don't pass. A grey wash in Cobalt Mono and Cobalt Warm, whose primary is near-black or near-white."
     }
   },
   "typography": {

@@ -379,6 +379,10 @@
         }
       ]
     },
+    "highlightToken": {
+      "token": "--color-highlight",
+      "usage": "The background of marked text: the theme's primary at 16%, light and dark. Put only --color-text-default or --color-text-muted on it: both keep 4.5:1 on every surface in all nine themes; --color-text-faint and --color-text-link don't. In Cobalt Mono and Cobalt Warm it reads as a grey wash, since their primary is near-black (light) or near-white (dark)."
+    },
     "principles": [
       "Use colors semantically based on their intended purpose.",
       "--color-primary is for primary actions and key interactive elements.",

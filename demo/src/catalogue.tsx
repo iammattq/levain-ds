@@ -222,6 +222,12 @@ export function ColourSpecimen({ Section }: { Section: SectionComponent }) {
             </ul>
           </div>
         ))}
+        <div className="space-y-2xs rounded-[var(--radius-lg)] bg-[var(--color-surface-card)] p-sm" data-demo="highlight">
+          <p className="type-label">Highlight</p>
+          <p className="type-body-sm">A line with <mark className="rounded-xs bg-[var(--color-highlight)] text-[var(--color-text-default)]">marked words in it</mark>, and then the rest of the line.</p>
+          <p className="type-body-sm text-[var(--color-text-muted)]">Muted text with <mark className="rounded-xs bg-[var(--color-highlight)] text-[var(--color-text-muted)]">marked words in it</mark> too.</p>
+          <code className="type-caption text-[var(--color-text-muted)]">--color-highlight</code>
+        </div>
       </div>
     </Section>
   );
