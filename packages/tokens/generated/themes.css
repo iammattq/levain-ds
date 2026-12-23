@@ -130,6 +130,7 @@ html[data-levain-theme="sage"], [data-levain-theme="sage"], [data-levain-theme="
   --color-state-hover: oklch(0% 0 0 / 10%);
   --color-state-focus: oklch(0% 0 0 / 12%);
   --color-state-active: oklch(0% 0 0 / 14%);
+  --color-highlight: color-mix(in srgb, #97A888 16%, transparent);
   --color-text-on-primary: #000000;
   --color-text-on-accent: #000000;
   --color-gradient-start: #97A888;
@@ -229,6 +230,7 @@ html[data-levain-theme="sage"], [data-levain-theme="sage"], [data-levain-theme="
   --color-state-hover: oklch(100% 0 0 / 6%);
   --color-state-focus: oklch(100% 0 0 / 8%);
   --color-state-active: oklch(100% 0 0 / 10%);
+  --color-highlight: color-mix(in srgb, #97A888 16%, transparent);
   --color-text-on-primary: #000000;
   --color-text-on-accent: #000000;
   --color-gradient-start: #97A888;
@@ -328,6 +330,7 @@ html[data-levain-theme="harbor"], [data-levain-theme="harbor"], [data-levain-the
   --color-state-hover: oklch(0% 0 0 / 10%);
   --color-state-focus: oklch(0% 0 0 / 12%);
   --color-state-active: oklch(0% 0 0 / 14%);
+  --color-highlight: color-mix(in srgb, #547385 16%, transparent);
   --color-text-on-primary: #ffffff;
   --color-text-on-accent: #000000;
   --color-gradient-start: #547385;
@@ -427,6 +430,7 @@ html[data-levain-theme="harbor"], [data-levain-theme="harbor"], [data-levain-the
   --color-state-hover: oklch(100% 0 0 / 6%);
   --color-state-focus: oklch(100% 0 0 / 8%);
   --color-state-active: oklch(100% 0 0 / 10%);
+  --color-highlight: color-mix(in srgb, #547385 16%, transparent);
   --color-text-on-primary: #ffffff;
   --color-text-on-accent: #000000;
   --color-gradient-start: #547385;
@@ -526,6 +530,7 @@ html[data-levain-theme="mulberry"], [data-levain-theme="mulberry"], [data-levain
   --color-state-hover: oklch(0% 0 0 / 10%);
   --color-state-focus: oklch(0% 0 0 / 12%);
   --color-state-active: oklch(0% 0 0 / 14%);
+  --color-highlight: color-mix(in srgb, #875E77 16%, transparent);
   --color-text-on-primary: #ffffff;
   --color-text-on-accent: #000000;
   --color-gradient-start: #875E77;
@@ -625,6 +630,7 @@ html[data-levain-theme="mulberry"], [data-levain-theme="mulberry"], [data-levain
   --color-state-hover: oklch(100% 0 0 / 6%);
   --color-state-focus: oklch(100% 0 0 / 8%);
   --color-state-active: oklch(100% 0 0 / 10%);
+  --color-highlight: color-mix(in srgb, #875E77 16%, transparent);
   --color-text-on-primary: #ffffff;
   --color-text-on-accent: #000000;
   --color-gradient-start: #875E77;
@@ -724,6 +730,7 @@ html[data-levain-theme="slate"], [data-levain-theme="slate"], [data-levain-theme
   --color-state-hover: oklch(0% 0 0 / 10%);
   --color-state-focus: oklch(0% 0 0 / 12%);
   --color-state-active: oklch(0% 0 0 / 14%);
+  --color-highlight: color-mix(in srgb, #626F77 16%, transparent);
   --color-text-on-primary: #ffffff;
   --color-text-on-accent: #ffffff;
   --color-gradient-start: #626F77;
@@ -823,6 +830,7 @@ html[data-levain-theme="slate"], [data-levain-theme="slate"], [data-levain-theme
   --color-state-hover: oklch(100% 0 0 / 6%);
   --color-state-focus: oklch(100% 0 0 / 8%);
   --color-state-active: oklch(100% 0 0 / 10%);
+  --color-highlight: color-mix(in srgb, #626F77 16%, transparent);
   --color-text-on-primary: #ffffff;
   --color-text-on-accent: #ffffff;
   --color-gradient-start: #626F77;
@@ -922,6 +930,7 @@ html[data-levain-theme="linen"], [data-levain-theme="linen"], [data-levain-theme
   --color-state-hover: oklch(0% 0 0 / 10%);
   --color-state-focus: oklch(0% 0 0 / 12%);
   --color-state-active: oklch(0% 0 0 / 14%);
+  --color-highlight: color-mix(in srgb, #BFA98E 16%, transparent);
   --color-text-on-primary: #000000;
   --color-text-on-accent: #000000;
   --color-gradient-start: #BFA98E;
@@ -1021,6 +1030,7 @@ html[data-levain-theme="linen"], [data-levain-theme="linen"], [data-levain-theme
   --color-state-hover: oklch(100% 0 0 / 6%);
   --color-state-focus: oklch(100% 0 0 / 8%);
   --color-state-active: oklch(100% 0 0 / 10%);
+  --color-highlight: color-mix(in srgb, #BFA98E 16%, transparent);
   --color-text-on-primary: #000000;
   --color-text-on-accent: #000000;
   --color-gradient-start: #BFA98E;
@@ -1120,6 +1130,7 @@ html[data-levain-theme="atrium"], [data-levain-theme="atrium"], [data-levain-the
   --color-state-hover: oklch(0% 0 0 / 8%);
   --color-state-focus: oklch(0% 0 0 / 10%);
   --color-state-active: oklch(0% 0 0 / 12%);
+  --color-highlight: color-mix(in srgb, #6F7479 16%, transparent);
   --color-text-on-primary: #ffffff;
   --color-text-on-accent: #000000;
   --color-gradient-start: #6F7479;
@@ -1219,6 +1230,7 @@ html[data-levain-theme="atrium"], [data-levain-theme="atrium"], [data-levain-the
   --color-state-hover: oklch(100% 0 0 / 6%);
   --color-state-focus: oklch(100% 0 0 / 8%);
   --color-state-active: oklch(100% 0 0 / 10%);
+  --color-highlight: color-mix(in srgb, #6F7479 16%, transparent);
   --color-text-on-primary: #ffffff;
   --color-text-on-accent: #000000;
   --color-gradient-start: #6F7479;
@@ -1318,6 +1330,7 @@ html[data-levain-theme="heather"], [data-levain-theme="heather"], [data-levain-t
   --color-state-hover: oklch(0% 0 0 / 9%);
   --color-state-focus: oklch(0% 0 0 / 11%);
   --color-state-active: oklch(0% 0 0 / 13%);
+  --color-highlight: color-mix(in srgb, #968D9A 16%, transparent);
   --color-text-on-primary: #000000;
   --color-text-on-accent: #000000;
   --color-gradient-start: #968D9A;
@@ -1417,6 +1430,7 @@ html[data-levain-theme="heather"], [data-levain-theme="heather"], [data-levain-t
   --color-state-hover: oklch(100% 0 0 / 6%);
   --color-state-focus: oklch(100% 0 0 / 8%);
   --color-state-active: oklch(100% 0 0 / 10%);
+  --color-highlight: color-mix(in srgb, #968D9A 16%, transparent);
   --color-text-on-primary: #000000;
   --color-text-on-accent: #000000;
   --color-gradient-start: #968D9A;
@@ -1516,6 +1530,7 @@ html[data-levain-theme="cobalt-mono"], [data-levain-theme="cobalt-mono"], [data-
   --color-state-hover: oklch(0% 0 0 / 4%);
   --color-state-focus: oklch(0% 0 0 / 6%);
   --color-state-active: oklch(0% 0 0 / 8%);
+  --color-highlight: color-mix(in srgb, #0d0d0d 16%, transparent);
   --color-text-on-primary: #ffffff;
   --color-text-on-accent: #ffffff;
   --color-gradient-start: #2451C9;
@@ -1615,6 +1630,7 @@ html[data-levain-theme="cobalt-mono"], [data-levain-theme="cobalt-mono"], [data-
   --color-state-hover: oklch(100% 0 0 / 5%);
   --color-state-focus: oklch(100% 0 0 / 7%);
   --color-state-active: oklch(100% 0 0 / 9%);
+  --color-highlight: color-mix(in srgb, #ffffff 16%, transparent);
   --color-text-on-primary: #0d0d0d;
   --color-text-on-accent: #0d0d0d;
   --color-gradient-start: #2451C9;
@@ -1714,6 +1730,7 @@ html[data-levain-theme="cobalt-warm"], [data-levain-theme="cobalt-warm"], [data-
   --color-state-hover: oklch(0% 0 0 / 4%);
   --color-state-focus: oklch(0% 0 0 / 6%);
   --color-state-active: oklch(0% 0 0 / 8%);
+  --color-highlight: color-mix(in srgb, #0e0d09 16%, transparent);
   --color-text-on-primary: #fefdfb;
   --color-text-on-accent: #fefdfb;
   --color-gradient-start: #3A4FC8;
@@ -1813,6 +1830,7 @@ html[data-levain-theme="cobalt-warm"], [data-levain-theme="cobalt-warm"], [data-
   --color-state-hover: oklch(100% 0 0 / 5%);
   --color-state-focus: oklch(100% 0 0 / 7%);
   --color-state-active: oklch(100% 0 0 / 9%);
+  --color-highlight: color-mix(in srgb, #fefdfb 16%, transparent);
   --color-text-on-primary: #0e0d09;
   --color-text-on-accent: #0e0d09;
   --color-gradient-start: #3A4FC8;

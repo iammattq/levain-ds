@@ -18,7 +18,7 @@
     "The editor opens in a portalled popover beside the chip, on whichever side has room",
     "Sizes from the input scale ('2xs' to 'lg', utils/inputSizing.ts), default 'md'; compact is the deprecated alias for 'xs'",
     "Keyboard ring on the chip: 2px var(--color-border-focus), offset 2px on var(--color-surface-canvas)",
-    "Error state: var(--color-error) borders and message; disabled: a transparent chip, var(--color-text-disabled) text"
+    "Error state: var(--color-error) borders and message (var(--color-error-fg) for the caption-sized message of 2xs, xs and sm); disabled: a transparent chip, var(--color-text-disabled) text"
   ],
   "accessibility": [
     "The chip is a button named 'Edit <label> gradient' (or by aria-label / aria-labelledby passed through), with aria-expanded and aria-haspopup=\"dialog\"",

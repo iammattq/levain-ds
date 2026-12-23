@@ -8,33 +8,48 @@
     "Uncontrolled by default; pass open and onOpenChange to control it",
     "Pass children as a function to get close, for a control that finishes the job (Save, a pick)",
     "Menu (T41) is a Popover with role=\"menu\"; for a list of actions wait for Menu rather than building rows in a Popover",
-    "Not for a modal task (use Modal) or a hover hint (Tooltip, T42)"
+    "Not for a modal task (use Modal) or a hover hint (Tooltip, T42)",
+    "To open beside the selected text or a point, pass anchor in place of trigger, with open and onOpenChange: a Range is followed as the page scrolls, a bare { x, y } closes on scroll",
+    "A Range's box spans every line it touches: for a selection over several lines, pass the last of range.getClientRects() (as { getBoundingClientRect: () => rects[rects.length - 1] }, read afresh each time) to open under the end of the text",
+    "Any scroll closes a panel at a bare point: the page's, another list's, or one a phone keyboard causes as a field inside takes focus. With a field in it, anchor to an element or a Range",
+    "For a button that opens and closes it, use trigger, not anchor: a press on the anchor closes the panel, and the button's click then opens it again"
   ],
   "examples": [
     "<Popover label=\"Workers\" align=\"end\" alignOffset={4} className=\"w-60\"\n  trigger={p => <Button {...p} variant=\"ghost\" aria-label=\"Workers\"><Users size={16} /></Button>}>\n  <Slider label=\"Pool size\" min={1} max={8} value={n} onChange={setN} />\n</Popover>",
     "// controlled, closed from inside\n<Popover label=\"Rename\" open={open} onOpenChange={setOpen}\n  trigger={p => <Button {...p}>Rename</Button>}>\n  {close => <form onSubmit={e => { e.preventDefault(); save(); close(); }}>...</form>}\n</Popover>",
-    "// in a bar nothing clips: rendered beside the trigger, which shows over the surface as it morphs\n<Popover portal={false} label=\"Project\" trigger={p => <button {...p}>levain</button>}>...</Popover>"
+    "// in a bar nothing clips: rendered beside the trigger, which shows over the surface as it morphs\n<Popover portal={false} label=\"Project\" trigger={p => <button {...p}>levain</button>}>...</Popover>",
+    "// on the selected text: anchored to its Range, no trigger\n<Popover label=\"Comment\" anchor={range} open={range !== null} onOpenChange={o => { if (!o) setRange(null); }} returnFocus={textRef}>\n  <TextArea label=\"Comment\" value={text} onChange={setText} />\n</Popover>"
   ],
   "design": [
     "One surface: --color-surface-elevated, --elevation-3 with a 1px inset --color-border-subtle ring, --radius-lg corner",
     "Opens as recipe.morph from the trigger's box to the panel's; content follows with contentIn after contentOut; closes with contentOut then recipe.collapse. Reduce Motion: a fade in place",
     "Placed by calculatePopupPosition (utils/popupPosition): 6px from the trigger, start-aligned under it by default, flipped when the preferred side is short, kept viewportMargin (8px) inside the window, capped to the window's width",
     "Portalled to the body at z-index 60, above Modal and the StatusCard dialogs (z-50)",
-    "Content padding 0.75rem and width to fit by default; className sets the content box (w-60, p-1)"
+    "Content padding 0.75rem and width to fit by default; className sets the content box (w-60, p-1)",
+    "With anchor: it grows from the anchor's box (a point: from nothing) and collapses into it. If the anchor goes null or its box empties, it keeps the last one, so the closing motion still plays"
   ],
   "accessibility": [
     "The trigger gets aria-haspopup (the role), aria-expanded, and aria-controls naming the panel while it's open",
     "The panel has the role (dialog by default) and label as its accessible name",
     "Focus moves in (initialFocus, else the first control, else the panel) and back to the trigger on close",
     "Escape closes it via useDialogFocus: only the top layer answers, so a Popover in a Modal closes alone; a widget inside that claims Escape keeps it open",
-    "Not a focus trap: Tab past the last control or Shift+Tab before the first closes it, back to the trigger"
+    "Not a focus trap: Tab past the last control or Shift+Tab before the first closes it, back to the trigger",
+    "With anchor there is no trigger to go back to: focus returns to returnFocus, else to what had it. Pass returnFocus for selected text, where focus was usually on the page's body"
   ],
   "props": [
     {
       "name": "trigger",
       "type": "(props: PopoverTriggerProps) => ReactNode",
       "optional": false,
-      "description": "Renders the trigger; spread the given ref, onClick and aria props onto a button."
+      "description": "Renders the trigger; spread the given ref, onClick and aria props onto a button. Or pass anchor"
+    },
+    {
+      "name": "anchor",
+      "type": "PopoverAnchor | null",
+      "optional": true,
+      "defaultValue": "undefined",
+      "description": "In place of trigger: a point ({ x, y }, window coordinates) or anything with getBoundingClientRect() (an element, a DOM Range). With it, open and onOpenChange are required and there is no trigger, defaultOpen or portal (PopoverAnchorProps)",
+      "configurable": true
     },
     {
       "name": "children",
@@ -66,6 +81,14 @@
       "type": "(open: boolean) => void",
       "optional": true,
       "description": "Called when the trigger, Escape, a press outside, Tab or close asks to open or close."
+    },
+    {
+      "name": "returnFocus",
+      "type": "RefObject<HTMLElement | null>",
+      "optional": true,
+      "defaultValue": "undefined",
+      "description": "With anchor: what gets focus as it closes; by default what had it before",
+      "configurable": true
     },
     {
       "name": "placement",

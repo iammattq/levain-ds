@@ -23,10 +23,14 @@ export const GROUPS: { name: string; sections: Entry[] }[] = [
     { id: 'pickers', title: 'Colour pickers', note: 'ColorInput and GradientInput: open a swatch and the picker opens on the side with room.' },
     { id: 'controls', title: 'Checkboxes, a table, a calendar and more', note: 'Older pieces in every theme\'s colours: checkbox and radio, a status card\'s caution tone, a data table with selection and filters, a calendar, an image uploader.' },
   ] },
+  { name: 'Actions and navigation', sections: [
+    { id: 'buttons', title: 'Button', note: 'Filled, outlined, subtle (a thin neutral edge, no shadow) and ghost. Tab to one: the focus ring shows over the shadow.' },
+    { id: 'tabs', title: 'Tabs', note: 'A filled bar, or words with the chosen one underlined. An icon-only tab says its label as a tooltip, on hover and on keyboard focus.' },
+  ] },
   { name: 'Overlays', sections: [
-    { id: 'popover', title: 'Popover', note: 'A panel that grows out of its trigger, flips when there is no room, and closes on Escape, a press outside or Tab past its end.' },
+    { id: 'popover', title: 'Popover', note: 'A panel that grows out of its trigger, flips when there is no room, and closes on Escape, a press outside or Tab past its end. It can also open beside the selected text.' },
     { id: 'tooltip', title: 'Tooltip', note: 'A short hint for one control, after a 300 ms hover or at once on keyboard focus. The strip\'s is a toggle: a tap or Enter shows it.' },
-    { id: 'menu', title: 'Menu', note: 'A list of choices from a button, the chosen one checked. Arrows move, Enter or Space picks, Escape closes.' },
+    { id: 'menu', title: 'Menu', note: 'A list of choices from a button, the chosen one checked. Arrows move, Enter or Space picks, Escape closes. It can also open at a point, for a right-click.' },
     { id: 'drawer', title: 'Drawer', note: 'A full-height panel from the left over a scrim; focus moves in and back, the page stays still under it, a swipe left closes it.' },
     { id: 'fab', title: 'Floating menu', note: 'A round button in the corner that grows into a menu; choose a row to slide to its level, and a draft there survives closing.' },
     { id: 'bottom-sheet', title: 'Bottom sheet', note: 'A sheet from the bottom with a handle: swipe down or flick to close, or the ✕, a tap outside, Escape.' },
@@ -46,7 +50,7 @@ export const GROUPS: { name: string; sections: Entry[] }[] = [
     { id: 'sortable', title: 'Sortable lists and cards', note: 'Drag a card between the lists, or focus one and press Space, then the arrows. Click a card and it grows into its dialog.' },
     { id: 'decide', title: 'A card with its answers', note: 'StatusCard with actions on its face: a press on an answer never opens the card or starts a drag.' },
     { id: 'card-stack', title: 'Card stack', note: 'A row that piles at the right, and a pile on phones: scroll or swipe and the cards peel off and settle.' },
-    { id: 'columns', wide: true, title: 'Columns, Stack and Cluster', note: 'Column: a glyph, the title, the count, marks and an action over its cards; with scroll, the header stays.' },
+    { id: 'columns', wide: true, title: 'Columns, Stack and Cluster', note: 'Column: a glyph, the title, the count, marks and an action over its cards; with scroll, the header stays; compact sets the cards closer.' },
     { id: 'strip', title: 'Column strip', note: 'Columns on a phone: swipe between them or tap a pill; rest a dragged card at an edge and the strip pages.' },
     { id: 'timeline', title: 'Timeline', note: 'Dated entries in an ordered list, the current one\'s dot filled: a career and a release history.' },
     { id: 'command', title: 'Command block', note: 'Commands to copy, one at a time or all at once; the icon turns to a check for a moment.' },
@@ -54,6 +58,10 @@ export const GROUPS: { name: string; sections: Entry[] }[] = [
     { id: 'compare-slider', title: 'Image compare, slider', note: 'Before and after in one frame: drag the handle, or focus it and use the arrow keys.' },
   ] },
 ];
+
+/** What the page lists: every section, or the ones ?show= names by id (?show=buttons,tabs), for a look at a few parts. */
+const show = new URLSearchParams(location.search).get('show')?.split(',');
+const SHOWN = show ? GROUPS.map(g => ({ ...g, sections: g.sections.filter(s => show.includes(s.id)) })).filter(g => g.sections.length) : GROUPS;
 
 const ENTRIES = new Map(GROUPS.flatMap(g => g.sections.map(s => [s.id, s] as const)));
 
@@ -157,7 +165,7 @@ function Contents() {
   return (
     <nav aria-label="Sections" data-catalogue-toc className="rounded-[var(--radius-xl)] bg-[var(--color-surface-section)] p-sm">
       <div className="grid grid-cols-2 gap-x-md gap-y-sm sm:grid-cols-3 lg:grid-cols-5">
-        {GROUPS.map(g => (
+        {SHOWN.map(g => (
           <div key={g.name} className="space-y-3xs">
             <p className="type-label text-[var(--color-text-muted)]">{g.name}</p>
             <ul className="space-y-3xs">
@@ -181,7 +189,7 @@ export function Catalogue({ demos, theme0, themesReady, density0 }: {
     <div data-density={density === 'condensed' ? 'condensed' : undefined} className="mx-auto max-w-5xl space-y-xl px-lg py-lg">
       <Header theme0={theme0} themesReady={themesReady} density={density} setDensity={setDensity} />
       <Contents />
-      {GROUPS.map(g => (
+      {SHOWN.map(g => (
         <div key={g.name} className="space-y-xl">
           <h2 className="type-heading-2 border-b border-[var(--color-border-subtle)] pb-2xs">{g.name}</h2>
           {g.sections.map(s => <div key={s.id}>{demos[s.id]?.(sectionFor(s.id))}</div>)}
@@ -219,6 +227,12 @@ export function ColourSpecimen({ Section }: { Section: SectionComponent }) {
             </ul>
           </div>
         ))}
+        <div className="space-y-2xs rounded-[var(--radius-lg)] bg-[var(--color-surface-card)] p-sm" data-demo="highlight">
+          <p className="type-label">Highlight</p>
+          <p className="type-body-sm">A line with <mark className="rounded-xs bg-[var(--color-highlight)] text-[var(--color-text-default)]">marked words in it</mark>, and then the rest of the line.</p>
+          <p className="type-body-sm text-[var(--color-text-muted)]">Muted text with <mark className="rounded-xs bg-[var(--color-highlight)] text-[var(--color-text-muted)]">marked words in it</mark> too.</p>
+          <code className="type-caption text-[var(--color-text-muted)]">--color-highlight</code>
+        </div>
       </div>
     </Section>
   );

@@ -19,8 +19,8 @@
   ],
   "design": [
     "Labels use `.type-label` (14px medium) for consistent form styling.",
-    "Helper text uses `.type-caption` which includes muted color semantically.",
-    "Error messages use `.type-body-sm` (14px) with error color override.",
+    "Helper text uses `.type-caption`, muted by its own colour, and stays muted while disabled (at size lg, 14px, it greys to --color-text-disabled).",
+    "Error messages use `.type-body-sm` (14px) in --color-error at md and lg; the caption-sized errors of 2xs, xs and sm are in --color-error-fg, which reads at that size.",
     "Size xs (and its deprecated alias compact) uses h-7 (28px) height, smaller typography: `.type-label-sm` (12px) for labels, `.type-caption` for errors, `.type-caption-compact` (10px) for helper text. Aligns with Button size='xs'.",
     "Number inputs have custom styled increment/decrement buttons with ChevronUp/ChevronDown icons, replacing native browser spinners for consistent cross-browser appearance.",
     "One border colour per state: --color-border-subtle at rest, --color-error with an error, --color-border-emphasis while disabled"

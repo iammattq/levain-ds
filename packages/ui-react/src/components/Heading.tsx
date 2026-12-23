@@ -240,9 +240,7 @@ export default function Heading({
       !showBar && !noSpacing && 'pl-0',
       alignmentClasses[align],
       ownMargin,
-      inverted
-        ? 'text-[var(--color-text-inverted)]'
-        : 'text-[var(--color-text-muted)]'
+      'text-[var(--color-text-muted)]'
     );
 
   const hasBackNavigation = backLink || onBackClick;

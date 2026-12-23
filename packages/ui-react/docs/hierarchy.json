@@ -344,7 +344,7 @@
         {
           "name": "error",
           "tokens": ["--color-error", "--color-error-fg", "--color-error-bg"],
-          "usage": "Validation errors, destructive actions, alerts."
+          "usage": "Validation errors, destructive actions, alerts. Caption-sized error text takes --color-error-fg: --color-error is under 4.5:1 on most light surfaces."
         },
         {
           "name": "caution",
@@ -378,6 +378,10 @@
           "usage": "Active/pressed state overlay. Strongest interaction state."
         }
       ]
+    },
+    "highlightToken": {
+      "token": "--color-highlight",
+      "usage": "The background of marked text: the theme's primary at 16%, light and dark. Put only --color-text-default or --color-text-muted on it: both keep 4.5:1 on every surface in all nine themes; --color-text-faint and --color-text-link don't. In Cobalt Mono and Cobalt Warm it reads as a grey wash, since their primary is near-black (light) or near-white (dark)."
     },
     "principles": [
       "Use colors semantically based on their intended purpose.",
@@ -705,11 +709,11 @@
         },
         {
           "class": ".type-caption",
-          "usage": "Helper text, timestamps, metadata (12px, muted color)."
+          "usage": "Helper text, timestamps, metadata (12px, muted color). In the components layer: a colour, weight or size utility on the same element wins."
         },
         {
           "class": ".type-caption-compact",
-          "usage": "Compact captions for tight spaces (10px, muted color)."
+          "usage": "Compact captions for tight spaces (10px, muted color). In the components layer, as .type-caption."
         },
         {
           "class": ".type-code",

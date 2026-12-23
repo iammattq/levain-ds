@@ -51,7 +51,7 @@ export function ProgressBar({
         />
       </span>
       {valueLabel != null && (
-        // type-caption brings its own colour: the value text keeps the tone's (inline, as .type-* sit outside the layers)
+        // type-caption brings its own colour: the value text keeps the tone's
         <span data-part="value" aria-hidden className={cn('flex-none tabular-nums', s.text)} style={{ color: 'currentColor' }}>
           {valueLabel}
         </span>
