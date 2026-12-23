@@ -1,0 +1,60 @@
+{
+  "name": "SelectionBar",
+  "description": "The actions for selected text on a touch screen: a toolbar in the reply box's place, clear of the phone's own Copy menu. It never takes focus from the page or clears the selection.",
+  "category": "patterns",
+  "usage": [
+    "Render it where the reply box is and hide the reply box while it's open. Keep the reply box mounted (the `hidden` attribute, not a conditional), so a half-written reply survives",
+    "`open` is yours: set it from the document's `selectionchange` while the selection is inside your text and not empty",
+    "`onClose` (✕, Escape) should clear the selection too, or the next selectionchange opens it again. An action doesn't close the bar: do that in its onClick",
+    "A press outside doesn't close it, since dragging a selection handle is one. Close it when the selection empties",
+    "With a mouse, a Menu at the selection is nearer the pointer; this bar is for touch"
+  ],
+  "examples": [
+    "const [open, setOpen] = useState(false);\nconst close = () => { document.getSelection()?.removeAllRanges(); setOpen(false); };\n<SelectionBar\n  open={open}\n  label=\"Selected text\"\n  onClose={close}\n  actions={[\n    { label: 'Note', icon: StickyNote, onClick: () => { keep(String(document.getSelection())); close(); } },\n    { label: 'Side thread', icon: MessageSquare, onClick: () => { branch(String(document.getSelection())); close(); } },\n  ]}\n/>\n<div hidden={open}>\n  <ChatInput aria-label=\"Reply\" value={draft} onChange={e => setDraft(e.target.value)} onSubmit={send} />\n</div>"
+  ],
+  "design": [
+    "--color-surface-elevated with a 1 px --color-border-default edge and --radius-lg; no shadow, as it sits in the page's flow",
+    "Ghost Buttons 44 px tall, with ✕ at the right; actions wrap to a second line when they don't fit",
+    "It fades in on recipe.contentIn and leaves at once, because the reply box returns to the same place; under Reduce Motion it appears at once"
+  ],
+  "accessibility": [
+    "role=\"toolbar\", named by `label`",
+    "It doesn't take focus as it opens, and a press on it leaves focus and the selection where they were (mousedown's default is prevented)",
+    "A keyboard can still reach it: one Tab stop, then the arrow keys, Home and End",
+    "Escape is heard anywhere on the page while it's open, after an open dialog or a widget that claims it (preventDefault)"
+  ],
+  "props": [
+    {
+      "name": "open",
+      "type": "boolean",
+      "optional": false,
+      "defaultValue": "undefined",
+      "description": "Whether the bar is shown",
+      "configurable": true
+    },
+    {
+      "name": "actions",
+      "type": "{ label: string; icon?: ElementType<LucideProps>; onClick: () => void }[]",
+      "optional": false,
+      "defaultValue": "undefined",
+      "description": "The actions, left to right. Labels are unique",
+      "configurable": true
+    },
+    {
+      "name": "onClose",
+      "type": "() => void",
+      "optional": false,
+      "defaultValue": "undefined",
+      "description": "Called on ✕ or Escape; never by a press outside",
+      "configurable": true
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "optional": false,
+      "defaultValue": "undefined",
+      "description": "The toolbar's accessible name",
+      "configurable": true
+    }
+  ]
+}
