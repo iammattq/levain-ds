@@ -1,12 +1,13 @@
 // A copy of how the Ringmaster board styles Markdown (board/src/ly1/board.css lines 297, 561-572 and 660-664, as of
 // 2026-12-22, and the elements board/src/markdown.tsx renders), for the demo's side-by-side only: levain's Prose against
 // the board's own rules with the same words. The parser isn't copied: the demo hands over elements. Not exported, not
-// part of levain. The CSS is verbatim but for .ref's .rmb scope, dropped.
+// part of levain. The CSS is verbatim but for .ref's scope: the board's body has .rmb, here .md stands in for it, so .ref
+// still outweighs `.md a` and a link keeps the text's colour.
 import type { ReactNode } from 'react';
 import type { ProseParts } from '../prose';
 
 const BOARD_MD_CSS = `
-.ref { color: inherit; text-decoration: underline; text-decoration-color: var(--color-border-emphasis); text-underline-offset: 0.2em; }
+.md .ref { color: inherit; text-decoration: underline; text-decoration-color: var(--color-border-emphasis); text-underline-offset: 0.2em; }
 .md > * + * { margin-top: 0.75rem; }
 .md { overflow-wrap: anywhere; }
 .md ul, .md ol { padding-left: 1.25rem; }

@@ -9,7 +9,7 @@
     "Put a levain component in the text inside an element marked not-prose: Prose leaves that element and everything in it alone, and gives it the page's default size and line height back",
     "A utility class on an element inside wins over Prose (<h2 className=\"mt-0\">), so one-off changes need no !important",
     "Width is the container's: add max-w-prose for a readable line. In a flex row (a chat bubble) give the flex item min-w-0, or a long code line widens it",
-    "An app with its own .prose or .md rules should drop them where it adopts Prose: the element rules (headings, lists, links, code, pre, blockquote, table, hr), the first and last margin resets, and any type-body class on the wrapper, which would fight the size. Keep the app's parser and its table wrapper. Such rules sit outside a cascade layer and win over Prose while they are there",
+    "An app with its own .prose or .md rules should drop them where it adopts Prose: the element rules (headings, lists, links, code, pre, blockquote, table, hr), the first and last margin resets, and any type-body class on the wrapper, which would fight the size. Keep the app's parser and its table wrapper, and see that the wrapper still has overflow-x-auto once its own rules are gone. Such rules sit outside a cascade layer and win over Prose while they are there",
     "For one line of UI text use the type-* classes; for a command to copy, CommandBlock"
   ],
   "examples": [

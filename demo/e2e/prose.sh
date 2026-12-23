@@ -49,6 +49,7 @@ if [ -n "$before_ref" ]; then
   git worktree add --detach "$before" "$before_ref" >/dev/null
   (cd "$before" && pnpm install --frozen-lockfile --silent)
   serve "$before" "$((port + 1))"
+  echo "the demo before: $(git -C "$before" rev-parse HEAD)"
   was="http://localhost:$((port + 1))/"
 fi
 PW_DIR="$pw" node demo/e2e/prose-capture.mjs "http://localhost:$port/" "$out" "$what" "$was"

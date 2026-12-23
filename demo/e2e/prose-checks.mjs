@@ -3,6 +3,7 @@
 //   node prose-checks.mjs <base-url> <out>
 // 1. Button, StatusCard and CommandBlock have the same computed styles inside `not-prose` as on their own, in the text
 //    and in a quote, an item, a cell, a table head and a heading. 2. A utility class on a p, an h2 and an a wins.
+// A block beside bare words in an item keeps its space; the ends stay flush; a link answers hover and focus.
 // 3. At 390 a long pre, a 200-character address and a wide table don't widen the page. 4. Text, link, quote and table
 // head reach 4.5:1 in every theme and mode on every surface, plain and over the code tint; the lines are only measured.
 // Writes <out>/checks.json; exits 1 if a check fails.
@@ -45,11 +46,11 @@ const components = async (theme, mode) => {
     const diff = (a, b) => a.length !== b.length ? [`${a.length} against ${b.length} elements`] : a.flatMap((x, i) =>
       Object.keys(x.s).filter(p => x.s[p] !== b[i].s[p] && !(i < 3 && /^margin/.test(p))).map(p => `${x.el} ${p}: ${x.s[p]} against ${b[i].s[p]}`));
     const alone = document.querySelector('[data-pieces="out"]');
-    const rows = [['in the text', diff(styles(document.querySelector('[data-pieces="in"]')), styles(alone)), styles(alone).length / 3]];
+    const rows = [['in the demo\'s own message', diff(styles(document.querySelector('[data-pieces="in"]')), styles(alone)), styles(alone).length / 3]];
     const clone = into => { const c = alone.cloneNode(true); c.style.width = '320px'; into.append(c); return c; };
     const page = document.body.appendChild(document.createElement('div'));
     const by = clone(page);
-    for (const size of ['', ' type-prose-sm']) for (const [name, html] of [['a quote', '<blockquote></blockquote>'], ['an item', '<ul><li></li></ul>'], ['a cell', '<table><tbody><tr><td></td></tr></tbody></table>'], ['a table head', '<table><thead><tr><th></th></tr></thead></table>'], ['a heading', '<h2></h2>']]) {
+    for (const size of ['', ' type-prose-sm']) for (const [name, html] of [['the text', ''], ['a quote', '<blockquote></blockquote>'], ['an item', '<ul><li></li></ul>'], ['a cell', '<table><tbody><tr><td></td></tr></tbody></table>'], ['a table head', '<table><thead><tr><th></th></tr></thead></table>'], ['a heading', '<h2></h2>']]) {
       const prose = page.appendChild(document.createElement('div'));
       prose.className = 'type-prose' + size;
       prose.innerHTML = html;
@@ -85,6 +86,42 @@ const utilities = async () => {
     return rows;
   });
   for (const r of rows) check(`${r.cls} on a ${r.tag} wins in ${r.prose}`, r.got === r.want && r.got !== r.plain, r);
+  await page.context().close();
+};
+
+// 2b. the space round blocks, as drawn, and a link's hover and focus
+const spacing = async () => {
+  const page = await open(0, 'light', 1280);
+  const rows = await page.evaluate(() => {
+    const host = document.body.appendChild(document.createElement('div'));
+    const rows = [['md', 'type-prose', 16], ['sm', 'type-prose type-prose-sm', 12]].map(([size, cls, gap]) => {
+      const box = host.appendChild(Object.assign(document.createElement('div'), { className: cls }));
+      box.style.cssText = 'padding: 10px';
+      box.innerHTML = '<ol><li><span>Run this:</span><pre>a</pre></li><li>Then <blockquote><p>b</p></blockquote></li></ol><ul><li><p>c</p></li><li>Last:<pre>d</pre></li></ul>';
+      const text = n => { const r = document.createRange(); r.selectNodeContents(n); return r.getBoundingClientRect(); };
+      const [ol, ul] = box.children, r = e => e.getBoundingClientRect();
+      const [pre, quote, last] = [ol.querySelector('pre'), ol.querySelector('blockquote'), ul.querySelector('pre')];
+      const words = ol.querySelector('span');
+      words.replaceWith(...words.childNodes);
+      const above = (block, node) => Math.round(parseFloat(getComputedStyle(block).marginTop) * 10) / 10 + (r(block).top >= text(node).bottom ? 0 : -1000);
+      return { size, gap, pre: above(pre, ol.children[0].firstChild), quote: above(quote, ol.children[1].firstChild), last: above(last, ul.children[1].firstChild), between: Math.round((r(ol.children[1]).top - r(pre).bottom) * 10) / 10, end: Math.round((r(box).bottom - r(last).bottom) * 10) / 10, start: Math.round((r(ol).top - r(box).top) * 10) / 10 };
+    });
+    host.remove();
+    return rows;
+  });
+  for (const r of rows) check(`${r.size}: a block after bare words in an item is ${r.gap}px below them, the next item as far below it, the ends flush`, [r.pre, r.quote, r.last, r.between].every(v => v === r.gap) && r.start === 10 && r.end === 10, r);
+  const link = page.locator('[data-demo="prose-sm"] a').first();
+  const look = () => link.evaluate(a => { const s = getComputedStyle(a); return { color: s.color, line: s.textDecorationColor, outline: `${s.outlineStyle} ${s.outlineWidth} ${s.outlineColor}`, words: getComputedStyle(a.parentElement).color }; });
+  const rest = await look();
+  await link.hover();
+  const hover = await look();
+  await page.mouse.move(0, 0);
+  await link.evaluate(a => { const b = document.createElement('button'); a.before(b); b.focus(); });
+  await page.keyboard.press('Tab');
+  const focus = await look();
+  check('a link keeps the colour of the words, its line takes that colour on hover, and Tab gives it a 2px ring in it', rest.color === rest.words && rest.line !== rest.color && hover.line === hover.color && rest.outline.startsWith('none') && focus.outline === `solid 2px ${focus.color}`, { rest, hover, focus });
+  const board = await page.locator('[data-demo="prose-pair-board"] a').evaluate(a => [getComputedStyle(a).color, getComputedStyle(a.parentElement).color]);
+  check("the board copy's link keeps the text's colour, as on the board", board[0] === board[1], board);
   await page.context().close();
 };
 
@@ -144,7 +181,7 @@ const contrast = async (theme, mode) => {
   await page.context().close();
 };
 
-const jobs = [utilities, narrow, ...[0, 7].flatMap(t => ['light', 'dark'].map(m => () => components(t, m))), ...Array.from({ length: 9 }, (_, t) => ['light', 'dark'].map(m => () => contrast(t, m))).flat()];
+const jobs = [utilities, spacing, narrow, ...[0, 7].flatMap(t => ['light', 'dark'].map(m => () => components(t, m))), ...Array.from({ length: 9 }, (_, t) => ['light', 'dark'].map(m => () => contrast(t, m))).flat()];
 await Promise.all(Array.from({ length: 6 }, async () => { for (let job; (job = jobs.shift());) await job(); }));
 await browser.close();
 const seen = results.filter(r => r.what.startsWith('contrast')).map(r => r.got.theme);
