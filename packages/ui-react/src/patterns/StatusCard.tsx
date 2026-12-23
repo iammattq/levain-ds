@@ -8,8 +8,8 @@
  *
  * Opening follows morph-not-swap (assembly.json): <StatusCardDialog> shares the card's layoutId, so the card itself
  * grows into the dialog on recipe.morph and collapses back on recipe.collapse; nothing fades in over a dimmed page.
- * While open, an inert copy of the card's face holds its slot, so the list neither jumps nor shows a hole. The dialog's content fades in once the shape
- * has room (recipe.contentIn) and leaves ahead of it (recipe.contentOut).
+ * While open, an inert copy of the card's face holds its slot, so the list neither jumps nor shows a hole. The dialog's
+ * content fades in once the shape has room (recipe.contentIn) and leaves ahead of it (recipe.contentOut).
  *
  * Below `md` the dialog is a bottom sheet instead (Sheet.tsx): it rises from the bottom edge over a scrim and the card
  * stays where it is.
@@ -157,11 +157,17 @@ export function StatusCard({ id, number, kind, title, caption, markers, accent, 
   const face = <><Face number={number} kind={kind} title={title} caption={caption} markers={markers} />{children}</>;
   const hasActions = actions != null && actions !== false;
   const actionsClass = CARD_ACTIONS + (fillActions ? FILL : '');
+  // The card's height as it opens, the least its place keeps: the copy mounts its children afresh, so one that was
+  // expanded, resized or loaded would come back smaller. Read then, not on mount, when the fonts may not be in yet; the
+  // computed height, since offsetHeight rounds and a transform doesn't touch either.
+  const card = useRef<HTMLDivElement>(null);
+  const [wasOpen, setWasOpen] = useState(open);
+  const [least, setLeast] = useState<string>();
+  if (open !== wasOpen) { setWasOpen(open); setLeast(open && !phone && card.current ? getComputedStyle(card.current).height : undefined); }
   // Its place while the dialog has the card: a plain copy, never a second element with the card's layoutId (framer hides
-  // all but one of those) nor its open target (focus would come back to the copy). The same words in the same classes, so
-  // the same size: nothing to measure.
+  // all but one of those) nor its open target (focus would come back to the copy).
   if (open && !phone) return (
-    <div ref={setInert} aria-hidden data-status-card-slot style={{ borderRadius: radius }} className={CARD + className}>
+    <div ref={setInert} aria-hidden data-status-card-slot style={{ borderRadius: radius, minHeight: least }} className={CARD + className}>
       {bar}
       <div className={CARD_FACE}>{face}</div>
       {hasActions && <div className={actionsClass}>{actions}</div>}
@@ -169,6 +175,7 @@ export function StatusCard({ id, number, kind, title, caption, markers, accent, 
   );
   return (
     <motion.div
+      ref={card}
       layoutId={morphId(id)}
       transition={motionFor('collapse', reduce)}
       style={{ borderRadius: radius }}

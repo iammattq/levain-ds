@@ -5,6 +5,13 @@ import '@testing-library/jest-dom';
 import { FOCUS_RING, StatusCard, StatusCardDialog } from '../StatusCard';
 import { SortableGroup, SortableList } from '../../components/SortableList';
 
+// framer keeps layoutId to itself: written to the DOM here, so a test can say which elements share the card's
+jest.mock('framer-motion', () => {
+  const actual = jest.requireActual('framer-motion'), R = jest.requireActual('react');
+  const Div = R.forwardRef((p: { layoutId?: string }, ref: unknown) => R.createElement(actual.motion.div, { 'data-layout-id': p.layoutId, ...p, ref }));
+  return { ...actual, motion: new Proxy(actual.motion, { get: (m, k) => (k === 'div' ? Div : m[k]) }) };
+});
+
 function Card() {
   const [open, setOpen] = useState(false);
   const markers = [{ label: 'eng1' }, { label: '2h', title: 'waiting 2 hours' }, { label: 'blocked', tone: 'error' as const }];
@@ -38,8 +45,9 @@ describe('StatusCard', () => {
     fireEvent.click(screen.getByRole('button'));
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(screen.getByText('The full question')).toBeInTheDocument();
-    // one card and one dialog to assistive technology: the copy in the card's place is hidden from it
+    // the dialog's ✕ is the one button, and the dialog alone has the card's layoutId: with two, framer would hide the copy
     expect(screen.getAllByRole('button')).toEqual([screen.getByRole('button', { name: 'Close' })]);
+    expect([...document.querySelectorAll('[data-layout-id="status-card-T4"]')]).toEqual([screen.getByRole('dialog')]);
     fireEvent.keyDown(document, { key: 'Escape' });
   });
 
@@ -50,6 +58,7 @@ describe('StatusCard', () => {
     );
     const { container, rerender } = render(face(false));
     const words = container.textContent;
+    expect(container.querySelectorAll('[data-layout-id="status-card-T4"]')).toHaveLength(1);
     expect(container.querySelector('[data-status-card-slot]')).toBeNull();
     rerender(face(true));
     const slot = container.firstElementChild!;
@@ -60,14 +69,36 @@ describe('StatusCard', () => {
     expect(slot).toHaveClass('mine');
     expect(slot.textContent).toBe(words);
     expect(slot.querySelector('span.w-\\[3px\\]')).not.toBeNull();
-    expect(container.querySelector('[data-opens], [role="button"], [tabindex], [data-status-card-actions], [layoutid]')).toBeNull();
+    expect(container.querySelector('[data-opens], [role="button"], [tabindex], [data-status-card-actions], [data-layout-id]')).toBeNull();
     // closed again: the card itself, not inert
     rerender(face(false));
     expect(container.querySelector('[inert]')).toBeNull();
     expect(container.querySelector('[data-opens]')).not.toBeNull();
   });
 
-  it('a caption is one muted line between the title and the markers, on the card and not in its dialog; an empty one leaves nothing', () => {
+  it('the card\'s place keeps at least the height the card had as it opened: the copy mounts its children afresh', () => {
+    const card = (open: boolean) => <StatusCard id="T4" title="Strip or arc" open={open}><details><summary>More</summary>text</details></StatusCard>;
+    const { container, rerender } = render(card(false));
+    const height = (px: string) => { (container.firstElementChild as HTMLElement).style.height = px; }; // jsdom lays nothing out
+    height('81px');
+    rerender(card(false));
+    height('240.5px'); // expanded since, with no render of the card's own
+    rerender(card(true));
+    expect(container.firstElementChild).toHaveStyle({ minHeight: '240.5px' });
+    rerender(card(false));
+    height('81px');
+    rerender(card(true));
+    expect(container.firstElementChild).toHaveStyle({ minHeight: '81px' });
+  });
+
+  it('a caption is on the card and not in its dialog, even when the dialog is handed all of the card\'s props', () => {
+    const shared = { id: 'T4', title: 'Strip or arc', caption: 'From Tuesday' };
+    render(<><StatusCard {...shared} open /><StatusCardDialog {...shared} open onClose={() => {}}>text</StatusCardDialog></>);
+    expect(screen.getAllByText('From Tuesday')).toHaveLength(1);
+    expect(screen.getByRole('dialog')).not.toHaveTextContent('From Tuesday');
+  });
+
+  it('a caption is one muted line between the title and the markers; an empty one leaves nothing', () => {
     const card = (caption?: React.ReactNode) => <StatusCard id="T4" title="Strip or arc" caption={caption} markers={[{ label: 'eng1' }]} />;
     const { container, rerender } = render(card('From Tuesday'));
     const line = screen.getByText('From Tuesday');

@@ -38,6 +38,7 @@ const Body = ({ tall }: { tall?: boolean }) => (
 export function CardOptionsDemo({ Section }: { Section: (p: { title: string; note: string; children: ReactNode }) => ReactNode }) {
   const [openId, setOpenId] = useState<string>();
   const [front, setFront] = useState(0);
+  const [read, setRead] = useState(false); // the long note answered: only its decision is left
   const card = ({ answers, tall: _, ...c }: Option) => (
     <div key={c.id} data-demo={c.id}>
       <StatusCard {...c} open={openId === c.id} onOpen={() => setOpenId(c.id)} fillActions={!!answers}
@@ -61,7 +62,7 @@ export function CardOptionsDemo({ Section }: { Section: (p: { title: string; not
         {group('Taller than the window', <>
           {card(TALL)}
           <div data-demo="opt-pair">
-            <StatusCard id="opt-pair" number={PAIR[0].number} title={PAIR[0].title} open={pairOpen} onOpen={() => { setFront(0); setOpenId('opt-pair'); }} />
+            <StatusCard id="opt-pair" number={PAIR[0].number} title={PAIR[0].title} open={pairOpen} onOpen={() => { setFront(0); setRead(false); setOpenId('opt-pair'); }} />
           </div>
         </>)}
       </div>
@@ -71,10 +72,15 @@ export function CardOptionsDemo({ Section }: { Section: (p: { title: string; not
         </StatusCardDialog>
       ))}
       <StatusCardDialogStack cardId="opt-pair" onClose={() => setOpenId(undefined)}
-        dialogs={pairOpen ? [PAIR[front], PAIR[1 - front]].map(({ id, number, title, tall }) => ({ id, number, title, children: (
+        dialogs={pairOpen ? (read ? [PAIR[1]] : [PAIR[front], PAIR[1 - front]]).map(({ id, number, title, tall }) => ({ id, number, title, children: (
           <div className="space-y-sm">
             <Body tall={tall} />
-            <Button size="sm" variant="outline" onClick={() => setFront(f => 1 - f)}>{tall ? 'Next' : 'Back'}</Button>
+            {!read && (
+              <div className="flex gap-2xs">
+                <Button size="sm" variant="outline" onClick={() => setFront(f => 1 - f)}>{tall ? 'Next' : 'Back'}</Button>
+                {tall && <Button size="sm" variant="outline" onClick={() => setRead(true)}>Done reading</Button>}
+              </div>
+            )}
           </div>
         ) })) : []} />
     </Section>

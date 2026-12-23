@@ -4,7 +4,7 @@
 //   ringmaster heavy t861 --kind capture --on pc --out <out> sh demo/e2e/stack.sh <out> status-card-capture.mjs
 // Writes hashes.json (a SHA-256 of every frame's pixels as Chromium encoded them, so "looks the same" is a comparison,
 // not an opinion), facts.json (what fills the open card's slot, the dialog's edge, the buttons' widths) and, in Sage
-// only, the pictures PICTURES names (a name ending in :7 is taken in Cobalt Mono). A tree without ?only=card-options skips the frames of the new options.
+// only, the pictures PICTURES names (a name ending in :7 is taken in Cobalt Mono). TRACES=only takes just the traces. A tree without ?only=card-options skips the frames of the new options.
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -69,6 +69,21 @@ async function morph(page, id) {
     await card.locator('[data-opens]').click(); await pause(900);
     for (const step of ['Next', 'Back']) { await page.getByRole('dialog').getByRole('button', { name: step }).click(); await pause(1200); out[step] = await box(page.getByRole('dialog')); }
     await page.keyboard.press('Escape'); await pause(900);
+    // from the end of the tall front, on every frame: where each panel is drawn (top, opacity) as the two change places,
+    // and as the front leaves for good
+    for (const [step, name] of [['swapped', 'Next'], ['dismissed', 'Done reading']]) {
+      await card.locator('[data-opens]').click(); await pause(900);
+      const button = page.getByRole('dialog').getByRole('button', { name });
+      await button.evaluate(b => { b.closest('[data-dialog-stack]').scrollTop = 1e6; }); await pause(100);
+      out[step] = await button.evaluate(b => new Promise(done => {
+        const panels = { tall: b.closest('[data-stack-depth]'), short: document.querySelector('[data-stack-depth="1"]') }, rows = [], t0 = performance.now();
+        const row = () => [Math.round(performance.now() - t0), ...Object.values(panels).map(p => p.isConnected ? [Math.round(p.getBoundingClientRect().y), +(+getComputedStyle(p).opacity).toFixed(2)] : null)];
+        rows.push(row()); b.click();
+        const tick = () => { rows.push(row()); if (performance.now() - t0 < 700) requestAnimationFrame(tick); else done(rows.filter((_, i) => i < 6 || i % 6 === 0)); };
+        requestAnimationFrame(tick);
+      }));
+      await pause(300); await page.keyboard.press('Escape'); await pause(900);
+    }
   }
   return out;
 }
@@ -100,11 +115,18 @@ try {
       // where it sits on the page: a part of a pixel's difference alone can change a glyph's edge
       facts[`${view}-${name}-top-${mode}-${theme}`] = await el.evaluate(e => +(e.getBoundingClientRect().top + scrollY).toFixed(3));
       keep(`${view}-${name}`, mode, theme, await el.screenshot({ animations: 'disabled' }));
-      if (name === 'options') facts[`${view}-options-${mode}-${theme}`] = await page.evaluate(() => [...document.querySelectorAll('[data-demo^="fill-"]')].map(card => {
+      if (name === 'options') { const rows = facts[`${view}-options-${mode}-${theme}`] = await page.evaluate(() => [...document.querySelectorAll('[data-demo^="fill-"]')].map(card => {
         const row = card.querySelector('[data-status-card-actions]'), r = row.getBoundingClientRect(), cs = getComputedStyle(row);
         return { card: card.dataset.demo, inner: Math.round(r.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)),
           buttons: [...row.querySelectorAll('button')].map(b => { const x = b.getBoundingClientRect(); return { label: b.textContent, w: +x.width.toFixed(1), y: Math.round(x.y - r.y), cut: b.scrollWidth > b.clientWidth || b.scrollHeight > b.clientHeight }; }) };
       }));
+        // on a phone the answers share one row, evenly unless a label needs more, and no label is cut
+        if (view === 'phone') for (const { card, inner, buttons } of rows) {
+          const w = buttons.map(b => b.w), total = w.reduce((a, b) => a + b, 8 * (w.length - 1));
+          const even = card === 'fill-long' || Math.max(...w) - Math.min(...w) < 1;
+          if (!even || Math.abs(total - inner) > 1 || buttons.some(b => b.cut || b.y !== buttons[0].y)) errors.push(`${view} ${mode} ${theme}: ${card} doesn't share its row: ${JSON.stringify(buttons)} in ${inner}`);
+        }
+      }
     }
     for (const [name, q, words, within = 'body'] of OPEN) {
       await go(q, true);
@@ -147,6 +169,7 @@ try {
     await page.close();
   };
   // five pages at once
+  if (process.env.TRACES === 'only') passes.length = 0;
   await Promise.all([traces(), ...[0, 1, 2, 3].map(async () => { while (passes.length) await pass(passes.shift()); })]);
 } finally {
   await browser.close();

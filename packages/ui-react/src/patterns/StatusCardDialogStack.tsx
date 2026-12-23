@@ -160,15 +160,20 @@ export function StatusCardDialogStack({ dialogs, onClose, cardId: givenCardId }:
   // inert) and given back to what had it before the stack opened; Escape closes the front when the stack is on top
   useDialogFocus(open, () => (frontRef.current === undefined ? null : panels.current.get(frontRef.current)), closeFront,
     () => { const c = cardId ?? lastFront.current; return c === undefined ? null : opener(morphId(c)); });
-  // a new front takes focus as it comes forward, and starts at its top: focus alone would scroll to where the panel is
-  // drawn now, still in its place in the pile
-  useEffect(() => {
-    if (frontId === undefined) return;
-    const front = panels.current.get(frontId);
-    front?.focus({ preventScroll: true });
-    const overlay = front?.closest('[data-dialog-stack]');
-    if (overlay) overlay.scrollTop = 0;
+  // a new front starts at its top. One that left the stack is out of flow in the same overlay, so it's moved up by what
+  // the overlay had scrolled: it lifts from where it was on screen, not from where the scroll takes it. Before framer
+  // measures the new layout (after this commit's layout effects). One that comes back is in flow again: no offset.
+  useLayoutEffect(() => {
+    for (const id of idsRef.current) panels.current.get(id)?.style.removeProperty('margin-top');
+  });
+  useLayoutEffect(() => {
+    const overlay = frontId === undefined ? undefined : panels.current.get(frontId)?.closest('[data-dialog-stack]');
+    if (!overlay?.scrollTop) return;
+    for (const [id, el] of panels.current) if (!idsRef.current.includes(id)) el.style.marginTop = -overlay.scrollTop + 'px';
+    overlay.scrollTop = 0;
   }, [frontId]);
+  // and takes focus as it comes forward; focus alone would scroll to where it is drawn now, still in its place in the pile
+  useEffect(() => { if (frontId !== undefined) panels.current.get(frontId)?.focus({ preventScroll: true }); }, [frontId]);
 
   if (typeof document === 'undefined' || (!open && !leaving)) return null;
   const width = dialogs[0]?.width ?? '40rem';

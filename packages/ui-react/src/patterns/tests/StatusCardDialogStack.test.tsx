@@ -119,6 +119,21 @@ describe('StatusCardDialogStack', () => {
     expect(panel(0)).toHaveFocus();
   });
 
+  it('a front that leaves while scrolled lifts from where it was on screen; back in the stack, it has no offset', () => {
+    const { rerender } = render(stack([LOOK, DECIDE]));
+    const look = panel(0), overlay = document.querySelector('[data-dialog-stack]')!;
+    overlay.scrollTop = 500;
+    rerender(stack([DECIDE]));
+    expect(overlay.scrollTop).toBe(0);
+    expect(look).toBeInTheDocument();
+    expect(look.style.marginTop).toBe('-500px');
+    expect(screen.getByRole('dialog', { name: 'Strip or arc' }).style.marginTop).toBe('');
+    // taken back while it was still going, behind this time
+    rerender(stack([DECIDE, LOOK]));
+    expect(panel(1)).toBe(look);
+    expect(look.style.marginTop).toBe('');
+  });
+
   it('focuses the front on opening and the next one when the front leaves', async () => {
     const { rerender } = render(stack([LOOK, DECIDE]));
     expect(panel(0)).toHaveFocus();
