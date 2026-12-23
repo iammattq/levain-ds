@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // T49: Prose's pictures. Run on the PC through demo/e2e/prose.sh:
 //   node prose-capture.mjs <base-url> <out> quick|captures [<before-url>]
-// quick: quick-<part>.png at 1280, Sage light. captures: at 390 and 1280, Sage and Cobalt Mono, light and dark, one
-// picture per combination and part (PARTS). With <before-url>, every catalogue section but Prose is also compared with
-// that demo's, pixel for pixel, into sections.json; exits 1 if one differs.
+// quick: quick-<part>.png at 1280, Sage light. captures: at 390 and 1280, Sage and Cobalt Mono, light and dark, two
+// pictures per combination: sizes, and chat (the chat with the board pair under it). With <before-url>, every section
+// that demo has, on the catalogue and on the bench, is also compared with this one's, pixel for pixel, into
+// sections.json; exits 1 if one differs.
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -37,27 +38,41 @@ if (what === 'quick') {
 } else {
   await each(async ([theme, n, mode], width) => {
     const page = await open(base, `?only=prose&theme=${n}&mode=${mode}`, width, 2);
-    for (const [name, sel] of PARTS) await page.locator(sel).screenshot({ path: `${out}/${name}-${theme}-${mode}-${width}.png` });
+    const box = async name => page.locator(PARTS.find(p => p[0] === name)[1]).boundingBox();
+    const [sizes, chat, pair] = [await box('sizes'), await box('chat'), await box('pair')];
+    const shot = (name, from, to) => page.screenshot({ path: `${out}/${name}-${theme}-${mode}-${width}.png`, fullPage: true, clip: { x: 0, y: from.y - 16, width, height: to.y + to.height - from.y + 32 } });
+    await shot('sizes', sizes, sizes);
+    await shot('chat', chat, pair);
     await page.context().close();
   });
 }
 
 if (before) {
-  const rows = [];
+  const rows = [], added = [];
+  fs.mkdirSync(`${out}/differs`, { recursive: true });
   await each(async ([theme, n, mode], width) => {
-    const query = `?theme=${n}&mode=${mode}`;
-    const [was, now] = [await open(before, query, width, 1), await open(base, query, width, 1)];
-    for (const id of await was.$$eval('[data-catalogue-section]', els => els.map(e => e.id))) {
-      const [a, b] = [await was.locator(`[data-catalogue-section]#${id}`).screenshot(), await now.locator(`[data-catalogue-section]#${id}`).screenshot()];
-      rows.push({ id, theme, mode, width, same: a.equals(b) });
-      if (!a.equals(b)) { fs.writeFileSync(`${out}/differs-${id}-${theme}-${mode}-${width}-before.png`, a); fs.writeFileSync(`${out}/differs-${id}-${theme}-${mode}-${width}-after.png`, b); }
+    // the bench's sections have no id: marked here with their title, the nested ones left to the one they are in
+    const mark = page => page.evaluate(() => [...document.querySelectorAll('section')].filter(e => !e.parentElement.closest('section')).map((e, i) => {
+      const id = e.id || (e.querySelector('h2')?.textContent ?? `section ${i}`);
+      e.setAttribute('data-shot', id);
+      return id;
+    }));
+    for (const [where, query] of [['catalogue', `?theme=${n}&mode=${mode}`], ['bench', `?bench=1&theme=${n}&mode=${mode}`]]) {
+      const [was, now] = await Promise.all([open(before, query, width, 1), open(base, query, width, 1)]);
+      const [ids, after] = [await mark(was), await mark(now)];
+      for (const id of ids) {
+        const [a, b] = await Promise.all([was, now].map(p => after.includes(id) ? p.locator(`[data-shot=${JSON.stringify(id)}]`).first().screenshot() : null));
+        const same = !!a && a.equals(b);
+        rows.push({ where, id, theme, mode, width, same });
+        if (a && !same) for (const [when, png] of [['before', a], ['after', b]]) fs.writeFileSync(`${out}/differs/${where}-${id.replace(/\W+/g, '-')}-${theme}-${mode}-${width}-${when}.png`, png);
+      }
+      added.push(...after.filter(id => !ids.includes(id)).map(id => `${where}: ${id}`));
+      await Promise.all([was, now].map(p => p.context().close()));
     }
-    await was.context().close();
-    await now.context().close();
   });
   const differ = rows.filter(r => !r.same);
-  fs.writeFileSync(`${out}/sections.json`, JSON.stringify({ compared: rows.length, differ, rows }, null, 2));
-  console.log(`sections: ${rows.length} compared with main, ${differ.length} differ ${differ.map(d => `${d.id}/${d.theme}/${d.mode}/${d.width}`).join(' ')}`);
+  fs.writeFileSync(`${out}/sections.json`, JSON.stringify({ compared: rows.length, added: [...new Set(added)], differ, rows }, null, 2));
+  console.log(`sections: ${rows.length} compared with the demo before, ${differ.length} differ; new here: ${[...new Set(added)].join(', ')}\n${differ.map(d => `  ${d.where} ${d.id} ${d.theme} ${d.mode} ${d.width}`).join('\n')}`);
   if (differ.length) process.exitCode = 1;
 }
 await browser.close();

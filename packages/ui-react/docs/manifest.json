@@ -101,6 +101,11 @@
   },
   {
     "category": "Components",
+    "name": "Prose",
+    "description": "Type styles for formatted text an app renders, for reading or a chat message"
+  },
+  {
+    "category": "Components",
     "name": "TextInput",
     "description": "Accessible text input component with error states and helper text"
   },

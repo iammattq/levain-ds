@@ -1,0 +1,158 @@
+#!/usr/bin/env node
+// T49: what jsdom can't show about Prose. Run on the PC through demo/e2e/prose.sh (checks):
+//   node prose-checks.mjs <base-url> <out>
+// 1. Button, StatusCard and CommandBlock have the same computed styles inside `not-prose` as on their own, in the text
+//    and in a quote, an item, a cell, a table head and a heading. 2. A utility class on a p, an h2 and an a wins.
+// 3. At 390 a long pre, a 200-character address and a wide table don't widen the page. 4. Text, link, quote and table
+// head reach 4.5:1 in every theme and mode on every surface, plain and over the code tint; the lines are only measured.
+// Writes <out>/checks.json; exits 1 if a check fails.
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const { chromium } = createRequire(path.join(process.env.PW_DIR, 'node_modules/'))('playwright-core');
+const [base, out] = process.argv.slice(2);
+fs.mkdirSync(out, { recursive: true });
+const exe = [process.env.CHROMIUM, '/usr/bin/chromium', '/usr/bin/chromium-browser', '/snap/bin/chromium', '/usr/bin/google-chrome'].find(p => p && fs.existsSync(p));
+if (!exe) throw new Error('no Chromium found (set CHROMIUM)');
+const browser = await chromium.launch({ executablePath: exe, headless: true });
+const results = [], errors = [];
+const check = (what, ok, got = null) => results.push({ what, ok: !!ok, got });
+
+const open = async (theme, mode, width) => {
+  const ctx = await browser.newContext({ viewport: { width, height: 1000 }, reducedMotion: 'reduce' });
+  const page = await ctx.newPage();
+  page.on('pageerror', e => errors.push(`${theme} ${mode} ${width}: ${e.message}`));
+  await page.goto(`${base}?only=prose&theme=${theme}&mode=${mode}`, { waitUntil: 'networkidle' });
+  await page.waitForFunction(() => getComputedStyle(document.documentElement).getPropertyValue('--color-surface-canvas').trim() !== '');
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(500);
+  return page;
+};
+
+// 1. every element's every computed property (and its ::before and ::after), side by side
+const components = async (theme, mode) => {
+  const page = await open(theme, mode, 1280);
+  const rows = await page.evaluate(() => {
+    // left out: where an absolute element happens to sit on the page, and what Tailwind's reset and the browser give any
+    // table to hand down (it changes nothing but a table)
+    const placed = /^(top|right|bottom|left|inset-.*|border-collapse|-webkit-border-(horizontal|vertical)-spacing)$/;
+    const styles = root => [root, ...root.querySelectorAll('*')].flatMap(el => [null, '::before', '::after'].map(pseudo => {
+      const s = getComputedStyle(el, pseudo);
+      return { el: el.tagName.toLowerCase() + (pseudo ?? ''), s: Object.fromEntries([...s].filter(p => !p.startsWith('--') && !placed.test(p)).map(p => [p, s.getPropertyValue(p)])) };
+    }));
+    // the wrapper's own margins are the text's to set; what is in it is the component's
+    const diff = (a, b) => a.length !== b.length ? [`${a.length} against ${b.length} elements`] : a.flatMap((x, i) =>
+      Object.keys(x.s).filter(p => x.s[p] !== b[i].s[p] && !(i < 3 && /^margin/.test(p))).map(p => `${x.el} ${p}: ${x.s[p]} against ${b[i].s[p]}`));
+    const alone = document.querySelector('[data-pieces="out"]');
+    const rows = [['in the text', diff(styles(document.querySelector('[data-pieces="in"]')), styles(alone)), styles(alone).length / 3]];
+    const clone = into => { const c = alone.cloneNode(true); c.style.width = '320px'; into.append(c); return c; };
+    const page = document.body.appendChild(document.createElement('div'));
+    const by = clone(page);
+    for (const size of ['', ' type-prose-sm']) for (const [name, html] of [['a quote', '<blockquote></blockquote>'], ['an item', '<ul><li></li></ul>'], ['a cell', '<table><tbody><tr><td></td></tr></tbody></table>'], ['a table head', '<table><thead><tr><th></th></tr></thead></table>'], ['a heading', '<h2></h2>']]) {
+      const prose = page.appendChild(document.createElement('div'));
+      prose.className = 'type-prose' + size;
+      prose.innerHTML = html;
+      let into = prose;
+      while (into.firstElementChild) into = into.firstElementChild;
+      const c = clone(into);
+      rows.push([`in ${name}, ${size ? 'sm' : 'md'}`, diff(styles(c), styles(by)), styles(c).length / 3]);
+    }
+    page.remove();
+    return rows;
+  });
+  for (const [where, differ, n] of rows) check(`components ${where}, theme ${theme} ${mode}: the same computed styles as on their own (${n} elements)`, n > 10 && !differ.length, differ.slice(0, 12));
+  await page.context().close();
+};
+
+// 2. the class's value outside Prose is the value inside it, and not what Prose gives without the class
+const utilities = async () => {
+  const page = await open(0, 'light', 1280);
+  const rows = await page.evaluate(() => {
+    const host = document.body.appendChild(document.createElement('div'));
+    const cases = [['p', 'mt-xl', 'margin-top'], ['p', 'text-[var(--color-text-muted)]', 'color'], ['h2', 'mb-xl', 'margin-bottom'], ['h2', 'text-xs', 'font-size'], ['h2', 'font-bold', 'font-weight'], ['a', 'no-underline', 'text-decoration-line'], ['a', 'text-[var(--color-text-muted)]', 'color']];
+    const rows = ['type-prose', 'type-prose type-prose-sm'].flatMap(prose => cases.map(([tag, cls, prop]) => {
+      const make = (root, c) => {
+        const el = Object.assign(document.createElement(tag), { className: c, textContent: 'x', href: '#x' });
+        const box = Object.assign(document.createElement('div'), { className: root });
+        box.append(document.createElement('p'), el, document.createElement('p'));
+        host.append(box);
+        return getComputedStyle(el).getPropertyValue(prop);
+      };
+      return { prose, tag, cls, prop, want: make('', cls), got: make(prose, cls), plain: make(prose, '') };
+    }));
+    host.remove();
+    return rows;
+  });
+  for (const r of rows) check(`${r.cls} on a ${r.tag} wins in ${r.prose}`, r.got === r.want && r.got !== r.plain, r);
+  await page.context().close();
+};
+
+// 3. the hard cases dropped into the demo's own sm bubble, and into both sizes in a card
+const narrow = async () => {
+  const page = await open(0, 'light', 390);
+  const got = await page.evaluate(() => {
+    const wide = () => document.documentElement.scrollWidth;
+    const rows = [{ where: 'the section as it is', page: wide(), scrolls: true }];
+    for (const sel of ['prose-md', 'prose-sm', 'prose-bubble']) {
+      const prose = document.querySelector(`[data-demo="${sel}"] .type-prose`);
+      prose.insertAdjacentHTML('beforeend', `<p>https://example.com/${'a'.repeat(180)}</p><p><a href="#x">https://example.com/${'b'.repeat(180)}</a> and <code>${'c'.repeat(200)}</code></p><pre><code>${'const levain = 1; '.repeat(20)}</code></pre><div class="overflow-x-auto"><table><tbody><tr>${'<td>a cell of text</td>'.repeat(6)}</tr></tbody></table></div>`);
+      const [pre, table] = [...prose.children].slice(-2);
+      rows.push({ where: sel, page: wide(), scrolls: pre.scrollWidth > pre.clientWidth && table.scrollWidth > table.clientWidth, right: Math.max(...[...prose.querySelectorAll('p, pre')].map(e => e.getBoundingClientRect().right)) });
+    }
+    return rows;
+  });
+  for (const r of got) check(`390: ${r.where} doesn't widen the page, and what is too wide scrolls in its own box`, r.page <= 390 && r.scrolls && (r.right ?? 0) <= 390, r);
+  await page.context().close();
+};
+
+// 4. painted on a canvas, so any colour syntax and any transparency comes out as the pixels the eye gets
+const lines = [];
+const contrast = async (theme, mode) => {
+  const page = await open(theme, mode, 1280);
+  const rows = await page.evaluate(() => {
+    const host = document.body.appendChild(document.createElement('div'));
+    host.className = 'type-prose';
+    host.innerHTML = '<p>t <a href="#x">l</a> <code>c</code></p><blockquote><p>q <code>c</code></p></blockquote><table><thead><tr><th>h <code>c</code></th></tr></thead><tbody><tr><td>d</td></tr></tbody></table><hr>';
+    const x = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+    const paint = (...colours) => { x.clearRect(0, 0, 1, 1); for (const c of colours) { x.fillStyle = c; x.fillRect(0, 0, 1, 1); } return [...x.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+    const lum = rgb => rgb.map(v => v / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const ratio = (a, b) => { const [hi, lo] = [lum(a), lum(b)].sort((p, q) => q - p); return Math.round((hi + 0.05) / (lo + 0.05) * 100) / 100; };
+    const of = (sel, prop) => getComputedStyle(host.querySelector(sel)).getPropertyValue(prop);
+    const tint = sel => of(sel, 'background-color');
+    const rows = [];
+    for (const surface of ['canvas', 'card', 'section', 'elevated']) {
+      const under = paint('#000', getComputedStyle(document.documentElement).getPropertyValue(`--color-surface-${surface}`).trim());
+      const bg = `rgb(${under})`;
+      const add = (what, colour, over, line) => rows.push({ surface, what, line, ratio: ratio(paint(bg, ...over, colour), paint(bg, ...over)) });
+      for (const [what, sel, code] of [['text', 'p', 'p > code'], ['link', 'a', 'p > code'], ['quote', 'blockquote p', 'blockquote code'], ['table head', 'th', 'th code']]) {
+        add(what, of(sel, 'color'), []);
+        add(`${what} over the tint`, of(sel, 'color'), [tint(code)]);
+      }
+      add('link underline', of('a', 'text-decoration-color'), [], true);
+      add('hairline', of('hr', 'border-top-color'), [], true);
+    }
+    host.remove();
+    return rows;
+  });
+  // which theme this really is: two themes can share a canvas, none shares every colour
+  const name = await page.evaluate(() => { const s = getComputedStyle(document.documentElement); return ['surface-canvas', 'surface-card', 'text-default', 'text-muted', 'text-link', 'border-focus'].map(t => s.getPropertyValue(`--color-${t}`).trim()).join(' '); });
+  const low = rows.filter(r => !r.line && !(r.ratio >= 4.5));
+  const words = rows.filter(r => !r.line);
+  check(`contrast, theme ${theme} ${mode}: ${words.length} pairs at 4.5:1 or more`, words.length === 32 && !low.length, { theme: name, least: words.reduce((a, b) => a.ratio < b.ratio ? a : b), low });
+  lines.push(...rows.filter(r => r.line).map(r => ({ theme, mode, ...r })));
+  await page.context().close();
+};
+
+const jobs = [utilities, narrow, ...[0, 7].flatMap(t => ['light', 'dark'].map(m => () => components(t, m))), ...Array.from({ length: 9 }, (_, t) => ['light', 'dark'].map(m => () => contrast(t, m))).flat()];
+await Promise.all(Array.from({ length: 6 }, async () => { for (let job; (job = jobs.shift());) await job(); }));
+await browser.close();
+const seen = results.filter(r => r.what.startsWith('contrast')).map(r => r.got.theme);
+check('the contrast runs saw nine themes, light and dark: 18 sets of colours', new Set(seen).size === 18, seen);
+check('no page errors', !errors.length, errors);
+const span = what => { const r = lines.filter(l => l.what === what).map(l => l.ratio); return [Math.min(...r), Math.max(...r)]; };
+const failed = results.filter(r => !r.ok);
+fs.writeFileSync(`${out}/checks.json`, JSON.stringify({ passed: results.length - failed.length, failed, measured: { underline: span('link underline'), hairline: span('hairline') }, results, lines }, null, 2));
+console.log(`checks: ${results.length - failed.length} pass, ${failed.length} fail; underline ${span('link underline').join(' to ')}, hairline ${span('hairline').join(' to ')}`);
+for (const f of failed) console.log('FAIL', f.what, JSON.stringify(f.got).slice(0, 300));
+process.exit(failed.length ? 1 : 0);
