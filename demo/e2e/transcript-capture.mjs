@@ -57,8 +57,12 @@ const run = async (width, mode) => {
   }
   check('nothingSideways', await sideways() <= 0, await sideways());
 
-  const table = await page.locator('[aria-label="Feeding times"]').evaluate(b => ({ box: b.clientWidth, table: b.scrollWidth, message: b.closest('article').clientWidth }));
-  check('tableInItsBox', table.box <= table.message && (width !== 390 || table.table > table.box), table);
+  // Prose starts a table's box 4px before the text, for a focus ring in its first cells: the padding is the room it takes
+  const table = await page.locator('[aria-label="Feeding times"]').evaluate(b => {
+    const message = b.closest('article'), left = e => e.getBoundingClientRect().left;
+    return { box: b.clientWidth, table: b.scrollWidth, room: parseFloat(getComputedStyle(b).paddingLeft), message: message.clientWidth, before: left(message) - left(b), clipped: left(b) < left(b.closest('[data-demo="transcript-scroller"]')) };
+  });
+  check('tableInItsBox', table.before === table.room && table.box - table.room <= table.message && !table.clipped && (width !== 390 || table.table > table.box), table);
 
   const differ = await page.evaluate(() => {
     // left out, as in prose-checks.mjs: Prose's own variables, which only its text reads, and where an absolute element sits
