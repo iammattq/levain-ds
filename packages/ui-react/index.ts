@@ -100,7 +100,7 @@ export {
   tabsContainerVariants,
   tabVariants,
 } from './src/components/Tabs';
-export type { TabsProps, TabItem } from './src/components/Tabs';
+export type { TabsProps, TabItem, IconTabItem } from './src/components/Tabs';
 export { default as Select } from './src/components/Select';
 export type {
   SelectProps,

@@ -361,4 +361,19 @@ describe('Popover with an anchor', () => {
     rerender(<Page open={false} ret />);
     expect(screen.getByText('Return')).toHaveFocus();
   });
+
+  it('leaves focus in the panel when returnFocus is a new object on each render', () => {
+    const Page = ({ open }: { open: boolean }) => (
+      <>
+        <button type="button">Return</button>
+        <Note anchor={{ x: 300, y: 200 }} open={open} returnFocus={{ current: screen.queryByText('Return') }} />
+      </>
+    );
+    const { rerender } = render(<Page open={false} />);
+    rerender(<Page open />);
+    rerender(<Page open />);
+    expect(screen.getByText('Save')).toHaveFocus();
+    rerender(<Page open={false} />);
+    expect(screen.getByText('Return')).toHaveFocus();
+  });
 });

@@ -40,7 +40,7 @@
   "props": [
     {
       "name": "tabs",
-      "type": "TabItem[]",
+      "type": "(TabItem | IconTabItem)[]",
       "optional": false,
       "defaultValue": null,
       "description": "Array of tab items with value, label, and optional disabled flag",
@@ -134,25 +134,49 @@
           "name": "label",
           "type": "React.ReactNode",
           "optional": false,
-          "description": "Tab label content; with iconOnly, a string: the tab's accessible name and tooltip"
+          "description": "Tab label content"
         },
         {
           "name": "disabled",
           "type": "boolean",
           "optional": true,
           "description": "Whether this specific tab is disabled"
+        }
+      ]
+    },
+    {
+      "name": "IconTabItem",
+      "description": "Type definition for a tab that shows only a glyph; mixes with TabItem in one array",
+      "props": [
+        {
+          "name": "value",
+          "type": "string",
+          "optional": false,
+          "description": "Unique identifier for the tab"
+        },
+        {
+          "name": "label",
+          "type": "string",
+          "optional": false,
+          "description": "The tab's accessible name, and its tooltip on hover and keyboard focus"
         },
         {
           "name": "icon",
           "type": "React.ReactNode",
-          "optional": true,
-          "description": "The glyph an iconOnly tab shows"
+          "optional": false,
+          "description": "The glyph"
         },
         {
           "name": "iconOnly",
           "type": "boolean",
+          "optional": false,
+          "description": "true: show only the icon"
+        },
+        {
+          "name": "disabled",
+          "type": "boolean",
           "optional": true,
-          "description": "Show only the icon, with the label as its accessible name and tooltip"
+          "description": "Whether this specific tab is disabled"
         }
       ]
     }

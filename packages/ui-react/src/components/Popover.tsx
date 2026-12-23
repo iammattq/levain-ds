@@ -270,11 +270,14 @@ export function Popover(props: PopoverProps | PopoverAnchorProps) {
     if (!p) return;
     (initialFocus?.current ?? focusables(p)[0])?.focus({ preventScroll: true });
   }, [open, initialFocus]);
-  // after useDialogFocus has given focus back to what had it: on to `returnFocus`
+  // after useDialogFocus has given focus back to what had it: on to `returnFocus`. Read as it closes, so a ref object
+  // made anew on each render doesn't move focus while the panel is open.
+  const returnRef = useRef(returnFocus);
+  useLayoutEffect(() => { returnRef.current = returnFocus; });
   useEffect(() => {
-    if (!open || !returnFocus) return;
-    return () => returnFocus.current?.focus({ preventScroll: true });
-  }, [open, returnFocus]);
+    if (!open) return;
+    return () => returnRef.current?.current?.focus({ preventScroll: true });
+  }, [open]);
 
   // a press outside the trigger and the panel closes it (the trigger toggles it itself)
   useEffect(() => {

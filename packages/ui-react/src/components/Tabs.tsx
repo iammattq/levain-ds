@@ -86,18 +86,26 @@ const iconTabWidth = { compact: 'w-6 px-0!', sm: 'w-7 px-0!', md: 'w-8 px-0!' };
 
 export type TabItem = {
   value: string;
-  /** What the tab says. With `iconOnly`, a string: the tab's accessible name and its tooltip. */
   label: React.ReactNode;
   disabled?: boolean;
-  /** The glyph an `iconOnly` tab shows. */
-  icon?: React.ReactNode;
-  /** Show only `icon`; `label` becomes the accessible name, and a tooltip on hover and keyboard focus. */
-  iconOnly?: boolean;
+  iconOnly?: false;
+};
+
+/** A tab that shows only a glyph. Its own type, so it can't go without a name. */
+export type IconTabItem = {
+  value: string;
+  /** The tab's accessible name, and its tooltip on hover and keyboard focus. */
+  label: string;
+  disabled?: boolean;
+  /** The glyph. */
+  icon: React.ReactNode;
+  /** Show only `icon`. `boolean`, not `true`, so a plain array of tabs needs no `as const`. */
+  iconOnly: boolean;
 };
 
 export interface TabsProps {
   /** Array of tab items */
-  tabs: TabItem[];
+  tabs: (TabItem | IconTabItem)[];
   /** Currently selected tab value */
   value: string;
   /** Callback when tab selection changes */
@@ -208,7 +216,7 @@ export function Tabs({
             id={`${internalId}-tab-${index}`}
             aria-selected={isActive}
             aria-disabled={isDisabled}
-            aria-label={tab.iconOnly && typeof tab.label === 'string' ? tab.label : undefined}
+            aria-label={tab.iconOnly ? tab.label : undefined}
             tabIndex={isActive ? 0 : -1}
             className={cn(
               tabClasses({
