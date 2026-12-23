@@ -101,4 +101,18 @@ describe('Column', () => {
     const { col } = parts(render(<Column title="Ideas" className="w-80" />).container);
     expect(col).toHaveClass('w-80');
   });
+
+  it('density="compact": the cards 8 px apart and the title inset 12 px, both from the spacing scale', () => {
+    const { col, head, body } = parts(render(<Column title="Ideas" density="compact" />).container);
+    expect(col).toHaveAttribute('data-column-density', 'compact');
+    expect(head).toHaveClass('mx-xs', 'px-xs', 'h-8');
+    expect(head).not.toHaveClass('px-md');
+    expect(body).toHaveClass('gap-2xs', 'px-xs', 'pb-xs');
+    expect(body).not.toHaveClass('gap-md');
+  });
+
+  it('density="default" is the column without it', () => {
+    const plain = render(<Column title="Ideas" count={1}><p>Card</p></Column>).container.innerHTML;
+    expect(render(<Column title="Ideas" count={1} density="default"><p>Card</p></Column>).container.innerHTML).toBe(plain);
+  });
 });

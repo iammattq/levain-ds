@@ -43,11 +43,11 @@ export type { ModalMenuOption } from './src/components/Modal';
 export { ImageViewer } from './src/components/ImageViewer';
 export type { ImageViewerProps } from './src/components/ImageViewer';
 export { Popover, anchorPopup } from './src/components/Popover';
-export type { PopoverProps, PopoverTriggerProps, AnchorOptions, Anchored } from './src/components/Popover';
+export type { PopoverProps, PopoverAnchorProps, PopoverAnchor, PopoverTriggerProps, AnchorOptions, Anchored } from './src/components/Popover';
 export { Tooltip } from './src/components/Tooltip';
 export type { TooltipProps } from './src/components/Tooltip';
 export { Menu } from './src/components/Menu';
-export type { MenuProps, MenuOption, MenuTriggerProps } from './src/components/Menu';
+export type { MenuProps, MenuAnchorProps, MenuOption, MenuTriggerProps } from './src/components/Menu';
 export { Loader } from './src/components/Loader';
 export { ProgressRing } from './src/components/ProgressRing';
 export type { ProgressRingProps } from './src/components/ProgressRing';
@@ -102,7 +102,7 @@ export {
   tabsContainerVariants,
   tabVariants,
 } from './src/components/Tabs';
-export type { TabsProps, TabItem } from './src/components/Tabs';
+export type { TabsProps, TabItem, IconTabItem } from './src/components/Tabs';
 export { default as Select } from './src/components/Select';
 export type {
   SelectProps,

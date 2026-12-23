@@ -449,7 +449,7 @@ const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
         {showError && (
           <p
             id={errorId}
-            className={cn(config.errorClass, 'mt-1 text-[var(--color-error)]')}
+            className={cn(config.errorClass, 'mt-1')}
           >
             {effectiveError}
           </p>
@@ -462,7 +462,7 @@ const DateInput = forwardRef<HTMLInputElement, DateInputProps>(
             className={cn(
               config.helperClass,
               'mt-1',
-              disabled && 'text-[var(--color-text-disabled)]'
+              disabled && config.helperDisabledClass
             )}
           >
             {helperText}

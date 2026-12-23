@@ -13,6 +13,10 @@ import { cn } from '../utils/cn';
  * Header, 32 px: an optional glyph, the title (an h2), the count (a number becomes a plain CountBadge), optional marks,
  * and an action pushed to the right. Body: the children 24 px apart.
  *
+ * `density="compact"` (T860), for small cards: the children 8 px apart, and the title 12 px in from the cards' edge, in
+ * line with the words of a card that insets its own by 12 px (StatusCard). The default's 24 px suits a card inset by 24.
+ * Both are steps of the spacing scale, so `data-density="condensed"` tightens either one.
+ *
  * `scroll`: the column fills the height its parent gives it and the body scrolls inside it; the header stays put. The
  * caller gives the height (a fixed height, or a flex or grid parent with a bounded height). Without `scroll` the column
  * is as tall as its cards and the page scrolls it.
@@ -34,17 +38,21 @@ export interface ColumnProps {
   action?: ReactNode;
   /** The body scrolls inside the height the caller gives; the header stays put. */
   scroll?: boolean;
+  /** `compact`: 8 px between the cards, and the title in line with the words of a card inset by 12 px (StatusCard). */
+  density?: 'default' | 'compact';
   children?: ReactNode;
   /** On the column (the section). */
   className?: string;
 }
 
-export function Column({ title, count, icon, marks, action, scroll, children, className }: ColumnProps) {
+export function Column({ title, count, icon, marks, action, scroll, density = 'default', children, className }: ColumnProps) {
+  const compact = density === 'compact';
   return (
     <section
       aria-label={title}
       data-column=""
       data-scroll={scroll || undefined}
+      data-column-density={density === 'compact' ? 'compact' : undefined}
       className={cn(
         'flex min-w-0 flex-col rounded-[calc(var(--radius-lg)+0.25rem)] pt-2xs text-[var(--color-text-default)]',
         'bg-[var(--color-border-subtle)] dark:bg-[var(--color-surface-section)]',
@@ -52,7 +60,7 @@ export function Column({ title, count, icon, marks, action, scroll, children, cl
         className,
       )}
     >
-      <header data-column-head="" className="mx-xs flex h-8 shrink-0 items-center gap-2xs px-md text-sm/[1.5] font-medium">
+      <header data-column-head="" className={cn('mx-xs flex h-8 shrink-0 items-center gap-2xs text-sm/[1.5] font-medium', compact ? 'px-xs' : 'px-md')}>
         {icon}
         <h2 className="m-0 text-sm/[1.5] font-medium">{title}</h2>
         {typeof count === 'number' ? <CountBadge count={count} /> : count}
@@ -61,7 +69,7 @@ export function Column({ title, count, icon, marks, action, scroll, children, cl
       </header>
       <div
         data-column-body=""
-        className={cn('flex flex-col gap-md px-xs pb-xs pt-[calc(var(--spacing-3xs)+4px)]', scroll && 'min-h-0 flex-1 overflow-y-auto overscroll-contain *:shrink-0')}
+        className={cn('flex flex-col px-xs pb-xs pt-[calc(var(--spacing-3xs)+4px)]', compact ? 'gap-2xs' : 'gap-md', scroll && 'min-h-0 flex-1 overflow-y-auto overscroll-contain *:shrink-0')}
       >
         {children}
       </div>

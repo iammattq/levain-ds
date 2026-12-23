@@ -43,7 +43,7 @@ export interface PositionConfig {
  * @returns Optimal position data including placement, alignment, and transform origin
  */
 export function calculatePopupPosition(
-  triggerElement: HTMLElement,
+  triggerElement: { getBoundingClientRect(): DOMRect },
   popupElement?: HTMLElement | null,
   config: PositionConfig = {}
 ): PopupPosition {

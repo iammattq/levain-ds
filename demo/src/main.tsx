@@ -1,6 +1,6 @@
 // levain DS's demo. The default page is the catalogue (catalogue.tsx, T67); ?bench=1 is the test bench, the page as it
 // was (motion, density and drag, the board copies beside levain's pieces). Every timing here comes from @levain/tokens.
-// ?density=condensed starts condensed; ?mode=light starts light; ?theme=7 starts on Cobalt Mono.
+// ?show=buttons,tabs lists only those catalogue sections. ?density=condensed starts condensed; ?mode=light starts light; ?theme=7 starts on Cobalt Mono.
 // ?only=progress, ?only=decide, ?only=time, ?only=count, ?only=command, ?only=sheet, ?only=bottom-sheet, ?only=drawer, ?only=fab, ?only=timeline, ?only=cardstack, ?only=compare, ?only=slider, ?only=viewer, ?only=strip, ?only=column, ?only=colours, ?only=picker, ?only=popover, ?only=tooltip, ?only=menu, ?only=skeleton, ?only=empty, ?only=notice, ?only=prose, ?only=transcript or ?only=forms shows only that section (for captures).
 import '@fontsource/open-sans/400.css';
 import '@fontsource/open-sans/600.css';
@@ -22,6 +22,7 @@ import { RelativeTimeDemo } from './relativeTime';
 import { BottomSheetDemo } from './bottomSheet';
 import { DrawerDemo } from './drawer';
 import { FabMenuDemo } from './fabMenu';
+import { ButtonsDemo, TabsOptionsDemo } from './options';
 import { PopoverDemo } from './popover';
 import { TooltipDemo } from './tooltip';
 import { MenuDemo as LevainMenuDemo } from './menu';
@@ -334,6 +335,8 @@ const DEMOS: Record<string, (S: SectionComponent) => ReactNode> = {
   forms: S => <FormsDemo Section={S} />,
   pickers: S => <PickerDemo Section={S} />,
   controls: S => <ColoursDemo Section={S} />,
+  buttons: S => <ButtonsDemo Section={S} />,
+  tabs: S => <TabsOptionsDemo Section={S} />,
   popover: S => <PopoverDemo Section={S} />,
   tooltip: S => <TooltipDemo Section={S} />,
   menu: S => <LevainMenuDemo Section={S} />,

@@ -16,12 +16,14 @@
  * Rows are MenuItem buttons with `tabIndex=-1` (focus moves by script, not by Tab). With a `value` the menu is a
  * pick-one menu: rows are `menuitemradio` with `aria-checked`, the chosen one checked (a check at the row's end, in a
  * slot every row keeps so the columns line up). Without one they are plain `menuitem`s.
+ *
+ * `anchor` in place of `trigger` (T860): the menu of a right-click or of the selected text, as Popover's `anchor`.
  */
 import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Check } from 'lucide-react';
 import { cn } from '../utils/cn';
 import { MenuItem } from './MenuItem';
-import { Popover, type AnchorOptions, type PopoverTriggerProps } from './Popover';
+import { Popover, type AnchorOptions, type PopoverAnchorProps, type PopoverProps, type PopoverTriggerProps } from './Popover';
 
 export interface MenuOption {
   /** What onSelect gets, and what `value` matches. */
@@ -61,18 +63,30 @@ export interface MenuProps extends AnchorOptions {
   [data: `data-${string}`]: string | boolean | undefined;
 }
 
-export function Menu({
-  trigger,
-  label,
-  items,
-  value,
-  onSelect,
-  open: openProp,
-  defaultOpen = false,
-  onOpenChange,
-  className,
-  ...popover
-}: MenuProps) {
+/** Menu opened beside `anchor` (a point, an element, a Range), with no trigger of its own: controlled only. */
+export interface MenuAnchorProps
+  extends Omit<MenuProps, 'trigger' | 'open' | 'defaultOpen' | 'onOpenChange' | 'portal'>,
+    Pick<PopoverAnchorProps, 'anchor' | 'open' | 'onOpenChange' | 'returnFocus' | 'trigger' | 'defaultOpen' | 'portal'> {}
+
+// the two forms as one, inside: a trigger, or an anchor
+type AnyProps = Omit<MenuProps, 'trigger'> & Partial<Pick<MenuProps, 'trigger'>> & Partial<Pick<MenuAnchorProps, 'anchor' | 'returnFocus'>>;
+
+export function Menu(props: MenuProps | MenuAnchorProps) {
+  const {
+    trigger,
+    anchor = null,
+    returnFocus,
+    label,
+    items,
+    value,
+    onSelect,
+    open: openProp,
+    defaultOpen = false,
+    onOpenChange,
+    portal,
+    className,
+    ...popover
+  } = props as AnyProps;
   const [own, setOwn] = useState(defaultOpen);
   const open = openProp ?? own;
   const setOpen = useCallback(
@@ -135,26 +149,33 @@ export function Menu({
     enabled[to]!.focus({ preventScroll: true });
   };
 
+  // Popover's own two forms: the trigger with ArrowDown added, or the anchor as it came
+  const beside: Pick<PopoverAnchorProps, 'anchor' | 'returnFocus'> | Pick<PopoverProps, 'trigger' | 'portal'> = trigger
+    ? {
+        portal,
+        trigger: (p) =>
+          trigger({
+            ...p,
+            onKeyDown: (e) => {
+              if (!open && e.key === 'ArrowDown') {
+                e.preventDefault();
+                setOpen(true);
+              }
+            },
+          }),
+      }
+    : { anchor, returnFocus };
+
   return (
     <Popover
       {...popover}
+      {...beside}
       role="menu"
       label={label}
       open={open}
       onOpenChange={setOpen}
       initialFocus={first}
       className={cn('p-3xs', className)}
-      trigger={(p) =>
-        trigger({
-          ...p,
-          onKeyDown: (e) => {
-            if (!open && e.key === 'ArrowDown') {
-              e.preventDefault();
-              setOpen(true);
-            }
-          },
-        })
-      }
     >
       <div
         className="flex flex-col"

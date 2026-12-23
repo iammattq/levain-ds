@@ -336,12 +336,12 @@ describe('Select: form-input convention', () => {
     expect(screen.getByRole('combobox')).toHaveClass('h-12');
   });
 
-  test('disabled: native disabled; the error waits, not invalid; label and helper greyed', () => {
+  test('disabled: native disabled; the error waits, not invalid; label greyed, helper muted', () => {
     render(<Select label="N" options={options} disabled error="Bad" helperText="Help" />);
     const box = screen.getByRole('combobox');
     expect(box).toBeDisabled();
     expect(box).toHaveAttribute('aria-invalid', 'false');
-    expect(screen.getByText('Help')).toHaveClass('text-[var(--color-text-disabled)]');
+    expect(screen.getByText('Help')).toHaveClass('text-[var(--color-text-muted)]');
     expect(screen.getByText('N')).toHaveClass('text-[var(--color-text-disabled)]');
   });
 

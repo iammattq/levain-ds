@@ -20,6 +20,11 @@
  * Portalled to the body above dialogs (z 60; Modal and the StatusCard dialogs are z 50). `portal={false}` renders it
  * beside the trigger instead, under it: the trigger's label shows on the surface while it morphs (the board's
  * layering), for a trigger in a bar that nothing clips.
+ *
+ * `anchor` in place of `trigger` (T860): it opens beside a point, or beside anything that has a box, such as the Range
+ * of the selected text. Controlled only, always portalled. A box is followed as the page scrolls; a bare point can't
+ * be (it's a place in the window, not on the page), so a scroll closes it. If the anchor goes null or its box empties
+ * while it's open (the selection went as focus moved in), it stays where it was, so its closing motion still plays.
  */
 import {
   useCallback,
@@ -59,12 +64,15 @@ export interface Anchored {
   alignment: PopupAlignment;
 }
 
+/** What a panel can open beside: a point in the window, or anything with a box (an element, a DOM Range). */
+export type PopoverAnchor = { x: number; y: number } | { getBoundingClientRect(): DOMRect };
+
 /**
  * Where a panel of `size` goes beside `trigger`, in window coordinates (for a fixed box): placed and flipped by
  * `calculatePopupPosition`, reached out by `alignOffset`, then kept `viewportMargin` inside the window.
  */
 export function anchorPopup(
-  trigger: HTMLElement,
+  trigger: { getBoundingClientRect(): DOMRect },
   size: { width: number; height: number },
   { placement = 'bottom', align = 'start', sideOffset = 6, alignOffset = 0, viewportMargin = 8 }: AnchorOptions = {}
 ): Anchored {
@@ -125,33 +133,75 @@ export interface PopoverProps extends AnchorOptions {
   [data: `data-${string}`]: string | boolean | undefined;
 }
 
+/** Popover opened beside `anchor`, with no trigger of its own: controlled, and always portalled. */
+export interface PopoverAnchorProps extends Omit<PopoverProps, 'trigger' | 'open' | 'defaultOpen' | 'onOpenChange' | 'portal'> {
+  /**
+   * Where it opens. A Range's box spans every line it touches: for a selection over several lines, pass
+   * `{ getBoundingClientRect: () => rects[rects.length - 1] }`, its `getClientRects()` read afresh each time, to open
+   * under the end of the text. Not the rect itself: a DOMRect has an x and y and no such function, so it's taken for a
+   * point. Null while there's nothing to open beside.
+   */
+  anchor: PopoverAnchor | null;
+  open: boolean;
+  /** Asked to close: Escape, a press outside, Tab past the end, `close`, or a scroll when the anchor is a bare point. */
+  onOpenChange: (open: boolean) => void;
+  /** What gets focus as it closes; by default what had it before. */
+  returnFocus?: RefObject<HTMLElement | null>;
+  trigger?: never;
+  defaultOpen?: never;
+  portal?: never;
+}
+
 type Box = { left: number; top: number; width: number; height: number };
-const boxOf = (el: HTMLElement | null): Box => {
+const boxOf = (el: { getBoundingClientRect(): DOMRect } | null): Box => {
   const r = el?.getBoundingClientRect();
   return r ? { left: r.left, top: r.top, width: r.width, height: r.height } : { left: 0, top: 0, width: 0, height: 0 };
 };
 
-export function Popover({
-  trigger,
-  children,
-  label,
-  open: openProp,
-  defaultOpen = false,
-  onOpenChange,
-  role = 'dialog',
-  initialFocus,
-  portal = true,
-  className,
-  placement = 'bottom',
-  align = 'start',
-  sideOffset = 6,
-  alignOffset = 0,
-  viewportMargin = 8,
-  ...data
-}: PopoverProps) {
+// some elements have x and y too (an SVG rect), so a box is known by its function, not by lacking a point's fields
+const isPoint = (a: PopoverAnchor): a is { x: number; y: number } => !('getBoundingClientRect' in a);
+
+/** The anchor as something to measure: null when there's none, or when its box is empty (a Range whose text has gone). */
+function measurable(a: PopoverAnchor | null | undefined): { getBoundingClientRect(): DOMRect } | null {
+  if (!a) return null;
+  if (isPoint(a)) {
+    const { x, y } = a;
+    const at = { x, y, left: x, right: x, top: y, bottom: y, width: 0, height: 0 };
+    return { getBoundingClientRect: () => ({ ...at, toJSON: () => at }) };
+  }
+  const r = a.getBoundingClientRect();
+  return r.width || r.height || r.left || r.top ? a : null;
+}
+
+// the two forms as one, inside: a trigger, or an anchor
+type AnyProps = Omit<PopoverProps, 'trigger'> & Partial<Pick<PopoverProps, 'trigger'>> & Partial<Pick<PopoverAnchorProps, 'anchor' | 'returnFocus'>>;
+
+export function Popover(props: PopoverProps | PopoverAnchorProps) {
+  const {
+    trigger,
+    anchor,
+    returnFocus,
+    children,
+    label,
+    open: openProp,
+    defaultOpen = false,
+    onOpenChange,
+    role = 'dialog',
+    initialFocus,
+    portal: portalProp = true,
+    className,
+    placement = 'bottom',
+    align = 'start',
+    sideOffset = 6,
+    alignOffset = 0,
+    viewportMargin = 8,
+    ...data
+  } = props as AnyProps;
+  const anchored = !trigger;
+  const portal = portalProp || anchored;
   const reduce = useReducedMotion();
   const [own, setOwn] = useState(defaultOpen);
-  const open = openProp ?? own;
+  const wanted = openProp ?? own;
   const setOpen = useCallback(
     (next: boolean) => {
       if (openProp === undefined) setOwn(next);
@@ -161,6 +211,9 @@ export function Popover({
   );
   const close = useCallback(() => setOpen(false), [setOpen]);
 
+  const anchorRef = useRef(anchor);
+  useLayoutEffect(() => { anchorRef.current = anchor; });
+  const seen = useRef<DOMRect>(undefined); // the anchor's last good box
   const triggerRef = useRef<HTMLElement | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const id = useId();
@@ -168,27 +221,49 @@ export function Popover({
   // where it is: the trigger's box (the closed shape) and the panel's (the open one), measured as it opens and kept
   // while the page scrolls or resizes
   const [geo, setGeo] = useState<{ from: Box; to: Box; placement: PopupPlacement; alignment: PopupAlignment }>();
+  // with an anchor there has to be somewhere to open: its box now, or the last one while it's open
+  const open = wanted && (!anchored || !!geo || !!measurable(anchor));
   const place = useCallback(() => {
-    const t = triggerRef.current;
+    let t: { getBoundingClientRect(): DOMRect } | null = anchored ? measurable(anchorRef.current) : triggerRef.current;
+    if (anchored) {
+      if (t) seen.current = t.getBoundingClientRect();
+      const last = seen.current;
+      if (!t && last) t = { getBoundingClientRect: () => last };
+    }
     const p = panelRef.current;
     if (!t || !p) return;
     const size = { width: p.offsetWidth, height: p.offsetHeight };
     const a = anchorPopup(t, size, { placement, align, sideOffset, alignOffset, viewportMargin });
     setGeo({ from: boxOf(t), to: { left: a.left, top: a.top, ...size }, placement: a.placement, alignment: a.alignment });
-  }, [placement, align, sideOffset, alignOffset, viewportMargin]);
+  }, [anchored, placement, align, sideOffset, alignOffset, viewportMargin]);
   useLayoutEffect(() => {
     if (!open) return;
     place();
+    const scroll = (e: Event) => {
+      const a = anchorRef.current;
+      if (!a || !isPoint(a)) place();
+      // the surface that clips the panel can scroll as well, to show a focused field while it's still opening
+      else if (!panelRef.current?.parentElement?.contains(e.target as Node)) close();
+    };
     window.addEventListener('resize', place);
-    window.addEventListener('scroll', place, true);
+    window.addEventListener('scroll', scroll, true);
     const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => place());
     if (panelRef.current) ro?.observe(panelRef.current);
     return () => {
       window.removeEventListener('resize', place);
-      window.removeEventListener('scroll', place, true);
+      window.removeEventListener('scroll', scroll, true);
       ro?.disconnect();
     };
-  }, [open, place]);
+  }, [open, place, close]);
+  // an anchor that moved is followed; a closed popover forgets its box, so the next opens from its own anchor
+  useLayoutEffect(() => {
+    if (!anchored) return;
+    if (open) place();
+    else {
+      seen.current = undefined;
+      setGeo(undefined);
+    }
+  }, [anchored, anchor, open, place]);
 
   useDialogFocus(open, panelRef, close, () => triggerRef.current);
   // after useDialogFocus has put focus on the panel: on to what should have it
@@ -198,6 +273,14 @@ export function Popover({
     if (!p) return;
     (initialFocus?.current ?? focusables(p)[0])?.focus({ preventScroll: true });
   }, [open, initialFocus]);
+  // after useDialogFocus has given focus back to what had it: on to `returnFocus`. Read as it closes, so a ref object
+  // made anew on each render doesn't move focus while the panel is open.
+  const returnRef = useRef(returnFocus);
+  useLayoutEffect(() => { returnRef.current = returnFocus; });
+  useEffect(() => {
+    if (!open) return;
+    return () => returnRef.current?.current?.focus({ preventScroll: true });
+  }, [open]);
 
   // a press outside the trigger and the panel closes it (the trigger toggles it itself)
   useEffect(() => {
@@ -225,14 +308,14 @@ export function Popover({
   };
 
   // before the first measure, the panel's own box sits on the trigger (unseen: opacity 0)
-  const from = geo?.from ?? boxOf(triggerRef.current);
+  const from = geo?.from ?? boxOf(anchored ? measurable(anchor) : triggerRef.current);
   const to = geo?.to ?? from;
   const shut = reduce ? to : from;
   const side = geo?.placement ?? placement;
   const alignment = geo?.alignment ?? align;
   const vertical = side === 'top' || side === 'bottom';
   // the content keeps to the edge the surface grows from, so the collapsing shape clips it rather than moving it
-  const anchor: CSSProperties = {
+  const edge: CSSProperties = {
     [(vertical ? alignment === 'end' : side === 'left') ? 'right' : 'left']: 0,
     [(vertical ? side === 'top' : alignment === 'end') ? 'bottom' : 'top']: 0,
     maxWidth: `calc(100vw - ${viewportMargin * 2}px)`,
@@ -272,7 +355,7 @@ export function Popover({
             tabIndex={-1}
             onKeyDown={onKeyDown}
             className={cn('absolute w-max p-3 outline-none', className)}
-            style={anchor}
+            style={edge}
             initial={reduce ? false : { opacity: 0, ...nudge }}
             animate={{ opacity: 1, x: 0, y: 0, transition: reduce ? instant : { ...recipe.contentIn, delay: s(duration.contentOut) } }}
             exit={{ opacity: 0, transition: reduce ? instant : recipe.contentOut }}
@@ -286,7 +369,7 @@ export function Popover({
   );
 
   const setTrigger = useCallback((el: HTMLElement | null) => { triggerRef.current = el; }, []);
-  const triggerNode = trigger({
+  const triggerNode = trigger?.({
     ref: setTrigger,
     onClick: () => setOpen(!open),
     'aria-haspopup': role,

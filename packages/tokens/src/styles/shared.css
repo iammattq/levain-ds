@@ -342,19 +342,23 @@
   letter-spacing: var(--type-heading-4-tracking);
 }
 
-/* Caption Styles */
-.type-caption {
-  font-size: var(--type-caption-size);
-  line-height: var(--type-caption-leading);
-  font-weight: var(--type-caption-weight);
-  color: var(--type-caption-color);
-}
+/* Caption Styles: the two type classes that set a colour, so they sit in the components layer, where a utility on the
+   same element (a colour, a weight, a size) wins over them (T860). Import this file after tailwindcss, which sets the
+   order of the layers. */
+@layer components {
+  .type-caption {
+    font-size: var(--type-caption-size);
+    line-height: var(--type-caption-leading);
+    font-weight: var(--type-caption-weight);
+    color: var(--type-caption-color);
+  }
 
-.type-caption-compact {
-  font-size: var(--type-caption-compact-size);
-  line-height: var(--type-caption-compact-leading);
-  font-weight: var(--type-caption-compact-weight);
-  color: var(--type-caption-compact-color);
+  .type-caption-compact {
+    font-size: var(--type-caption-compact-size);
+    line-height: var(--type-caption-compact-leading);
+    font-weight: var(--type-caption-compact-weight);
+    color: var(--type-caption-compact-color);
+  }
 }
 
 /* Code Style */
