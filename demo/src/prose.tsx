@@ -33,9 +33,9 @@ const feedTable = (
   <>
     <thead><tr><th>Kitchen</th><th>Feed</th><th>Ready in</th></tr></thead>
     <tbody>
-      <tr><td>Cool, 18 °C</td><td>1 : 2 : 2</td><td>10 to 12 hours</td></tr>
-      <tr><td>Mild, 22 °C</td><td>1 : 3 : 3</td><td>8 hours</td></tr>
-      <tr><td>Warm, 26 °C</td><td>1 : 5 : 5</td><td>6 hours</td></tr>
+      <tr><td>Cool, 18 °C</td><td>1:2:2</td><td>10 to 12 hours</td></tr>
+      <tr><td>Mild, 22 °C</td><td>1:3:3</td><td>8 hours</td></tr>
+      <tr><td>Warm, 26 °C</td><td>1:5:5</td><td>6 hours</td></tr>
     </tbody>
   </>
 );
@@ -86,7 +86,7 @@ function Reply({ H, A, Code, Pre, Table }: ProseParts = PLAIN_PARTS) {
       <p>Your levain is fine. It is <strong>hungry</strong>, not dead: the grey water on top is alcohol, and you can stir it in.</p>
       <H level={2}>What to do today</H>
       <ol>
-        <li>Keep 20 g and feed it <Code>1 : 3 : 3</Code>.</li>
+        <li>Keep 20 g and feed it <Code>1:3:3</Code>.</li>
         <li>Leave it somewhere near 24 °C.</li>
         <li>Feed it again once it doubles.</li>
       </ol>

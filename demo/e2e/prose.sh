@@ -1,8 +1,9 @@
 #!/bin/sh
 # T49's browser jobs for Prose (?only=prose), run on the PC:
-#   ringmaster heavy t49 --kind capture --on pc --out <abs-out> sh demo/e2e/prose.sh <abs-out> quick|checks|captures [<before-sha>]
+#   ringmaster heavy t49 --kind capture --on pc --out <abs-out> sh demo/e2e/prose.sh <abs-out> quick|checks|captures|sections [<before-sha>]
 # quick: the section at 1280, Sage light, to judge spacing. checks: prose-checks.mjs. captures: the pictures for the
-# look, then every section the demo already had, compared to the pixel with the demo at <before-sha> (a worktree of it).
+# look. With <before-sha>, captures and sections (which takes no pictures) then compare every section the demo already
+# had, to the pixel, with the demo at that commit (a worktree of it).
 set -eu
 out=${1:-captures/T49}
 what=${2:-quick}
