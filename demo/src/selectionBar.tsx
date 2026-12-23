@@ -4,6 +4,7 @@
 import { ChatInput, SelectionBar } from '@levain/ui-react';
 import { MessageSquare, StickyNote } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 
 export function SelectionBarDemo({ Section }: { Section: (p: { title: string; note: string; children: ReactNode }) => ReactNode }) {
   const text = useRef<HTMLDivElement>(null);
@@ -18,11 +19,18 @@ export function SelectionBarDemo({ Section }: { Section: (p: { title: string; no
     document.addEventListener('selectionchange', change);
     return () => document.removeEventListener('selectionchange', change);
   }, []);
-  const close = () => { document.getSelection()?.removeAllRanges(); setOpen(false); };
+  const reply = useRef<HTMLTextAreaElement>(null);
+  const close = () => {
+    // reached by keyboard, focus is in the bar: hand it to the reply box, once that shows. A press never put it there
+    const inBar = document.activeElement?.closest('[data-selection-bar]');
+    document.getSelection()?.removeAllRanges();
+    flushSync(() => setOpen(false));
+    if (inBar) reply.current?.focus();
+  };
   const act = (what: string) => () => { setDid(`${what}: “${document.getSelection()}”`); close(); };
   return (
     <Section title="Actions for selected text, on a touch screen" note="SelectionBar: select some of the text and the bar takes the reply box's place, clear of the phone's own Copy menu. A press on it keeps the selection and the focus; a press outside doesn't close it. The reply box stays mounted, so a draft survives.">
-      <div className="max-w-md space-y-sm rounded-[var(--radius-lg)] border border-[var(--color-border-subtle)] p-sm" data-demo="selection">
+      <div className="flex max-w-md flex-col gap-sm rounded-[var(--radius-lg)] border border-[var(--color-border-subtle)] p-sm" data-demo="selection">
         <div ref={text} className="space-y-xs" data-demo="selection-text">
           <p className="type-body-sm">The list keeps each idea where you left it, with the last thing said under its title.</p>
           <p className="type-body-sm">Select a sentence to keep it as a note, or to talk about it on its own without losing your place here.</p>
@@ -33,7 +41,7 @@ export function SelectionBarDemo({ Section }: { Section: (p: { title: string; no
           { label: 'Side thread', icon: MessageSquare, onClick: act('Side thread') },
         ]} />
         <div hidden={open} data-demo="selection-reply">
-          <ChatInput aria-label="Reply" placeholder="Reply" value={draft} onChange={e => setDraft(e.target.value)} onSubmit={() => setDraft('')} />
+          <ChatInput ref={reply} aria-label="Reply" placeholder="Reply" value={draft} onChange={e => setDraft(e.target.value)} onSubmit={() => setDraft('')} />
         </div>
       </div>
     </Section>

@@ -52,16 +52,20 @@ function Bar({ actions, onClose, label }: Omit<SelectionBarProps, 'open'>) {
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented) return;
+      // a search field with something in it: the browser clears it on Escape
+      if (e.target instanceof HTMLInputElement && e.target.type === 'search' && e.target.value) return;
       e.preventDefault();
       close.current();
     };
-    document.addEventListener('keydown', key);
-    return () => document.removeEventListener('keydown', key);
+    // on the window: after every dialog, and a SidePanel around the bar, whichever of them opened first
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
   }, []);
   // the ✕ is the last stop; fewer actions than before never leave the bar without one
   const last = actions.length;
   const at = Math.min(stop, last);
   const move = (e: ReactKeyboardEvent) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return; // the browser's own: Alt+Left goes back
     const to = { ArrowRight: at === last ? 0 : at + 1, ArrowLeft: at === 0 ? last : at - 1, Home: 0, End: last }[e.key];
     if (to === undefined) return;
     e.preventDefault();

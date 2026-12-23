@@ -12,13 +12,13 @@
  * useDialogFocus's trap and Escape. CSS alone shapes it: full screen below `md`, and from `md` a 20rem panel at the
  * right edge over the scrim, whose press closes it.
  *
- * Closing gives focus back to what had it at opening, if focus was in the panel. Crossing `lg` while open remounts the
+ * Closing gives focus back to what had it at opening, if focus was in the panel or in a Menu or Modal opened from it. Crossing `lg` while open remounts the
  * contents, so the caller holds anything typed in them (a draft reply); focus stays in the panel if it was there.
  */
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { motion as motionFor } from '@levain/tokens';
 import { X } from 'lucide-react';
-import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useId, useInsertionEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useScrollLock } from './Drawer';
 import { SCROLLED_EDGE, SheetScrim } from './Sheet';
@@ -51,6 +51,8 @@ const subscribe = (change: () => void) => {
 };
 const useIsDialog = () => useSyncExternalStore(subscribe, () => !!query()?.matches, () => false);
 
+const returnFocus = (to: HTMLElement | null) => { if (to?.isConnected) to.focus(); };
+
 export function SidePanel({ open, onClose, title, label, children, footer, className }: SidePanelProps) {
   const reduce = useReducedMotion();
   const dialog = useIsDialog();
@@ -60,24 +62,35 @@ export function SidePanel({ open, onClose, title, label, children, footer, class
   const close = useRef(onClose);
   useLayoutEffect(() => { close.current = onClose; });
 
-  // what had focus as the panel opened, in either form; the aside gives it back itself, the dialog through useDialogFocus
+  // what had focus as the panel opened: read before React focuses a field with autoFocus inside it (an insertion effect
+  // runs ahead of that, a layout effect behind it)
   const opener = useRef<HTMLElement | null>(null);
-  const giveBack = useRef(false);
-  useLayoutEffect(() => {
-    const back = () => { if (giveBack.current && opener.current?.isConnected) opener.current.focus(); };
-    if (!open) {
-      back(); // again: React puts focus back in the still-leaving aside after the cleanup below
-      giveBack.current = false;
-      return;
-    }
+  // whether focus is in the panel, or in a Menu or Modal opened from it: React's focus events reach the panel from
+  // their portals too. A focused element that is removed sends no blur, so this stays true as focus falls to the body
+  const within = useRef(false);
+  const track = { onFocus: () => { within.current = true; }, onBlur: () => { within.current = false; } };
+  useInsertionEffect(() => {
+    if (!open) return;
     opener.current = document.activeElement as HTMLElement | null;
-    return () => {
-      giveBack.current = !!aside.current?.contains(document.activeElement);
-      back(); // unmounted while open, there is no next run
-    };
+    within.current = false;
   }, [open]);
   useDialogFocus(open && dialog, panel, onClose, () => opener.current);
   useScrollLock(open && dialog);
+
+  // closed: give focus back. An effect, so every Menu and dialog inside has let go of it first (to its own trigger, in
+  // the leaving panel); run again once the panel has left, for a Modal that stayed open until then. Focus that is on the
+  // page is where the user put it
+  const [exits, setExits] = useState(0);
+  const left = () => setExits(n => n + 1);
+  useEffect(() => {
+    if (open) return;
+    const at = document.activeElement;
+    const leaving = [aside.current, panel.current].some(el => el?.contains(at));
+    if (leaving || (within.current && at === document.body)) returnFocus(opener.current);
+    if (!aside.current && !panel.current) within.current = false;
+  }, [open, dialog, exits]);
+  // unmounted while open, there is no such run
+  useEffect(() => () => { if (within.current && document.activeElement === document.body) returnFocus(opener.current); }, []);
 
   // a dialog that became the aside: its focus trap has just handed focus back to the page, so take it into the aside
   const was = useRef<'dialog' | 'aside' | null>(null);
@@ -102,7 +115,7 @@ export function SidePanel({ open, onClose, title, label, children, footer, class
   const contents = <Contents dialog={dialog} title={title} titleId={titleId} onClose={onClose} footer={footer}>{children}</Contents>;
 
   if (dialog) return createPortal(
-    <AnimatePresence initial={false}>
+    <AnimatePresence initial={false} onExitComplete={left}>
       {open && (
         // min-h-lvh, and max-h-dvh on the contents: as Drawer, for iOS's shorter fixed box (T51)
         <div className="fixed inset-0 z-50 min-h-lvh" data-side-panel-overlay>
@@ -113,6 +126,7 @@ export function SidePanel({ open, onClose, title, label, children, footer, class
             role="dialog"
             aria-modal="true"
             {...name}
+            {...track}
             tabIndex={-1}
             data-side-panel="dialog"
             initial={reduce ? false : { x: '100%' }}
@@ -128,7 +142,7 @@ export function SidePanel({ open, onClose, title, label, children, footer, class
     document.body,
   );
   return (
-    <AnimatePresence initial={false}>
+    <AnimatePresence initial={false} onExitComplete={left}>
       {open && (
         // the row makes room: the box opens to the aside's own width, which a class on the aside can change
         <motion.div
@@ -141,6 +155,7 @@ export function SidePanel({ open, onClose, title, label, children, footer, class
           <aside
             ref={aside}
             {...name}
+            {...track}
             tabIndex={-1}
             data-side-panel="aside"
             className={cn('flex min-h-0 w-80 shrink-0 flex-col border-l bg-[var(--color-surface-elevated)] outline-none', SCROLLED_EDGE, className)}
@@ -156,7 +171,8 @@ export function SidePanel({ open, onClose, title, label, children, footer, class
 /** Title and ✕, the scrolling body, the footer: the same in both forms, the dialog's clear of the safe areas. */
 function Contents({ dialog, title, titleId, onClose, footer, children }: Pick<SidePanelProps, 'title' | 'onClose' | 'footer' | 'children'> & { dialog: boolean; titleId: string }) {
   const [scrolled, setScrolled] = useState(false);
-  const sides = dialog ? 'px-safe-sm' : 'px-sm';
+  // from md the dialog is at the right edge only: the screen's left inset isn't its own
+  const sides = dialog ? 'px-safe-sm md:pl-sm' : 'px-sm';
   const bottom = dialog ? 'pb-safe-sm' : 'pb-sm';
   return (
     <div className="flex min-h-0 max-h-dvh flex-1 flex-col">

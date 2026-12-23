@@ -3,6 +3,8 @@ import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 import { SidePanel, type SidePanelProps } from '../SidePanel';
+import { Menu } from '../../components/Menu';
+import { Modal } from '../../components/Modal';
 import { Popover } from '../../components/Popover';
 
 // a window whose width can change: matchMedia answers max-width queries from it and tells its listeners
@@ -210,4 +212,103 @@ describe.each([['', React.Fragment], [' (StrictMode)', StrictMode]])('SidePanel 
     await userEvent.keyboard('{Escape}');
     expect(screen.getByRole('textbox', { name: 'Chat' })).toHaveFocus();
   });
+});
+
+describe.each([['an aside', 1280], ['a dialog', 768]])('SidePanel closed from what opened inside it, or with a field that takes focus: %s', (_, at) => {
+  beforeEach(() => { width = at; });
+  /** The panel's contents get `close`, as an app's own buttons do. */
+  function Host({ children, footer }: { children?: (close: () => void) => React.ReactNode; footer?: React.ReactNode }) {
+    const [open, setOpen] = useState(false);
+    const close = () => setOpen(false);
+    return (
+      <>
+        <button type="button" onClick={() => setOpen(true)}>Side thread</button>
+        <textarea aria-label="Chat" />
+        <SidePanel open={open} title="Thread" onClose={close} footer={footer}>{children?.(close)}</SidePanel>
+      </>
+    );
+  }
+  function Confirm({ onYes, keepOpen }: { onYes: () => void; keepOpen?: boolean }) {
+    const [asking, setAsking] = useState(false);
+    return (
+      <>
+        <button type="button" onClick={() => setAsking(true)}>Drop</button>
+        <Modal isOpen={asking} onClose={() => setAsking(false)} title="Drop it?">
+          {() => <button type="button" onClick={() => { if (!keepOpen) setAsking(false); onYes(); }}>Yes, drop it</button>}
+        </Modal>
+      </>
+    );
+  }
+  const parkFromMenu = async () => {
+    await userEvent.click(opener());
+    await userEvent.click(screen.getByRole('button', { name: 'More' }));
+    await waitFor(() => expect(screen.getByRole('menuitem', { name: 'Park' })).toHaveFocus());
+    await userEvent.keyboard('{Enter}');
+  };
+  const menu = (close: () => void) => <Menu label="More" trigger={p => <button type="button" {...p}>More</button>} items={[{ value: 'park', label: 'Park' }]} onSelect={close} />;
+
+  it('a Menu row closes it: focus goes to the opener', async () => {
+    render(<Host>{menu}</Host>);
+    await parkFromMenu();
+    await gone();
+    expect(opener()).toHaveFocus();
+  });
+
+  it('a Modal closes it: focus goes to the opener', async () => {
+    render(<Host>{close => <Confirm onYes={close} />}</Host>);
+    await userEvent.click(opener());
+    await userEvent.click(screen.getByRole('button', { name: 'Drop' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Yes, drop it' }));
+    await gone();
+    expect(opener()).toHaveFocus();
+  });
+
+  it('a Modal closes it and stays open until the panel has left: focus still goes to the opener', async () => {
+    render(<Host>{close => <Confirm onYes={close} keepOpen />}</Host>);
+    await userEvent.click(opener());
+    await userEvent.click(screen.getByRole('button', { name: 'Drop' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Yes, drop it' }));
+    await gone();
+    await waitFor(() => expect(opener()).toHaveFocus());
+  });
+
+  it('a field with autoFocus gets focus as it opens, and is not taken for the opener', async () => {
+    render(<Host footer={<textarea aria-label="Draft" autoFocus />} />);
+    await userEvent.click(opener());
+    expect(screen.getByRole('textbox', { name: 'Draft' })).toHaveFocus();
+    await userEvent.keyboard('{Escape}');
+    await gone();
+    expect(opener()).toHaveFocus();
+  });
+
+  it('focus moved to the page as it leaves stays there', async () => {
+    render(<Host>{menu}</Host>);
+    await parkFromMenu();
+    act(() => screen.getByRole('textbox', { name: 'Chat' }).focus());
+    await gone();
+    expect(screen.getByRole('textbox', { name: 'Chat' })).toHaveFocus();
+  });
+
+  it('unmounted while open, from a Menu row inside it: focus goes to the opener', async () => {
+    function Page() {
+      const [on, setOn] = useState(false);
+      return <><button type="button" onClick={() => setOn(true)}>Side thread</button>{on && <SidePanel open title="Thread" onClose={() => setOn(false)}>{menu(() => setOn(false))}</SidePanel>}</>;
+    }
+    render(<Page />);
+    await parkFromMenu();
+    await gone();
+    expect(opener()).toHaveFocus();
+  });
+});
+
+it('an aside closed with nothing focused leaves focus alone', async () => {
+  const { rerender } = render(<><button type="button">Side thread</button><SidePanel open={false} title="Thread" onClose={() => {}}>Words</SidePanel></>);
+  opener().focus();
+  const show = (open: boolean) => rerender(<><button type="button">Side thread</button><SidePanel open={open} title="Thread" onClose={() => {}}>Words</SidePanel></>);
+  show(true);
+  aside().focus();
+  act(() => (document.activeElement as HTMLElement).blur()); // a press on the page's own blank space
+  show(false);
+  await gone();
+  expect(document.body).toHaveFocus();
 });

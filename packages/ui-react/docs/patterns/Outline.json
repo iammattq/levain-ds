@@ -13,7 +13,7 @@
   ],
   "design": [
     "The current item: --color-text-default and a 2 px --color-primary bar at its left edge. The others: --color-text-muted, with the bar's room kept, so nothing moves as the mark does. The bar means the mark is never colour alone",
-    "14 px text, 8 px above and below, 12 px in from the left; items 4 px apart; `content` starts at the label's left edge",
+    "14 px text, 8 px above and below, 12 px in from the left, and at least 44 px tall below lg; items 4 px apart; `content` starts at the label's left edge",
     "Long labels wrap. As wide as its parent: the caller sets the column"
   ],
   "accessibility": [

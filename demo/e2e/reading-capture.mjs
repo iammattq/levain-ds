@@ -6,7 +6,8 @@
 // scrim) and 390 (full screen). Then the behaviour jsdom can't show: a touch tap on the bar leaves the selection whole
 // until the action reads it; the panel's box, the chat's width and the scroll lock at each width; crossing lg both ways
 // while open; focus back to the opener in each form. Writes the frames, composite.png and behaviour.json.
-// CHECKS_ONLY=1 measures and checks the same pages without writing a picture.
+// CHECKS_ONLY=1 measures and checks the same pages without writing a picture; ONLY=outline-390,selection-1280 writes
+// those frames alone (light and dark), with no composite.
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,6 +16,7 @@ const req = createRequire(path.join(process.env.PW_DIR, 'node_modules/'));
 const pw = req('playwright-core');
 const [base, out] = process.argv.slice(2);
 const pictures = !process.env.CHECKS_ONLY;
+const picked = process.env.ONLY?.split(',');
 fs.mkdirSync(out, { recursive: true });
 const pause = ms => new Promise(r => setTimeout(r, ms));
 const settled = async page => { await page.evaluate(() => Promise.race([Promise.all(document.getAnimations().filter(a => a.effect?.getComputedTiming?.().endTime !== Infinity).map(a => a.finished.catch(() => {}))), new Promise(r => setTimeout(r, 3000))])); await pause(700); };
@@ -60,7 +62,7 @@ const shoot = async ([name, only, width, opts], mode) => {
   const { ctx, page } = await start(opts, `?only=${only}&theme=0&mode=${mode}`, key);
   if (name === 'selection') { await selectText(page); await page.waitForSelector('[data-selection-bar]'); }
   await settled(page);
-  if (pictures) await page.screenshot({ path: `${out}/${key}.png` });
+  if (pictures && (!picked || picked.includes(`${name}-${width}`))) await page.screenshot({ path: `${out}/${key}.png` });
   measured[key] = await page.evaluate(() => {
     const box = q => { const e = document.querySelector(q); if (!e) return null; const b = e.getBoundingClientRect(); return [b.x, b.y, b.width, b.height].map(Math.round); };
     const panel = document.querySelector('[data-side-panel]');
@@ -105,6 +107,12 @@ const touch = async () => {
   checks.actionGotTheText = (await page.locator('[data-demo="selection-did"]').textContent()) === `Note: “${text}”`;
   checks.barGoneAfter = (await page.locator('[data-selection-bar]').count()) === 0;
   checks.draftSurvives = (await page.locator('[data-demo="selection-reply"] textarea').inputValue()) === 'half a reply';
+  // by keyboard: Tab from the text to the bar, then Escape hands focus to the reply box
+  await selectText(page);
+  await page.waitForSelector('[data-selection-bar]');
+  await page.locator('[data-selection-bar] button').first().focus();
+  await page.keyboard.press('Escape');
+  checks.keyboardToReply = await page.evaluate(() => document.activeElement.getAttribute('aria-label') === 'Reply');
   await ctx.close();
 };
 const where = page => page.evaluate(() => {
@@ -150,7 +158,7 @@ fs.writeFileSync(`${out}/behaviour.json`, JSON.stringify({ ok, checks, seen, mea
 console.log(`behaviour ${ok ? 'OK' : 'FAILED'}: ${JSON.stringify(checks)}`);
 if (!ok) console.log(JSON.stringify({ seen, measured, errors }));
 
-if (pictures) {
+if (pictures && !picked) {
   const sheet = await browser.newPage({ viewport: { width: 1800, height: 600 } });
   const img = k => `data:image/png;base64,${fs.readFileSync(`${out}/${k}.png`).toString('base64')}`;
   const row = keys => `<div>${keys.map(k => `<figure><figcaption>${k.replace(/-/g, ' ')}</figcaption><img src="${img(k)}"></figure>`).join('')}</div>`;

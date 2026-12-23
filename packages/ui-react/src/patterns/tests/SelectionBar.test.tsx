@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 import { SelectionBar } from '../SelectionBar';
@@ -102,5 +102,32 @@ describe('SelectionBar', () => {
     expect(screen.queryByRole('textbox')).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(screen.getByRole('textbox', { name: 'Reply' })).toHaveValue('half a reply');
+  });
+
+  it('leaves Escape to a search field with something in it, and takes it once that is empty', async () => {
+    render(<><input type="search" aria-label="Search" defaultValue="ideas" /><Demo start /></>);
+    const search = screen.getByRole('searchbox') as HTMLInputElement;
+    search.focus();
+    expect(fireEvent.keyDown(search, { key: 'Escape' })).toBe(true); // not prevented: the browser clears the field
+    expect(onClose).not.toHaveBeenCalled();
+    search.value = '';
+    fireEvent.keyDown(search, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('hears Escape after every listener on the document, even one added since it opened', () => {
+    render(<Demo start />);
+    const later = (e: KeyboardEvent) => e.preventDefault();
+    document.addEventListener('keydown', later);
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    document.removeEventListener('keydown', later);
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('leaves the browser its own arrows: Alt+Left goes back', async () => {
+    render(<Demo start />);
+    act(() => screen.getByRole('button', { name: 'Side thread' }).focus());
+    expect(fireEvent.keyDown(document.activeElement!, { key: 'ArrowLeft', altKey: true })).toBe(true);
+    expect(screen.getByRole('button', { name: 'Side thread' })).toHaveFocus();
   });
 });

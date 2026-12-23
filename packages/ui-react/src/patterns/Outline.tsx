@@ -43,7 +43,7 @@ export function Outline({ items, current, onSelect, label }: OutlineProps) {
                 aria-current={on ? 'true' : undefined}
                 onClick={() => onSelect(item.id)}
                 className={cn(
-                  'relative w-full cursor-pointer rounded-[var(--radius-md)] py-2xs pr-2xs pl-xs text-left text-sm transition-colors',
+                  'type-body-sm relative min-h-11 w-full cursor-pointer rounded-[var(--radius-md)] py-2xs pr-2xs pl-xs text-left transition-colors lg:min-h-0',
                   'hover:bg-[var(--color-state-hover)] hover:text-[var(--color-text-default)]',
                   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-border-focus)]',
                   on ? 'text-[var(--color-text-default)]' : 'text-[var(--color-text-muted)]',
