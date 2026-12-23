@@ -14,7 +14,7 @@ const Lines = ({ lines }: { lines: [string, string][] }) => (
   <ul className="space-y-3xs">
     {lines.map(([id, text]) => (
       <li key={id} className="flex gap-xs">
-        <span className="type-caption w-8 shrink-0 pt-[2px] tabular-nums text-[var(--color-text-faint,var(--color-text-muted))]">{plain(id)}</span>
+        <span className="type-caption w-8 shrink-0 pt-[2px] tabular-nums text-[var(--color-text-muted)]">{plain(id)}</span>
         <span className="min-w-0">{text}</span>
       </li>
     ))}

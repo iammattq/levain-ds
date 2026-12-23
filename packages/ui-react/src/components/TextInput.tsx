@@ -246,7 +246,7 @@ const TextInput = forwardRef<HTMLInputElement, TextInputProps>(
         {showError && (
           <p
             id={errorId}
-            className={cn(config.errorClass, 'mt-1 text-[var(--color-error)]')}
+            className={cn(config.errorClass, 'mt-1')}
           >
             {shownError}
           </p>
@@ -258,7 +258,7 @@ const TextInput = forwardRef<HTMLInputElement, TextInputProps>(
             className={cn(
               config.helperClass,
               'mt-1',
-              disabled && 'text-[var(--color-text-disabled)]'
+              disabled && config.helperDisabledClass
             )}
           >
             {helperText}

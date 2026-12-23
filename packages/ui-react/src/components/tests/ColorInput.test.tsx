@@ -364,9 +364,9 @@ describe('ColorInput Component', () => {
     // Helper text should be visible
     expect(screen.getByText(helperText)).toBeInTheDocument();
 
-    // Helper text should have disabled styling
+    // Helper text stays muted: at caption size it has to read
     expect(screen.getByText(helperText)).toHaveClass(
-      'text-[var(--color-text-disabled)]'
+      'text-[var(--color-text-muted)]'
     );
   });
 

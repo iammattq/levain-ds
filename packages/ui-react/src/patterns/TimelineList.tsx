@@ -53,7 +53,7 @@ export function EntryRow({ as: Tag, date, title, body, current = false, isLast =
       <Marker current={current} isLast={isLast} />
       <div className="flex flex-col pb-2">
         <span className="type-label text-[var(--color-text-muted)]">{title}</span>
-        <span className="type-caption-compact leading-4 text-[var(--color-text-disabled)]">{date}</span>
+        <span className="type-caption-compact text-[var(--color-text-muted)]">{date}</span>
         {body != null && <div className="type-body-sm mt-1 text-[var(--color-text-muted)]">{body}</div>}
       </div>
     </Tag>

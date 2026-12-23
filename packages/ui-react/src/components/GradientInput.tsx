@@ -326,7 +326,7 @@ const GradientInput = forwardRef<HTMLButtonElement, GradientInputProps>(
         {showError && (
           <p
             id={errorId}
-            className={`${config.errorClass} mt-1 text-[var(--color-error)]`}
+            className={`${config.errorClass} mt-1`}
           >
             {error}
           </p>
@@ -336,7 +336,7 @@ const GradientInput = forwardRef<HTMLButtonElement, GradientInputProps>(
         {(!showError || disabled) && helperText && (
           <p
             id={helperId}
-            className={`${config.helperClass} mt-1 ${disabled ? 'text-[var(--color-text-disabled)]' : ''}`}
+            className={`${config.helperClass} mt-1 ${disabled ? config.helperDisabledClass : ''}`}
           >
             {helperText}
           </p>

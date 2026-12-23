@@ -344,7 +344,7 @@
         {
           "name": "error",
           "tokens": ["--color-error", "--color-error-fg", "--color-error-bg"],
-          "usage": "Validation errors, destructive actions, alerts."
+          "usage": "Validation errors, destructive actions, alerts. Caption-sized error text takes --color-error-fg: --color-error is under 4.5:1 on most light surfaces."
         },
         {
           "name": "caution",
@@ -705,11 +705,11 @@
         },
         {
           "class": ".type-caption",
-          "usage": "Helper text, timestamps, metadata (12px, muted color)."
+          "usage": "Helper text, timestamps, metadata (12px, muted color). In the components layer: a colour, weight or size utility on the same element wins."
         },
         {
           "class": ".type-caption-compact",
-          "usage": "Compact captions for tight spaces (10px, muted color)."
+          "usage": "Compact captions for tight spaces (10px, muted color). In the components layer, as .type-caption."
         },
         {
           "class": ".type-code",

@@ -397,7 +397,7 @@ export default function ColorPickerPanel({
               <p
                 id={ids.hexError}
                 data-testid="hex-error"
-                className="type-caption mt-1 text-[var(--color-error)]"
+                className="type-caption mt-1 text-[var(--color-error-fg)]"
               >
                 {hexError}
               </p>

@@ -66,7 +66,7 @@ const ROWS: Row[] = [
   },
   {
     name: 'Filled, caution (levain only)',
-    board: <span className="type-caption text-[var(--color-text-faint)]">The board has no caution pill.</span>,
+    board: <span className="type-caption text-[var(--color-text-muted)]">The board has no caution pill.</span>,
     levain: <span className="flex items-center gap-xs"><CountBadge count={2} variant="filled" tone="caution" /><CountBadge count={12} variant="filled" tone="caution" /></span>,
   },
 ];
@@ -76,7 +76,7 @@ export function CountDemo({ Section }: { Section: (p: { title: string; note: str
     <Section title="CountBadge beside the board's counts" note="Left: copies of the board's column head, phone tab and next-release pill, in its own CSS. Right: the same with levain's CountBadge. The board's amber is its own; levain's caution is --color-caution-fg.">
       <style>{BOARD_CSS}</style>
       <div className={'bc grid grid-cols-1 gap-x-md gap-y-sm ' + (BENCH ? 'sm:grid-cols-[10rem_1fr_1fr]' : 'sm:grid-cols-[10rem_1fr]')} data-demo="count">
-        <span className="type-caption hidden text-[var(--color-text-faint)] sm:block" />
+        <span className="type-caption hidden text-[var(--color-text-muted)] sm:block" />
         {BENCH && <span className="type-label text-[var(--color-text-muted)]">Board</span>}
         <span className="type-label text-[var(--color-text-muted)]">levain CountBadge</span>
         {ROWS.map((r) => (

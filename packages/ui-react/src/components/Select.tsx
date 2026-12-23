@@ -187,7 +187,7 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
         {showError && (
           <p
             id={errorId}
-            className={cn(config.errorClass, 'mt-1 text-[var(--color-error)]')}
+            className={cn(config.errorClass, 'mt-1')}
           >
             {error}
           </p>
@@ -199,7 +199,7 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
             className={cn(
               config.helperClass,
               'mt-1',
-              disabled && 'text-[var(--color-text-disabled)]'
+              disabled && config.helperDisabledClass
             )}
           >
             {helperText}

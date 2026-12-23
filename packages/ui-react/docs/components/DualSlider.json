@@ -24,7 +24,7 @@
     "Each end has its own caption (minLabel/maxLabel), a <label> for its range",
     "Size 'sm' has an h-1.5 track and type-label-sm captions; 'md' (default) h-2 and type-caption",
     "Keyboard ring: 2px var(--color-border-focus), offset 2px on var(--color-surface-canvas)",
-    "Disabled: opacity-50, not-allowed cursor, labels in var(--color-text-disabled)"
+    "Disabled: opacity-50, not-allowed cursor, labels in var(--color-text-disabled) at sm, muted at md"
   ],
   "accessibility": [
     "A role=\"group\" named by the label (aria-labelledby), or by aria-label / aria-labelledby passed through",
