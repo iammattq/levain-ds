@@ -1,7 +1,3 @@
----
-type: release
----
-
 # Releases
 
 - [v0.19.0](v0.19.0.md) · December 23, 2026 · 3 features
