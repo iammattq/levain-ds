@@ -5,6 +5,15 @@ carry the same version. Newest first.
 
 ## Unreleased
 
+## v0.20.0 (2026-12-24)
+
+Nothing in the packages changed: no component, token or type differs from v0.19.0, so an app gains nothing by updating.
+
+Docs
+- The gaps list (`docs/GAPS.md`) has twelve more notes from Ringmaster's board, among them a real fault: ColumnStrip
+  doesn't make sure a slide arrives.
+- The knowledge folder follows the standard layout, with an index at its top.
+
 ## v0.19.0 (2026-12-22)
 
 Added
